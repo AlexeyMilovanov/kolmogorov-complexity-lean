@@ -82,7 +82,7 @@ theorem isTimeSemimeasure_iff_forall_cantorSeq (ν : BitString → ℝ≥0∞) :
           unfold prefixLoad
           refine Finset.sum_congr rfl fun k hk => ?_
           rw [← cantorPrefix_take w k v.length (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)), hw]
-      _ ≤ ∑' k, ν (cantorPrefix w k) := ENNReal.sum_le_tsum _
+      _ ≤ ∑' k, ν (cantorPrefix w k) := sum_le_tsum _
       _ ≤ 1 := h w
 
 /-- A *lower semicomputable time semimeasure*: a time semimeasure with a uniform computable
@@ -377,7 +377,7 @@ private theorem ofReal_streamStageMass_lscRequestStream_le {ν : BitString → �
     tsum_dyadicValue_incNum hmono hsup z []
   rw [ofReal_streamStageMass_lscRequestStream, ← htsum,
     ← Finset.sum_image (g := evK) (f := fun k => dyadicValue (incNum approx k z []) k)]
-  · exact ENNReal.sum_le_tsum _
+  · exact sum_le_tsum _
   · intro t ht t' ht' hk
     have h1 := (Finset.mem_filter.1 (Finset.mem_coe.1 ht)).2
     have h2 := (Finset.mem_filter.1 (Finset.mem_coe.1 ht')).2

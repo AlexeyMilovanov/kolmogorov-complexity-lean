@@ -489,10 +489,11 @@ theorem codedLengthUniform_isProbability (n : Nat) :
       -- By definition of `codedLengthUniform`, the support is `stringsOfLength n` and the mass is
       --   `(2 : ENNReal)⁻¹ ^ n` for all `x` in the support.
       have h_support : ( codedLengthUniform n ).support = stringsOfLength n := by
-        grind +suggestions
+        exact codedLengthUniform_support n
       have h_mass : ∀ x ∈ stringsOfLength n,
           (codedLengthUniform n).mass x = (2 : ENNReal)⁻¹ ^ n := by
-        grind +suggestions;
+        intro x hx
+        exact codedLengthUniform_mass_of_mem n x ((mem_stringsOfLength n x).mp hx);
       convert Finset.sum_congr rfl h_mass using 1;
       · exact h_support ▸ rfl;
       · norm_num [ card_stringsOfLength ];

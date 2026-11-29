@@ -347,7 +347,6 @@ lemma gacsDayRequestLimit_witness (D : BitStream → BitStream) (chk : (BitStrin
     have h_half : (2 : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1 / 2 : ℝ) := by
       rw [one_div, ENNReal.ofReal_inv_of_pos (by positivity)]
       congr
-      norm_num
     rw [h_half]
   rw [h_pow_cast]
   have h_req_T_le_sup : ENNReal.ofReal (gacsDayRequestStage chk σ c T x : ℝ) ≤ ⨆ s,

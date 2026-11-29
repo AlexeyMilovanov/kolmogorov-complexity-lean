@@ -138,7 +138,7 @@ lemma tsum_bool_prod_nat (f : ℕ → ℝ≥0∞) :
   rw [H]
   have H_prod : ∑' (p : Bool × ℕ), f (boolProdNatEquivNat p)
       = ∑' (b : Bool) (n : ℕ), f (boolProdNatEquivNat (b, n)) := by
-    exact @ENNReal.tsum_prod Bool ℕ (fun b n => f (boolProdNatEquivNat (b, n)))
+    exact tsum_prod (f := fun b n => f (boolProdNatEquivNat (b, n)))
   rw [H_prod, tsum_fintype, Fintype.sum_bool]
   dsimp [boolProdNatEquivNat]
   rw [add_comm]
@@ -277,7 +277,7 @@ lemma sum_g_cons (b : Bool) (f : ℕ → Option BitString)
         = ∑' j, 2 * (f j).elim 0 (cantorMass uniformMeasure) := by
       exact ENNReal.tsum_mul_left.symm
     rw [H_mul]
-    exact ENNReal.tsum_le_tsum (fun j => g_cons_measure_bound b f j)
+    exact tsum_le_tsum (fun j => g_cons_measure_bound b f j)
   exact lt_of_le_of_lt H (ENNReal.mul_lt_top (by norm_num) hf_sum)
 
 /-- Prepending one bit to a uniformly random sequence keeps it Martin-Löf random. -/

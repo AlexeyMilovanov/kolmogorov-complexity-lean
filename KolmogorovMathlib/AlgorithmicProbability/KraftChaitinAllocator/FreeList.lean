@@ -848,7 +848,7 @@ Each partial Kraft sum is bounded by the total.
 -/
 lemma usedMass_le_tsum (req : ℕ → Option (BitString × ℕ)) (n : ℕ) :
     usedMass req n ≤ ∑' i, reqMass req i := by
-  simpa only [usedMass] using ENNReal.sum_le_tsum (f := reqMass req) (s := Finset.range n)
+  simpa only [usedMass] using sum_le_tsum (f := reqMass req) (s := Finset.range n)
 
 /-
 Given the global Kraft bound `≤ 1`, the allocator never fails.

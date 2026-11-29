@@ -299,7 +299,7 @@ theorem hasSolovayProperty_iff_isSolovayFunction {m : ℕ → ℝ≥0∞}
     ⟨fun _ n => S n, hS.comp Computable.snd, fun _ _ => le_rfl, fun n => ⟨0, fun _ _ => rfl⟩⟩
   have hupper : ∃ c : ℕ, ∀ i, KPNat U i ≤ (S i : ENat) + (c : ENat) := by
     refine (KPNat_le_iff_tsum_two_pow_neg_ne_top hU hUSC).2 ?_
-    refine ne_top_of_le_ne_top hfin (ENNReal.tsum_le_tsum (fun n => ?_))
+    refine ne_top_of_le_ne_top hfin (tsum_le_tsum (fun n => ?_))
     rw [← ofReal_inv_two_pow (S n)]
     exact ENNReal.ofReal_le_ofReal (hround n).1
   rw [hequiv, hasSolovayProperty_two_pow_neg_iff_tight hm hU]
@@ -461,9 +461,9 @@ theorem not_isMartinLofRandomReal_of_ratioTendstoZero {m : ℕ → ℝ≥0∞}
         ≤ ∑' i : ({i : ℕ |
               ENNReal.ofReal ((r i : ℝ)) < ENNReal.ofReal ((ε : ℝ) / 2) * m i} : Set ℕ),
             ENNReal.ofReal ((ε : ℝ) / 2) * m (i : ℕ) :=
-          ENNReal.tsum_le_tsum (fun i => le_of_lt i.2)
+          tsum_le_tsum (fun i => le_of_lt i.2)
       _ ≤ ∑' i : ℕ, ENNReal.ofReal ((ε : ℝ) / 2) * m i :=
-          ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+          tsum_comp_le_tsum_of_injective Subtype.val_injective
             (fun i : ℕ => ENNReal.ofReal ((ε : ℝ) / 2) * m i)
       _ = ENNReal.ofReal ((ε : ℝ) / 2) * ∑' i : ℕ, m i := ENNReal.tsum_mul_left
       _ ≤ ENNReal.ofReal ((ε : ℝ) / 2) * 1 := mul_le_mul_right hm.tsum_le_one _
@@ -687,7 +687,7 @@ theorem exists_const_two_pow_mul_le_apriori_of_reFamily {m : ℕ → ℝ≥0∞}
     constructor
     · change (∑' x : BitString, ∑' k : ℕ, dyadicWeight k * mu k (bitStringToNat x)) ≤ 1
       rw [tsum_comp_bitStringToNat (fun i => ∑' k : ℕ, dyadicWeight k * mu k i),
-        ENNReal.tsum_comm]
+        tsum_comm]
       have hrow : ∀ k : ℕ, (∑' i : ℕ, dyadicWeight k * mu k i) ≤ dyadicWeight k := by
         intro k
         rw [ENNReal.tsum_mul_left]
@@ -703,7 +703,7 @@ theorem exists_const_two_pow_mul_le_apriori_of_reFamily {m : ℕ → ℝ≥0∞}
               mul_le_mul_right hmass _
           _ = dyadicWeight k := mul_one _
       calc (∑' k : ℕ, ∑' i : ℕ, dyadicWeight k * mu k i)
-          ≤ ∑' k : ℕ, dyadicWeight k := ENNReal.tsum_le_tsum hrow
+          ≤ ∑' k : ℕ, dyadicWeight k := tsum_le_tsum hrow
         _ = 1 := tsum_dyadicWeight
     · exact isLSC_unaryMixture_dyadicWeight_of_uniform
         (fun k out _ => mu k (bitStringToNat out)) Aa hAmono hAsup hAc
@@ -715,7 +715,7 @@ theorem exists_const_two_pow_mul_le_apriori_of_reFamily {m : ℕ → ℝ≥0∞}
   calc c * (2 : ℝ≥0∞)⁻¹ * ((2 : ℝ≥0∞) ^ k * ENNReal.ofReal ((r i : ℝ)))
       = c * (dyadicWeight k * mu k i) := by rw [hterm]; ring
     _ ≤ c * ∑' k' : ℕ, dyadicWeight k' * mu k' i :=
-      mul_le_mul_right (ENNReal.le_tsum (f := fun k' => dyadicWeight k' * mu k' i) k) _
+      mul_le_mul_right (le_tsum (fun k' => dyadicWeight k' * mu k' i) k) _
     _ ≤ m i := hdom i
 
 /-- If the sum is not random then `rᵢ/m(i) → 0`. *Proof.* Theorem 109

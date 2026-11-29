@@ -65,7 +65,7 @@ theorem KP_kraft_sum_le_one (U : Map) (hU : IsPrefixDecompressor U) (z : BitStri
   have h := tsum_aprioriMeasure_le_one U z hU.isPrefixMachine
   have h_le : ∀ x, complexityWeight (KP U x z) <= aprioriMeasure U x z := fun x =>
     complexityWeight_KP_le_aprioriMeasure U x z
-  exact le_trans (ENNReal.tsum_le_tsum h_le) h
+  exact le_trans (tsum_le_tsum h_le) h
 
 /-
 Expectation bound for the coded canonical test.
@@ -74,7 +74,7 @@ theorem canonicalTest_expectation_le_one (U : Map) (hU : IsOptimalPrefixConditio
     (P : CodedFiniteDistribution) :
     Finset.sum P.support (fun x => P.mass x * canonicalTest U P x) <= 1 := by
   apply le_trans _ ((KP_kraft_sum_le_one U (hU.isPrefixDecompressor) P.code) )
-  apply le_trans _ ( ENNReal.sum_le_tsum P.support )
+  apply le_trans _ ( sum_le_tsum P.support )
   apply Finset.sum_le_sum fun x hx => ?_
   convert mul_le_mul (le_refl ( complexityWeight ( KP U x P.code ) ))
       ( ENNReal.mul_inv_le_one ( P.mass x ) ) bot_le bot_le using 1

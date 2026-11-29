@@ -242,7 +242,7 @@ private lemma isSemimeasure_approxM2 (m : BitString → ℝ≥0∞) (hm : IsSemi
         have h_b_eq : b = Nat.find h := hmono.injective h_fn_eq
         exact hb h_b_eq
     · symm
-      rw [ENNReal.tsum_eq_zero]
+      rw [tsum_eq_zero_iff]
       intro n
       rw [ite_eq_right]
       intro h_n
@@ -250,14 +250,14 @@ private lemma isSemimeasure_approxM2 (m : BitString → ℝ≥0∞) (hm : IsSemi
   have h_sum1 : (∑' y : BitString, if h : ∃ n, y = natBits (f n) then
       m (natBits (Nat.find h)) else 0) = ∑' n : ℕ, m (natBits n) := by
     simp_rw [h_m2_eq]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr (fun n => ?_)
     rw [tsum_eq_single (natBits (f n))]
     · rw [ite_eq_left rfl]
     · intro b hb
       rw [ite_eq_right hb]
   have h_sum2 : (∑' n : ℕ, m (natBits n)) ≤ ∑' x : BitString, m x :=
-    ENNReal.tsum_comp_le_tsum_of_injective h_natToBits_inj (fun x => m x)
+    tsum_comp_le_tsum_of_injective h_natToBits_inj (fun x => m x)
   calc (∑' y : BitString, if h : ∃ n, y = natBits (f n) then
         m (natBits (Nat.find h)) else 0)
     _ = ∑' n : ℕ, m (natBits n) := h_sum1
@@ -381,7 +381,7 @@ private lemma isSemimeasure_approxM1 (m : BitString → ℝ≥0∞) (hm : IsSemi
         intro h_b
         exact hb (h_natToBits_inj (h_b.symm.trans h_spec))
     · symm
-      rw [ENNReal.tsum_eq_zero]
+      rw [tsum_eq_zero_iff]
       intro n
       rw [ite_eq_right]
       intro h_n
@@ -389,7 +389,7 @@ private lemma isSemimeasure_approxM1 (m : BitString → ℝ≥0∞) (hm : IsSemi
   have h_sum1 : (∑' x : BitString, if h : ∃ n, x = natBits n then S (Nat.find h) else 0) =
       ∑' n : ℕ, S n := by
     simp_rw [h_m1_eq]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr (fun n => ?_)
     rw [tsum_eq_single (natBits n)]
     · rw [ite_eq_left rfl]
@@ -397,8 +397,8 @@ private lemma isSemimeasure_approxM1 (m : BitString → ℝ≥0∞) (hm : IsSemi
       rw [ite_eq_right hb]
   have h_sum2 : (∑' n : ℕ, S n) ≤ ∑' k : ℕ, m (natBits k) := by
     dsimp [S]
-    rw [ENNReal.tsum_comm]
-    refine ENNReal.tsum_le_tsum (fun k => ?_)
+    rw [tsum_comm]
+    refine tsum_le_tsum (fun k => ?_)
     by_cases h_ex : ∃ n, f n ≤ k ∧ k < f (n + 1)
     · obtain ⟨nk, hnk⟩ := h_ex
       rw [tsum_eq_single nk]
@@ -415,7 +415,7 @@ private lemma isSemimeasure_approxM1 (m : BitString → ℝ≥0∞) (hm : IsSemi
             omega
         exact hb h_eq_nk
     · have h_zero : (∑' a : ℕ, if f a ≤ k ∧ k < f (a + 1) then m (natBits k) else 0) = 0 := by
-        rw [ENNReal.tsum_eq_zero]
+        rw [tsum_eq_zero_iff]
         intro a
         rw [ite_eq_right]
         rintro ⟨h1, h2⟩
@@ -423,7 +423,7 @@ private lemma isSemimeasure_approxM1 (m : BitString → ℝ≥0∞) (hm : IsSemi
       rw [h_zero]
       exact zero_le
   have h_sum3 : (∑' k : ℕ, m (natBits k)) ≤ ∑' x : BitString, m x :=
-    ENNReal.tsum_comp_le_tsum_of_injective h_natToBits_inj (fun x => m x)
+    tsum_comp_le_tsum_of_injective h_natToBits_inj (fun x => m x)
   calc (∑' x : BitString, if h : ∃ n, x = natBits n then S (Nat.find h) else 0)
     _ = ∑' n : ℕ, S n := h_sum1
     _ ≤ ∑' k : ℕ, m (natBits k) := h_sum2
@@ -578,7 +578,7 @@ private lemma aprioriMeasure_computable_grouping_upper (m : BitString → ℝ≥
       have h_m_top : m (natBits n) = ⊤ := top_unique h_dom
       have h_m_le1 : (∑' x : BitString, m x) ≤ 1 := hm.1.1
       have h_tsum_top : (∑' x : BitString, m x) = ⊤ :=
-        ENNReal.tsum_eq_top_of_eq_top ⟨natBits n, h_m_top⟩
+        tsum_eq_top_of_eq_top ⟨natBits n, h_m_top⟩
       rw [h_tsum_top] at h_m_le1
       exact ENNReal.top_ne_one (top_unique h_m_le1).symm
   · have h_le_div : S n ≤ m (natBits n) / c0 :=
@@ -628,7 +628,7 @@ theorem aprioriMeasure_computable_grouping (m : BitString → ℝ≥0∞)
     rw [h_m2_val] at h_dom
     have h_fn_in : f n ≤ f n ∧ f n < f (n + 1) := ⟨le_rfl, hmono (Nat.lt_succ_self n)⟩
     have h_single : m (natBits (f n)) ≤ S n := by
-      have h_le := ENNReal.le_tsum (f := fun k =>
+      have h_le := le_tsum (f := fun k =>
         if f n ≤ k ∧ k < f (n + 1) then m (natBits k) else 0) (f n)
       rw [ite_eq_left h_fn_in] at h_le
       exact h_le

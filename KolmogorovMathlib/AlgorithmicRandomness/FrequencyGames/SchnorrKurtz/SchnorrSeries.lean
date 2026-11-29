@@ -121,7 +121,7 @@ private theorem not_isSchnorrRandom_iff_exists_series_row_tail
     (∑' i, if L ≤ i then a i else 0) =
       ∑' i, a (L+i) := by
   have h2 := Summable.sum_add_tsum_nat_add' (k := L) (f := fun i => if L ≤ i then a i else 0)
-      ENNReal.summable
+      CompleteLattice.summable
   rw [← h2]
   have h4 : (∑ i ∈ Finset.range L, (if L ≤ i then a i else 0 : ℝ≥0∞)) = 0 := by
     apply Finset.sum_eq_zero
@@ -148,19 +148,20 @@ private theorem not_isSchnorrRandom_iff_exists_series_split
       ∑' n, ∑' i, a (K + n) i := by
   have H : (∑' (p : ℕ × ℕ), (if K ≤ p.1 ∨ L p.1 ≤ p.2 then a p.1 p.2 else 0 : ENNReal)) =
            ∑' (n : ℕ) (i : ℕ), (if K ≤ n ∨ L n ≤ i then a n i else 0 : ENNReal) :=
-    ENNReal.tsum_prod (f := fun (n : ℕ) (i : ℕ) => if K ≤ n ∨ L n ≤ i then a n i else 0)
+    tsum_prod (f := fun (n : ℕ) (i : ℕ) => if K ≤ n ∨ L n ≤ i then a n i else 0)
   have hinj : Function.Injective (fun i => Nat.unpair (J + i)) := by
     intro u v huv
     have h1 := congr_arg (fun p => Nat.pair p.1 p.2) huv
     simp at h1
     omega
-  have H2 := ENNReal.tsum_comp_le_tsum_of_injective hinj (fun p : ℕ ×
+  have H2 := tsum_comp_le_tsum_of_injective hinj (fun p : ℕ ×
       ℕ => if K ≤ p.1 ∨ L p.1 ≤ p.2 then a p.1 p.2 else 0)
   have H3 : (∑' i, a (Nat.unpair (J + i)).1 (Nat.unpair (J + i)).2) ≤ ∑' i,
       (if K ≤ (Nat.unpair (J + i)).1 ∨ L (Nat.unpair (J + i)).1 ≤ (Nat.unpair (J + i)).2 then
         a (Nat.unpair (J + i)).1 (Nat.unpair (J + i)).2 else 0 : ENNReal) := by
-    apply ENNReal.tsum_le_tsum
+    apply tsum_le_tsum
     intro i
+    beta_reduce
     have h4 : K ≤ (Nat.unpair (J + i)).1 ∨ L (Nat.unpair (J + i)).1 ≤ (Nat.unpair (J + i)).2 :=
         hescape (J + i) (Nat.le_add_right J i)
     exact ite_eq_left_iff.mpr (fun h_not => False.elim (h_not h4)) ▸ le_rfl
@@ -169,7 +170,7 @@ private theorem not_isSchnorrRandom_iff_exists_series_split
     = (∑ n ∈ Finset.range K, ∑' (i : ℕ), if L n ≤ i then a n i else 0) +
       (∑' (n : ℕ), ∑' (i : ℕ), a (K + n) i) := by
     have h2 := Summable.sum_add_tsum_nat_add' (k := K) (f := fun n => ∑' (i : ℕ),
-        (if K ≤ n ∨ L n ≤ i then a n i else 0 : ENNReal)) ENNReal.summable
+        (if K ≤ n ∨ L n ≤ i then a n i else 0 : ENNReal)) CompleteLattice.summable
     rw [← h2]
     apply congr_arg₂
     · apply Finset.sum_congr rfl
@@ -343,7 +344,7 @@ private lemma not_isSchnorrRandom_iff_exists_series_mass_bound
                simp
   have h_bound_2 : (∑' (n : ℕ), ∑' (i : ℕ), cantorMass π (g (k + 4 + n) i)) ≤ ∑' n, (5 : ℝ≥0∞) *
       dyadicValue 1 (k + 4 + n) := by
-    apply ENNReal.tsum_le_tsum
+    apply tsum_le_tsum
     intro n
     exact hg_bound (k + 4 + n)
   have h_bound_3 : (∑ n ∈ Finset.range (k + 4), ∑' i, cantorMass π (g n (M n (2 * k + 6) + i))) +
@@ -693,7 +694,7 @@ private lemma not_isSchnorrRandom_iff_exists_series_tail
     have h_comp : (fun i => cantorMass π (x (L + (N n + i)))) = (fun j => cantorMass π (x (L + j)))
         ∘ (fun i => N n + i) := rfl
     rw [h_comp]
-    exact ENNReal.tsum_comp_le_tsum_of_injective (fun a b hab => by omega)
+    exact tsum_comp_le_tsum_of_injective (fun a b hab => by omega)
         (fun j => cantorMass π (x (L + j)))
   have h_bound : ∑' j, cantorMass π (x (L + j)) ≤ dyadicValue 1 (s + 1) := by
     exact hsum (s + 1)

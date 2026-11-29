@@ -423,7 +423,7 @@ lemma measure_devUnion_le (k m : ℕ) :
     have h := measure_devSet_le k (T + j)
     push_cast at h
     exact h
-  refine hle.trans ((ENNReal.tsum_le_tsum hterm).trans ?_)
+  refine hle.trans ((tsum_le_tsum hterm).trans ?_)
   have hnonneg : ∀ j : ℕ,
       (0 : ℝ) ≤ 2 * Real.exp (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2) := by
     intro j; positivity

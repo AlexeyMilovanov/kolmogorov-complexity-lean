@@ -418,7 +418,7 @@ lemma kraftWeight_eq_tsum (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F i ⊆
         kraftTerm μ hmono hcover g p.1 (Nat.unpair p.2).1 (Nat.unpair p.2).2 y)
       = ∑' (c : ℕ) (m : ℕ), ((2 ^ c : ℕ) : ℝ≥0∞) *
         kraftTerm μ hmono hcover g c (Nat.unpair m).1 (Nat.unpair m).2 y :=
-    ENNReal.tsum_prod (f := fun c m => ((2 ^ c : ℕ) : ℝ≥0∞) *
+    tsum_prod (f := fun c m => ((2 ^ c : ℕ) : ℝ≥0∞) *
       kraftTerm μ hmono hcover g c (Nat.unpair m).1 (Nat.unpair m).2 y)
   rw [h1, h2]
   refine tsum_congr fun c => ?_
@@ -429,7 +429,7 @@ lemma kraftWeight_eq_tsum (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F i ⊆
       ((2 ^ c : ℕ) : ℝ≥0∞) * kraftTerm μ hmono hcover g c q.1 q.2 y
   have h4 : (∑' q : ℕ × ℕ, ((2 ^ c : ℕ) : ℝ≥0∞) * kraftTerm μ hmono hcover g c q.1 q.2 y)
       = ∑' (j : ℕ) (k : ℕ), ((2 ^ c : ℕ) : ℝ≥0∞) * kraftTerm μ hmono hcover g c j k y :=
-    ENNReal.tsum_prod (f := fun j k =>
+    tsum_prod (f := fun j k =>
       ((2 ^ c : ℕ) : ℝ≥0∞) * kraftTerm μ hmono hcover g c j k y)
   rw [h3, h4]
   refine tsum_congr fun j => tsum_congr fun k => ?_
@@ -444,7 +444,7 @@ lemma le_kraftWeight (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F i ⊆ F (i
     (2 : ℝ≥0∞) ^ c * finsetEventMass μ Fi Z
       ≤ kraftWeight μ hmono hcover g (pairCode (finsetCode Fi) Z) ctx := by
   rw [kraftWeight]
-  refine le_trans (le_of_eq ?_) (ENNReal.le_tsum (Nat.pair c (Nat.pair j k)))
+  refine le_trans (le_of_eq ?_) (le_tsum _ (Nat.pair c (Nat.pair j k)))
   rw [Nat.unpair_pair, Nat.unpair_pair]
   have hval : kraftTerm μ hmono hcover g c j k (pairCode (finsetCode Fi) Z)
       = finsetEventMass μ Fi Z := by simp [kraftTerm, hp]
@@ -460,11 +460,11 @@ theorem tsum_kraftWeight_le_one (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F
   have hstep1 : (∑' y : BitString, kraftWeight μ hmono hcover g y ctx)
       = ∑' (c : ℕ) (j : ℕ) (k : ℕ), (2 : ℝ≥0∞) ^ c * kraftMass μ hmono hcover g c j k := by
     simp only [kraftWeight_eq_tsum]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr fun c => ?_
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr fun j => ?_
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr fun k => ?_
     rw [ENNReal.tsum_mul_left, tsum_kraftTerm]
   rw [hstep1]
@@ -477,7 +477,7 @@ theorem tsum_kraftWeight_le_one (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F
       intro j
       rw [ENNReal.tsum_mul_left]
       exact mul_le_mul' le_rfl (tsum_kraftMass_le μ hmono hcover g c j)
-    refine le_trans (ENNReal.tsum_le_tsum hj) ?_
+    refine le_trans (tsum_le_tsum hj) ?_
     rw [ENNReal.tsum_mul_left, tsum_measure_disjEnum]
     refine le_trans (mul_le_mul' le_rfl (hsmall (2 * c + 2))) (le_of_eq ?_)
     have hcancel : (2 : ℝ≥0∞) ^ c * (2 : ℝ≥0∞)⁻¹ ^ c = 1 := by
@@ -488,7 +488,7 @@ theorem tsum_kraftWeight_le_one (μ : Measure CantorSeq) (hmono : ∀ i : ℕ, F
           congr 2
           omega
       _ = (2 : ℝ≥0∞)⁻¹ ^ (c + 2) := by rw [← mul_assoc, hcancel, one_mul]
-  refine le_trans (ENNReal.tsum_le_tsum hlevel) ?_
+  refine le_trans (tsum_le_tsum hlevel) ?_
   have hgeo : (∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (c + 2))
       = (2 : ℝ≥0∞)⁻¹ ^ 2 * ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ c := by
     rw [← ENNReal.tsum_mul_left]

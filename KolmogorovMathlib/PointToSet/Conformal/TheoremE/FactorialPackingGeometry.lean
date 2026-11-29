@@ -318,9 +318,9 @@ private lemma tsum_disjoint_factorial_diameters_le
     intro a
     rw [hd a]
   rw [h_rw]
-  have h_fib := @ENNReal.tsum_fiberwise F ℕ (fun a ↦ ENNReal.ofReal (factorialScale (d a)) ^ s) d
+  have h_fib := tsum_fiberwise (fun a : F ↦ ENNReal.ofReal (factorialScale (d a)) ^ s) d
   rw [← h_fib]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro n
   by_cases hMn : M ≤ n
   · simp only [hMn, reduceIte]

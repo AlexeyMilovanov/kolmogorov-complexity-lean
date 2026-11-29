@@ -392,8 +392,8 @@ theorem tsum_ofReal_coverH_le (ε : ℚ) :
     rw [coverH, hcast, ENNReal.ofReal_sum_of_nonneg
       (fun k _ => by exact_mod_cast coverCharge_nonneg cover a (ε, k) i)]
     exact (tsum_eq_sum hzero).symm
-  rw [tsum_congr hstep, ENNReal.tsum_comm]
-  exact ENNReal.tsum_le_tsum (fun k => tsum_ofReal_coverCharge_le cover a ε k)
+  rw [tsum_congr hstep, tsum_comm]
+  exact tsum_le_tsum (fun k => tsum_ofReal_coverCharge_le cover a ε k)
 
 /-- One of the steps is charged enough to cover `α`, provided `α` lies inside one of the
 intervals of the cover and the sequence `a` converges to `α` from below. -/

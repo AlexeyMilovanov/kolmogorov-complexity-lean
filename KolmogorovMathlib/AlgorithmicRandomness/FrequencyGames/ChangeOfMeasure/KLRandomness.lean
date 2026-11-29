@@ -1330,7 +1330,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_supermart (ρ : KLRule)
         = ∑' h : BitString, ∫⁻ w in {w : CantorSeq | ρ.revealed w t = h},
             g (ρ.revealed w (t + 1)) ∂μ := hcells _
       _ ≤ ∑' h : BitString, g h * μ {w : CantorSeq | ρ.revealed w t = h} :=
-          ENNReal.tsum_le_tsum (fun h => hstep t h)
+          tsum_le_tsum (fun h => hstep t h)
       _ = ∑' h : BitString, ∫⁻ w in {w : CantorSeq | ρ.revealed w t = h},
             g (ρ.revealed w t) ∂μ := tsum_congr (fun h => (hZ h).symm)
       _ = ∫⁻ w, g (ρ.revealed w t) ∂μ := (hcells _).symm
@@ -1901,7 +1901,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_tail {p : ℕ → NNReal}
           measure_iUnion_le _
       _ ≤ ∑' k : ℕ, ENNReal.ofReal
             (C * Real.exp (-c * ((K1 * m + K0 + k : ℕ) : ℝ))) :=
-          ENNReal.tsum_le_tsum (fun k => hbound (K1 * m + K0 + k))
+          tsum_le_tsum (fun k => hbound (K1 * m + K0 + k))
       _ = ENNReal.ofReal (C * Real.exp (-c * ((K1 * m + K0 : ℕ) : ℝ)) / (1 - Real.exp (-c))) :=
           isMisesKLRandomAt_of_isMartinLofRandom_aux_tsum hC hc (K1 * m + K0)
       _ ≤ ENNReal.ofReal ((2⁻¹ : ℝ) ^ m) := ENNReal.ofReal_le_ofReal (hK m)

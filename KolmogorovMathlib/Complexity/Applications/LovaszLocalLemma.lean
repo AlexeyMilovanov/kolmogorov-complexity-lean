@@ -186,7 +186,7 @@ private lemma exists_isValidFilling_of_four_div_twentySeven_isProbabilityMeasure
   have : MeasureTheory.IsProbabilityMeasure
       ((N : ENNReal)⁻¹ • (MeasureTheory.Measure.count : MeasureTheory.Measure (Fin N))) := by
     refine ⟨?_⟩
-    rw [MeasureTheory.Measure.smul_apply, MeasureTheory.Measure.count_apply_finite _
+    rw [smul_apply, MeasureTheory.Measure.count_apply_finite _
         Set.finite_univ]
     simp only [Set.Finite.toFinset_univ, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     exact ENNReal.inv_mul_cancel (by exact_mod_cast hN.ne') (ENNReal.natCast_ne_top N)
@@ -227,7 +227,7 @@ private lemma exists_isValidFilling_of_four_div_twentySeven_badEvent_isLocallyIn
     MeasureTheory.IsProbabilityMeasure ((N : ENNReal)⁻¹ • (MeasureTheory.Measure.count :
         MeasureTheory.Measure (Fin N))) := by
   refine ⟨?_⟩
-  rw [MeasureTheory.Measure.smul_apply, MeasureTheory.Measure.count_apply_finite _ Set.finite_univ]
+  rw [smul_apply, MeasureTheory.Measure.count_apply_finite _ Set.finite_univ]
   simp only [Set.Finite.toFinset_univ, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by exact_mod_cast hN.ne') (ENNReal.natCast_ne_top N)
 

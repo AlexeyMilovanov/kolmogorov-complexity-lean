@@ -42,7 +42,7 @@ private lemma one_le_lowerContentLimit_of_nonpos (T : X → X) {Z : Set X}
         simp [pressureBallWeight, birkhoffSum]
       _ ≤ bowenCoverCost T (fun _ ↦ 0) .centered s r C := by
         unfold bowenCoverCost
-        exact ENNReal.le_tsum (f := fun j ↦ (2 : ℝ≥0∞) ^ (-s * (C.order j : ℝ)) *
+        exact le_tsum (fun j ↦ (2 : ℝ≥0∞) ^ (-s * (C.order j : ℝ)) *
           pressureBallWeight T (fun _ ↦ 0) .centered (C.order j) (C.center j) r) j
   exact hcontent.trans (le_iSup_of_le 1 (le_iSup_of_le le_rfl le_rfl))
 
@@ -92,8 +92,8 @@ private lemma uniformPressureNet_exponent_nonneg
   have h_sum : ∀ (n : ℕ), 1 ≤ n → (1 : ENNReal) ≤ uniformPressureSum P T (fun _ ↦ 0) E n 0 k := by
     intro n hn
     rcases hk n hn with ⟨i, hi, _⟩
-    have h_le := ENNReal.le_tsum
-      (f := fun _ : {j : ℕ // (j, n, 0, k) ∈ E} ↦ (1 : ENNReal)) (a := ⟨i, hi⟩)
+    have h_le := le_tsum
+      (fun _ : {j : ℕ // (j, n, 0, k) ∈ E} ↦ (1 : ENNReal)) ⟨i, hi⟩
     dsimp [uniformPressureSum]
     simp only [birkhoffSum, Finset.sum_const_zero, ENNReal.rpow_zero]
     exact h_le
@@ -166,7 +166,7 @@ private lemma partitionSum_le_uniformPressureSum (P : Presentation X) (T : X →
     exact Set.mem_iUnion₂.mpr ⟨P.ι i, ⟨i, hi, rfl⟩, hxi⟩
   refine iInf_le_of_le (P.ι '' I)
     (iInf_le_of_le ⟨(Set.to_countable I).image P.ι, hcover⟩ ?_)
-  exact ENNReal.tsum_le_tsum_comp_of_surjective
+  exact tsum_le_tsum_comp_of_surjective
     (Set.surjective_mapsTo_image_restrict P.ι I)
     (fun y ↦ (2 : ℝ≥0∞) ^ birkhoffSum T (fun _ ↦ 0) n y)
 
@@ -227,7 +227,7 @@ private lemma exists_partitionCover_cost_lt_double (T : X → X) (Y : Set X) (q 
     obtain ⟨y, hy, _⟩ := Set.mem_iUnion₂.mp (hF.2 hx)
     simpa only [partitionCoverCost, pressureBallWeight, birkhoffSum,
       Finset.sum_const_zero, ENNReal.rpow_zero] using
-      (ENNReal.le_tsum (f := fun _ : F ↦ (1 : ℝ≥0∞)) ⟨y, hy⟩)
+      (le_tsum (fun _ : F ↦ (1 : ℝ≥0∞)) ⟨y, hy⟩)
   have hpos := zero_lt_one.trans_le hone
   have hdouble : partitionSum T (fun _ ↦ 0) .centered Y n (dyadicRadius q) <
       2 * partitionSum T (fun _ ↦ 0) .centered Y n (dyadicRadius q) := by
@@ -329,7 +329,7 @@ private lemma exists_ideal_bowenCover (P : Presentation X) (T : X → X)
   refine ⟨Set.range c, ?_, ?_⟩
   · simpa only [partitionCoverCost, pressureBallWeight, birkhoffSum,
       Finset.sum_const_zero, ENNReal.rpow_zero] using
-      ENNReal.tsum_le_tsum_comp_of_surjective (Set.rangeFactorization_surjective (f := c))
+      tsum_le_tsum_comp_of_surjective (Set.rangeFactorization_surjective (f := c))
         (fun _ : Set.range c ↦ (1 : ℝ≥0∞))
   · intro x hx
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp hx

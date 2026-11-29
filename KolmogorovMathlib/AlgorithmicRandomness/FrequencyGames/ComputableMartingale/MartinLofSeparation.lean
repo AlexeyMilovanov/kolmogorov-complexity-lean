@@ -54,7 +54,7 @@ private theorem exists_isComputablyRandom_not_isMartinLofRandom_step1
       have := (summable_nat_add_iff 1).mpr
         ((Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num))
       simpa using this
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hterm)
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hterm)
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hsum]
     exact ENNReal.ofReal_ne_top
   obtain ⟨c', hc'⟩ := forall_computable_summable_le_plainK_of_isMartinLofRandom_uniform hV hw

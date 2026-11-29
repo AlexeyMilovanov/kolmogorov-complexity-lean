@@ -173,7 +173,7 @@ theorem exists_series_of_isLowerSemicomputableReal {α : ℝ} (h : IsLowerSemico
 theorem tsum_subtype_mono {S T : Set ℕ} (hST : S ⊆ T) (f : ℕ → ℝ≥0∞) :
     (∑' i : S, f (i : ℕ)) ≤ ∑' i : T, f (i : ℕ) := by
   rw [tsum_subtype S f, tsum_subtype T f]
-  refine ENNReal.tsum_le_tsum (fun i => ?_)
+  refine tsum_le_tsum (fun i => ?_)
   by_cases hi : i ∈ S
   · rw [Set.indicator_of_mem hi, Set.indicator_of_mem (hST hi)]
   · rw [Set.indicator_of_notMem hi]
@@ -268,12 +268,10 @@ theorem not_isMartinLofRandomReal_add {α β : ℝ}
                 ENNReal.ofReal ((r (i : ℕ) : ℚ) : ℝ))
               + ∑' i : ((W₁ (ε / 2) ∩ W₂ (ε / 2) : Set ℕ) : Set ℕ),
                 ENNReal.ofReal ((r' (i : ℕ) : ℚ) : ℝ) := by
-          rw [← ENNReal.tsum_add]
+          rw [← tsum_add]
           refine tsum_congr (fun i => ?_)
           rw [← ENNReal.ofReal_add (by exact_mod_cast hr0 _) (by exact_mod_cast hr'0 _)]
           congr 1
-          push_cast
-          ring
         rw [hsplit]
         have hsub1 : W₁ (ε / 2) ∩ W₂ (ε / 2) ⊆ W₁ (ε / 2) := Set.inter_subset_left
         have hsub2 : W₁ (ε / 2) ∩ W₂ (ε / 2) ⊆ W₂ (ε / 2) := Set.inter_subset_right

@@ -821,9 +821,9 @@ private lemma exists_lsc_isGale_wins_of_isEffectiveAlphaNull_mass
     rw [hg_init, hF, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
   have hS : ∑' i : ℕ, F i.unpair ≤ 1 := by
     calc ∑' i : ℕ, F i.unpair = ∑' p : ℕ × ℕ, F p := Nat.pairEquiv.symm.tsum_eq F
-      _ = ∑' k : ℕ, ∑' n : ℕ, F (k, n) := ENNReal.tsum_prod'
+      _ = ∑' k : ℕ, ∑' n : ℕ, F (k, n) := tsum_prod'
       _ ≤ ∑' k : ℕ, ENNReal.ofReal (((k : ℝ) + 1) / 2 * (2 : ℝ)⁻¹ ^ (k + 1)) := by
-          refine ENNReal.tsum_le_tsum (fun k => ?_)
+          refine tsum_le_tsum (fun k => ?_)
           calc ∑' n : ℕ, F (k, n)
               = ∑' n : ℕ, ENNReal.ofReal (((k : ℝ) + 1) / 2) * coverAlphaMass α (J k n) :=
                 tsum_congr (fun n => hF (k, n))
@@ -837,7 +837,7 @@ private lemma exists_lsc_isGale_wins_of_isEffectiveAlphaNull_mass
           (ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hgeom.summable).symm
       _ = 1 := by rw [hgeom.tsum_eq]; simp
   have hS_ne : ∑' i : ℕ, F i.unpair ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hS
-  have hF_ne : ∀ i : ℕ, F i.unpair ≠ ⊤ := fun i => ENNReal.ne_top_of_tsum_ne_top hS_ne i
+  have hF_ne : ∀ i : ℕ, F i.unpair ≠ ⊤ := fun i => ne_top_of_tsum_ne_top hS_ne i
   simp_rw [hterm]
   refine ⟨ENNReal.summable_toReal hS_ne, ?_⟩
   rw [← ENNReal.tsum_toReal_eq (f := fun i : ℕ => F i.unpair) hF_ne]
@@ -1044,7 +1044,7 @@ private theorem exists_lsc_isGale_not_isEffectiveAlphaNull_kraft_bound
     (hT : ∀ x ∈ T, KPPlain U x ≤ ((x.length / 2 + c : ℕ) : ℕ∞)) :
     ∑ x ∈ T, (2 : ℝ)⁻¹ ^ (x.length / 2) ≤ (2 : ℝ) ^ c := by
   have hsum : ∑ x ∈ T, complexityWeight (KPPlain U x) ≤ 1 :=
-    (ENNReal.sum_le_tsum T).trans (KPPlain_kraft_sum_le_one U hU.isPrefixDecompressor)
+    (sum_le_tsum T).trans (KPPlain_kraft_sum_le_one U hU.isPrefixDecompressor)
   have hsumR : ∑ x ∈ T, (complexityWeight (KPPlain U x)).toReal ≤ 1 := by
     have h := ENNReal.toReal_mono ENNReal.one_ne_top hsum
     rw [ENNReal.toReal_sum (fun x _ => complexityWeight_ne_top _)] at h
@@ -1493,9 +1493,9 @@ private theorem exists_lsc_isGale_not_isEffectiveAlphaNull_mix
   have hgeom := exists_lsc_isGale_wins_of_isEffectiveAlphaNull_step6_aux1
   have hFsum : ∑' i : ℕ, F i.unpair ≤ 1 := by
     calc ∑' i : ℕ, F i.unpair = ∑' p : ℕ × ℕ, F p := Nat.pairEquiv.symm.tsum_eq F
-      _ = ∑' k : ℕ, ∑' j : ℕ, F (k, j) := ENNReal.tsum_prod'
+      _ = ∑' k : ℕ, ∑' j : ℕ, F (k, j) := tsum_prod'
       _ ≤ ∑' k : ℕ, ENNReal.ofReal (((k : ℝ) + 1) / 2 * (2 : ℝ)⁻¹ ^ (k + 1)) := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro k
           have hsumS : (∑' j : ℕ, if natToBitString j ∈ S k then
               intervalAlphaMass (1 / 2) (natToBitString j) else 0) =
@@ -1521,7 +1521,7 @@ private theorem exists_lsc_isGale_not_isEffectiveAlphaNull_mix
     exact ENNReal.summable_toReal hFtop
   have hinit : (∑' i, c i * g i []) ≤ 1 := by
     simp_rw [hterm]
-    rw [← ENNReal.tsum_toReal_eq (fun i => ENNReal.ne_top_of_tsum_ne_top hFtop i)]
+    rw [← ENNReal.tsum_toReal_eq (fun i => ne_top_of_tsum_ne_top hFtop i)]
     simpa using ENNReal.toReal_mono ENNReal.one_ne_top hFsum
   obtain ⟨hsumall, hmgale⟩ :=
     exists_lsc_isGale_wins_of_isEffectiveAlphaNull_mix_gale g c hg hc hsum

@@ -1318,7 +1318,7 @@ private lemma isKLRandom_of_isMartinLofRandom_revealed_isMartinLofRandom {w : Ca
           simp only [Option.elim_some]
           exact isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_selection
             (p := 1 / 2) (by norm_num) ρ x
-      refine le_trans (ENNReal.tsum_le_tsum hterm) ?_
+      refine le_trans (tsum_le_tsum hterm) ?_
       rw [tsum_measure_disjEnum uniformMeasure (g n)]
       have hset : (⋃ j, coverSet (g n) j) = U n := (hUeq n).symm
       rw [hset]

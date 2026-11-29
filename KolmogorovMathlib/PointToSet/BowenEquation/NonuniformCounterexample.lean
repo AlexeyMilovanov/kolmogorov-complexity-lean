@@ -432,8 +432,7 @@ private theorem one_le_lowerContentLimit_component (j p : ℕ) (s t : ℝ)
           MeasureTheory.measure_mono hcov
         _ ≤ _ := MeasureTheory.measure_iUnion_le _
     apply hmass.trans
-    apply ENNReal.tsum_le_tsum
-    intro i
+    refine tsum_le_tsum fun i => ?_
     have hn : 1 ≤ C.order i := by simpa using hC.1 i
     rw [uniformMeasure_bowenBall_slice j (C.order i) p hn]
     change (if (C.center i).1 = j then (2 : ℝ≥0∞)⁻¹ ^ (C.order i + p) else 0) ≤
@@ -490,8 +489,7 @@ private theorem le_upperCapacity_of_measure_pos (j p : ℕ) (s : ℝ) (Z : Set S
       (MeasureTheory.measure_mono hcov).trans (MeasureTheory.measure_iUnion_le _)
     apply (mul_le_mul_of_nonneg_right hmass bot_le).trans
     rw [← ENNReal.tsum_mul_right]
-    apply ENNReal.tsum_le_tsum
-    intro y
+    refine tsum_le_tsum fun y => ?_
     rw [uniformMeasure_bowenBall_slice j n p hn]
     by_cases hy : y.1.1 = j
     · rw [ite_eq_left hy, inv_pow_eq_rpow_neg, pressureBallWeight, birkhoffSum_shift_potential,

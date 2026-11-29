@@ -155,7 +155,7 @@ theorem lowerContent_critical (D : PressureData X) (w : PressureWeight) (Z : Set
       bowenCoverCost D.T D.φ w t r C ≤ a * bowenCoverCost D.T D.φ w s r C := by
     unfold bowenCoverCost
     rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun j ↦ ?_
+    refine tsum_le_tsum fun j ↦ ?_
     have hjR : (N : ℝ) ≤ (C.order j : ℝ) := by
       exact_mod_cast (le_max_right 1 N).trans (hC.1 j)
     have hp : 0 ≤ (t - s) * ((C.order j : ℝ) - (N : ℝ)) :=
@@ -193,7 +193,7 @@ theorem lowerContent_critical_antitone (D : PressureData X) (w : PressureWeight)
     Antitone (fun s => lowerContent D.T D.φ w Z s r N) := by
   intro s t hst
   unfold lowerContent
-  refine iInf_mono fun C ↦ iInf_mono fun _ ↦ ENNReal.tsum_le_tsum fun j ↦ ?_
+  refine iInf_mono fun C ↦ iInf_mono fun _ ↦ tsum_le_tsum fun j ↦ ?_
   gcongr ?_ * _
   refine ENNReal.rpow_le_rpow_of_exponent_le one_le_two ?_
   have h_le : s * (C.order j : ℝ) ≤ t * (C.order j : ℝ) :=
@@ -315,7 +315,7 @@ private lemma bowenCoverCost_supremum_le_centered (D : PressureData X) (p : ℕ)
     bowenCoverCost D.T D.φ .supremum s (dyadicRadius p) C ≤
       bowenCoverCost D.T D.φ .centered (s - D.ω p) (dyadicRadius p) C := by
   unfold bowenCoverCost
-  refine ENNReal.tsum_le_tsum fun j ↦ ?_
+  refine tsum_le_tsum fun j ↦ ?_
   dsimp only [pressureBallWeight]
   have hsup : (⨆ z ∈ bowenBall D.T (C.order j) (C.center j) (dyadicRadius p),
       (2 : ℝ≥0∞) ^ (birkhoffSum D.T D.φ (C.order j) z : ℝ)) ≤

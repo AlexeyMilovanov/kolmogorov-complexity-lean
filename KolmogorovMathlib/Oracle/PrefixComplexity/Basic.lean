@@ -92,7 +92,7 @@ theorem oracle_kraft (A : Set ℕ) :
   have h_le_apriori : ∀ x, complexityWeight (KP U x []) ≤ aprioriMeasure U x [] :=
     fun x => complexityWeight_KP_le_aprioriMeasure U x []
   have h_str : (∑' x : BitString, complexityWeight (KP U x [])) ≤ 1 :=
-    (ENNReal.tsum_le_tsum h_le_apriori).trans h_str_apriori
+    (tsum_le_tsum h_le_apriori).trans h_str_apriori
   have h_inj : Function.Injective natBits := natBits_injective
   have h_eq : ∀ i : ℕ, (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i =
       complexityWeight (KP U (natBits i) []) := by
@@ -110,7 +110,7 @@ theorem oracle_kraft (A : Set ℕ) :
     intro b
     exact h_eq b
   rw [h_sum_eq]
-  have h_le := ENNReal.tsum_comp_le_tsum_of_injective h_inj
+  have h_le := tsum_comp_le_tsum_of_injective h_inj
     (fun x => complexityWeight (KP U x []))
   exact le_trans h_le h_str
 
@@ -146,7 +146,7 @@ theorem oracle_kraft_finite_sublevels (A : Set ℕ) (b : ℕ) :
       exact ENNReal.inv_le_inv.mpr h2
     have h_tsum_le : ∑' (x : S), ((2 : ℝ≥0∞)⁻¹) ^ b
         ≤ ∑' (x : S), ((2 : ℝ≥0∞)⁻¹) ^ (oracleNatComplexity A x) :=
-      ENNReal.tsum_le_tsum h_pow_le
+      tsum_le_tsum h_pow_le
     have h_tsum_subtype_le : ∑' (x : S), ((2 : ℝ≥0∞)⁻¹) ^ (oracleNatComplexity A x)
         ≤ ∑' (i : ℕ), ((2 : ℝ≥0∞)⁻¹) ^ (oracleNatComplexity A i) := by
       classical
@@ -154,7 +154,7 @@ theorem oracle_kraft_finite_sublevels (A : Set ℕ) (b : ℕ) :
           = ∑' i, Set.indicator S (fun i => ((2 : ℝ≥0∞)⁻¹) ^ (oracleNatComplexity A i)) i :=
         tsum_subtype S fun i => (2⁻¹ : ℝ≥0∞) ^ oracleNatComplexity A i
       rw [h_ind]
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro i
       unfold Set.indicator
       by_cases h : i ∈ S <;> simp [h]

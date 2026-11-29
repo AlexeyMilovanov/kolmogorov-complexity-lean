@@ -62,7 +62,7 @@ theorem finiteSetLogCard_le_iff (S : Finset BitString) (j : Nat) :
 theorem finiteSetLogCard_pred_lt
     (S : Finset BitString) (h : 1 < S.card) :
     2 ^ (finiteSetLogCard S - 1) < S.card :=
-  Nat.pow_pred_clog_lt_self (by norm_num) h
+  Nat.pow_pred_clog_lt_self 2 h
 
 /-- A singleton has zero log-cardinality. -/
 @[simp] theorem finiteSetLogCard_singleton (x : BitString) :

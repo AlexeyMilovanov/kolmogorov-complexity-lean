@@ -124,9 +124,9 @@ theorem copyGenerator_tsum_eq_top :
       exact (copyGenerator_sum_level_eq_one n).symm
     _ = ∑' z : Σ n, levelWords n,
         generatedTreeSemimeasure copyGenerator z.2 :=
-      (ENNReal.tsum_sigma' (fun z : Σ n, levelWords n =>
+      (tsum_sigma' (fun z : Σ n, levelWords n =>
         generatedTreeSemimeasure copyGenerator z.2)).symm
     _ ≤ ∑' x : BitString, generatedTreeSemimeasure copyGenerator x :=
-      ENNReal.tsum_comp_le_tsum_of_injective hinj _
+      tsum_comp_le_tsum_of_injective hinj _
 
 end Kolmogorov

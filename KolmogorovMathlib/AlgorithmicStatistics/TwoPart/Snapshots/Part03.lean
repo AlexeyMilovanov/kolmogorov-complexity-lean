@@ -1,3 +1,4 @@
+import Lean.LibrarySuggestions.Default
 import KolmogorovMathlib.AlgorithmicStatistics.Selector
 import KolmogorovMathlib.AlgorithmicStatistics.TwoPart.ModelsToSets2
 import KolmogorovMathlib.AlgorithmicStatistics.TwoPart.ImprovingDescriptions
@@ -891,8 +892,8 @@ theorem halfRichComplexityPortion_selector_correct (U : Map) (hU : IsOptimalPref
   obtain ⟨ h, hh₁, hh₂ ⟩ := List.mem_map.mp hS₁;
   obtain ⟨ h', hh'₁, hh'₂ ⟩ := List.mem_iff_getElem.mp hh₁;
   refine ⟨ h', ?_, S, ?_, ?_, ?_, ?_ ⟩;
-  any_goals assumption;
-  any_goals exact Finset.nonempty_of_ne_empty ( by rintro rfl; simp_all +decide );
+  on_goal 3 => assumption;
+  on_goal 2 => exact Finset.nonempty_of_ne_empty ( by rintro rfl; simp_all +decide );
   · exact lt_of_lt_of_le hh'₁ (by
       simpa [emittedHalfRichChunks] using
         emittedHalfRichChunks_length_le U c hc i j k t |> le_trans <|

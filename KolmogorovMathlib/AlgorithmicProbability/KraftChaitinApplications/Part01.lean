@@ -264,10 +264,10 @@ lemma isSemimeasure_sumPair {m : BitString → ℝ≥0∞} (hm : IsSemimeasure m
     IsSemimeasure (sumPair m) := by
   change (∑' x : BitString, ∑' y : BitString, m (pairCode x y)) ≤ 1
   have h_prod : (∑' x : BitString, ∑' y : BitString, m (pairCode x y))
-      = ∑' p : BitString × BitString, m (pairCode p.1 p.2) := ENNReal.tsum_prod.symm
+      = ∑' p : BitString × BitString, m (pairCode p.1 p.2) := tsum_prod.symm
   rw [h_prod]
   refine le_trans ?_ hm
-  exact ENNReal.tsum_comp_le_tsum_of_injective pairCode_injective m
+  exact tsum_comp_le_tsum_of_injective pairCode_injective m
 
 /-- A string belongs to `boundedList s` exactly when its length is at most `s`. -/
 lemma mem_boundedList (s : ℕ) (y : BitString) :
@@ -496,8 +496,8 @@ lemma isLSC_sumPair {m : BitString → ℝ≥0∞} (hm : IsLSC (fun x _ => m x))
             refine Finset.sum_le_sum (fun y _ => ?_)
             have := le_iSup (fun s => dyadicValue (approx s (pairCode x y) ctx) s) s
             rwa [hsup (pairCode x y) ctx] at this
-        _ ≤ ∑' y : BitString, m (pairCode x y) := ENNReal.sum_le_tsum _
-    · rw [sumPair, ENNReal.tsum_eq_iSup_sum]
+        _ ≤ ∑' y : BitString, m (pairCode x y) := sum_le_tsum _
+    · rw [sumPair, tsum_eq_iSup_sum]
       apply iSup_le
       intro F
       set S := F.sup List.length
@@ -586,7 +586,7 @@ theorem aprioriMeasure_pair_sum_eq (m : BitString → ℝ≥0∞) (hm : IsUniver
   obtain ⟨c₂, hc₂_top, hc₂_bound⟩ := SemimeasureEmbedding.upper_bound_sum_pair hm
   refine ⟨c₁, c₂, hc₁_pos, hc₂_top, fun x => ⟨?_, hc₂_bound x⟩⟩
   calc c₁ * m x ≤ m (pairCode x []) := hc₁_bound x
-    _ ≤ ∑' y : BitString, m (pairCode x y) := ENNReal.le_tsum (f := fun y => m (pairCode x y)) []
+    _ ≤ ∑' y : BitString, m (pairCode x y) := le_tsum (fun y => m (pairCode x y)) []
 
 /-- **Exercise 101, maximum version.** `max_y m([x, y])` differs from `m(x)` by at
 most a constant factor in both directions. -/
@@ -601,7 +601,7 @@ theorem aprioriMeasure_pair_max_eq (m : BitString → ℝ≥0∞) (hm : IsUniver
       _ ≤ ⨆ y : BitString, m (pairCode x y) := le_iSup (fun y => m (pairCode x y)) []
   · calc (⨆ y : BitString, m (pairCode x y))
         ≤ ∑' y : BitString, m (pairCode x y) :=
-          iSup_le (fun y => ENNReal.le_tsum (f := fun y => m (pairCode x y)) y)
+          iSup_le (fun y => le_tsum (fun y => m (pairCode x y)) y)
       _ ≤ c₂ * m x := hc₂_bound x
 
 end Kolmogorov

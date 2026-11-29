@@ -292,8 +292,8 @@ private lemma request_mass_le_dyadic_tails (F : BitString → Prop) (g : Subtype
       cases he : e s with
       | none => simp [he] at hs
       | some r => simp [he]
-  rw [hmass, ← ENNReal.tsum_sigma]
-  exact ENNReal.tsum_comp_le_tsum_of_injective hf (fun p ↦ (2 : ℝ≥0∞)⁻¹ ^ p.2.val)
+  rw [hmass, ← tsum_sigma]
+  exact tsum_comp_le_tsum_of_injective hf (fun p ↦ (2 : ℝ≥0∞)⁻¹ ^ p.2.val)
 
 /-- The dyadic tail strictly above a real threshold is bounded by twice its dyadic weight. -/
 private lemma dyadic_tail_le (t : ℝ) :
@@ -303,7 +303,7 @@ private lemma dyadic_tail_le (t : ℝ) :
   · calc
       (∑' n : {n : ℕ // t < (n : ℝ)}, (2 : ℝ≥0∞)⁻¹ ^ n.val)
           ≤ ∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ n :=
-        ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective _
+        tsum_comp_le_tsum_of_injective Subtype.val_injective _
       _ = 2 := ENNReal.tsum_geometric_two
       _ = (2 : ℝ≥0∞) ^ (1 : ℝ) := (ENNReal.rpow_one 2).symm
       _ ≤ (2 : ℝ≥0∞) ^ (1 - t) :=
@@ -385,14 +385,14 @@ theorem oracle_coding_finite_mass (A : Set ℕ) (F : BitString → Prop)
             (2 : ℝ≥0∞)⁻¹ ^ n.val :=
         request_mass_le_dyadic_tails F g b e (fun s r hr ↦ (henum.2 r).mpr ⟨s, hr⟩) hinj
       _ ≤ ∑' w : Subtype F, (2 : ℝ≥0∞) ^ (1 - (g w + (b : ℝ))) :=
-        ENNReal.tsum_le_tsum (fun w ↦ dyadic_tail_le (g w + (b : ℝ)))
+        tsum_le_tsum (fun w ↦ dyadic_tail_le (g w + (b : ℝ)))
       _ = (2 : ℝ≥0∞) ^ (1 - (b : ℝ)) * ∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w) :=
         tsum_dyadic_shift F g b
       _ ≤ (2 : ℝ≥0∞) ^ (1 - (b : ℝ)) * M := mul_le_mul_right hM _
       _ ≤ 1 := scaled_mass_le_one b M hscale
   obtain ⟨c, hc⟩ := oracle_kraftChaitin_bound A e henum.1 hmass
   refine ⟨b + 1 + c, fun w ↦ ?_⟩
-  have hweight : (2 : ℝ≥0∞) ^ (-g w) ≤ M := (ENNReal.le_tsum w).trans hM
+  have hweight : (2 : ℝ≥0∞) ^ (-g w) ≤ M := (le_tsum _ w).trans hM
   have hnonneg := shifted_cost_nonneg (g w) b ((mul_le_mul_right hweight 2).trans hscale)
   let n := ⌊g w + (b : ℝ)⌋₊ + 1
   have hn : g w + (b : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_floor_add_one _

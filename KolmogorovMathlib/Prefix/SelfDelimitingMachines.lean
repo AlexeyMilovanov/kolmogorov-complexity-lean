@@ -657,7 +657,7 @@ lemma continuous_natBotTopology_iff (F : SeqE → Option ℕ) :
         ext x
         simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_singleton_iff]
       rw [hpre]
-      exact isOpen_biUnion fun m _ => h m
+      exact isOpen_iUnion fun m => isOpen_iUnion fun _ => h m
     · rw [Set.preimage_univ]
       exact isOpen_univ
 

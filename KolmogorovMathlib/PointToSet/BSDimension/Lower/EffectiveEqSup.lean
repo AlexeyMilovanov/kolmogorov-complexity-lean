@@ -56,7 +56,7 @@ private lemma tsum_largeCostSlice_le_nullBSMass (P : Presentation X) (T : X → 
         (fun a ↦ (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.2 (P.ι a.1)))) a :=
       tsum_subtype _ _
     _ ≤ ∑' a : ℕ × ℕ, E.indicator w (a.1, a.2, p) := by
-      refine ENNReal.tsum_le_tsum fun a ↦ ?_
+      refine tsum_le_tsum fun a ↦ ?_
       by_cases h : a ∈ largeCostSlice P T u E p N ρ
       · rw [Set.indicator_of_mem h, Set.indicator_of_mem h.1]
         have hρ' : (0 : ℝ) ≤ ρ := by exact_mod_cast hρ.le
@@ -66,7 +66,7 @@ private lemma tsum_largeCostSlice_le_nullBSMass (P : Presentation X) (T : X → 
       · rw [Set.indicator_of_notMem h]
         exact bot_le
     _ ≤ ∑' z : ℕ × ℕ × ℕ, E.indicator w z :=
-      ENNReal.tsum_comp_le_tsum_of_injective hinj (E.indicator w)
+      tsum_comp_le_tsum_of_injective hinj (E.indicator w)
     _ = ∑' z : E, w z := (tsum_subtype E w).symm
     _ = nullBSMass P T u s E := by
       simp only [nullBSMass, nullPressureMass, neg_zero, zero_mul, zero_add,
@@ -147,7 +147,7 @@ private lemma exists_oracleComplexity_code_le {α : Type*} [Primcodable α] {A :
       simpa [← haw, ← hbz, hleft a, hleft b] using congrArg (·.val) he
     exact Subtype.ext (haw.symm.trans ((congrArg code hab).trans hbz))
   have hgmass : (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w)) < ⊤ :=
-    lt_of_le_of_lt (ENNReal.tsum_comp_le_tsum_of_injective hdecinj
+    lt_of_le_of_lt (tsum_comp_le_tsum_of_injective hdecinj
       (fun a : Subtype D ↦ (2 : ℝ≥0∞) ^ (-v a.val))) hmass
   obtain ⟨c, hc⟩ := oracle_coding_finite_mass A F g hg _ le_rfl hgmass
   exact ⟨c, fun a ha ↦ by simpa [g, hleft a] using hc ⟨code a, ⟨a, ha, rfl⟩⟩⟩
@@ -157,7 +157,7 @@ covering indices: for a rational `t`, if the `t`-weighted mass of `largeCostSlic
 then `K^A(i) ≤ t * (Birkhoff sum) + c` for a constant `c` and all `(i, n)` in the slice. -/
 private lemma exists_oracleNatComplexity_le (P : Presentation X) (T : X → X) (u : X → ℝ)
     {A : Set ℕ} (hA : IsAdmissible P T (fun _ : Fin 1 ↦ u) A) (t : ℚ)
-    {E : Set (ℕ × ℕ × ℕ)} (hRE : IsREIn A E) (p N : ℕ) (ρ : ℚ)
+    {E : Set (ℕ × ℕ × ℕ)} (hRE : IsREIn A (· ∈ E)) (p N : ℕ) (ρ : ℚ)
     (hmass : (∑' a : largeCostSlice P T u E p N ρ,
       (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.1.2 (P.ι a.1.1)))) < ⊤) :
     ∃ c : ℝ, ∀ i n, (i, n, p) ∈ E → N ≤ n → (ρ : ℝ) * n / 2 < birkhoffSum T u n (P.ι i) →
@@ -305,7 +305,7 @@ exponent is not assumed computable. Blueprint node `bs:effective-lower-lower`. -
 theorem pointwiseLowerBSLeEffective (P : Presentation X) (T : X → X) (u : X → ℝ)
     (hu : UniformContinuous u) (A : Set ℕ) (hA : IsAdmissible P T (fun _ : Fin 1 => u) A)
     (Z : Set X) (hZ : ∀ x ∈ Z, 0 < lowerBirkhoffAverage T u x) (s : ℝ) (hs : 0 ≤ s)
-    (E : Set (ℕ × ℕ × ℕ)) (hE : IsNullBSCover P T u Z s E) (hRE : IsREIn A E)
+    (E : Set (ℕ × ℕ × ℕ)) (hE : IsNullBSCover P T u Z s E) (hRE : IsREIn A (· ∈ E))
     (x : X) (hx : x ∈ Z) :
     (pointwiseBSDimension P T u A x).1 ≤ ENNReal.ofReal s := by
   refine le_ofReal_of_forall_rat_gt hs fun t hst ↦ ?_

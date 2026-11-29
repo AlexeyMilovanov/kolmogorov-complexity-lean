@@ -832,7 +832,7 @@ private lemma exists_const_KROf_le_KA_card (n : ℕ) (S : Set BitString) (hS : I
   have hε : ∀ x : S, (2 : ENNReal)⁻¹ ^ (n - 1) < universalContinuousSemimeasure x :=
     fun x => (exists_const_KROf_le_KA_floor_lt_iff x n).mp (h x x.2)
   have h1 : ∑' _ : S, (2 : ENNReal)⁻¹ ^ (n - 1) ≤ 1 :=
-    le_trans (ENNReal.tsum_le_tsum fun x => (hε x).le) hsum
+    le_trans (tsum_le_tsum fun x => (hε x).le) hsum
   rw [ENNReal.tsum_const] at h1
   have h2 : (ENat.card S : ENNReal) ≤ ((2 : ENNReal)⁻¹ ^ (n - 1))⁻¹ :=
     ENNReal.le_inv_iff_mul_le.mpr h1

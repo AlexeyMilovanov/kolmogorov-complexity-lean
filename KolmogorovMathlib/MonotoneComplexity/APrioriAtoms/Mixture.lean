@@ -157,7 +157,7 @@ theorem le_branchMixture {ι : Type} (w : ι → ℝ≥0∞) (α : ι → Cantor
     w i ≤ branchMixture w α u := by
   have h1 : w i * branchMeasure (α i) u = w i := by rw [branchMeasure, ite_eq_left h, mul_one]
   rw [← h1]
-  exact ENNReal.le_tsum (f := fun j => w j * branchMeasure (α j) u) i
+  exact le_tsum (fun j => w j * branchMeasure (α j) u) i
 
 /-- The two children of a node carry together at most the mass of the node. -/
 theorem branchMixture_child_le {ι : Type} (w : ι → ℝ≥0∞) (α : ι → CantorSeq) (u : BitString) :
@@ -170,8 +170,8 @@ theorem branchMixture_child_le {ι : Type} (w : ι → ℝ≥0∞) (α : ι → 
     exact (branchMeasure_isContinuousTreeSemimeasure (α i)).2 u
   calc branchMixture w α (u ++ [false]) + branchMixture w α (u ++ [true])
       = ∑' i : ι, (w i * branchMeasure (α i) (u ++ [false]) +
-          w i * branchMeasure (α i) (u ++ [true])) := (ENNReal.tsum_add).symm
-    _ ≤ ∑' i : ι, w i * branchMeasure (α i) u := ENNReal.tsum_le_tsum key
+          w i * branchMeasure (α i) (u ++ [true])) := (tsum_add).symm
+    _ ≤ ∑' i : ι, w i * branchMeasure (α i) u := tsum_le_tsum key
 
 private theorem tsum_decode₂_elim {ι : Type} [Encodable ι] (F : ι → ℝ≥0∞) :
     (∑' n : ℕ, (Encodable.decode₂ ι n).elim 0 F) = ∑' i, F i := by

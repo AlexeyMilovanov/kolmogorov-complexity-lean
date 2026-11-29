@@ -160,7 +160,7 @@ private lemma tsum_oracleComplexity_weight_le_one (A : Set ℕ) :
     congr 1
     exact oraclePrefixComplexity_coe A w []
   simp_rw [hweight]
-  exact (ENNReal.tsum_le_tsum fun w ↦
+  exact (tsum_le_tsum fun w ↦
     complexityWeight_KP_le_aprioriMeasure (optimalOraclePrefix A) w []).trans
     (tsum_aprioriMeasure_le_one _ [] (exists_optimalOraclePrefix_spec A).2.1)
 
@@ -186,9 +186,9 @@ private lemma lowerPressureThreshold_mass_lt_top (D : PressureData X) (A : Set �
       (lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s) ≤ 1 := calc
     _ ≤ ∑' t : lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s,
         weight (code t.val) :=
-      ENNReal.tsum_le_tsum fun t ↦ threshold_weight_le_complexity_weight D A s t.val t.property
+      tsum_le_tsum fun t ↦ threshold_weight_le_complexity_weight D A s t.val t.property
     _ ≤ ∑' w : BitString, weight w :=
-      ENNReal.tsum_comp_le_tsum_of_injective (hcode.comp Subtype.val_injective) weight
+      tsum_comp_le_tsum_of_injective (hcode.comp Subtype.val_injective) weight
     _ ≤ 1 := tsum_oracleComplexity_weight_le_one A
   exact hmass.trans_lt ENNReal.one_lt_top
 
@@ -391,7 +391,7 @@ lemma computable_tripleCode :
 Blueprint node `pressure:lower-threshold`. -/
 theorem lowerThreshold_isNullCover_re (D : PressureData X) (A : Set ℕ)
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (s : ℚ) :
-    IsREIn A (lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s) := by
+    IsREIn A (· ∈ lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s) := by
   let code (t : ℕ × ℕ × ℕ) :=
     pairCode (natBits t.1) (pairCode (natBits t.2.1) (natBits t.2.2))
   let cut (tq : (ℕ × ℕ × ℕ) × ℚ) := (oracleComplexity A (code tq.1) : ℝ) < tq.2
@@ -418,8 +418,9 @@ theorem lowerThreshold_isNullCover_re (D : PressureData X) (A : Set ℕ)
   have hresult := hvalid.and hexists
   have heq :
       (fun t : ℕ × ℕ × ℕ ↦ (1 ≤ t.2.1 ∧ D.p₀ ≤ t.2.2) ∧ ∃ q, cut (t, q) ∧ rhs (t, q)) =
-        lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s := by
-    ext t
+        (· ∈ lowerPressureThreshold D.presentation D.T D.φ D.p₀ A s) := by
+    funext t
+    apply propext
     dsimp [lowerPressureThreshold, cut, rhs, code]
     constructor
     · rintro ⟨⟨hn, hp⟩, q, hq, hqs⟩

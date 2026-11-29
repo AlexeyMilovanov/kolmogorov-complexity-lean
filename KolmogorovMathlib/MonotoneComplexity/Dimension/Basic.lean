@@ -136,7 +136,7 @@ theorem IsEffectiveAlphaNull.mono_alpha {α α' : ℝ} {A : Set CantorSeq}
   have _ := hα
   obtain ⟨I, hIcomp, hI⟩ := h
   refine ⟨I, hIcomp, fun ε hε => ⟨(hI ε hε).1, lt_of_le_of_lt ?_ (hI ε hε).2⟩⟩
-  exact ENNReal.tsum_le_tsum fun k => coverAlphaMass_mono hαα' (I ε k)
+  exact tsum_le_tsum fun k => coverAlphaMass_mono hαα' (I ε k)
 
 /-! ## Remark (3) of p. 172: for `α > 1` every set is an effective `α`-null set -/
 
@@ -396,10 +396,10 @@ theorem isEffectiveAlphaNull_iUnion {α : ℝ} {A : ℕ → Set CantorSeq}
         ≤ ENNReal.ofReal ((ε / 2 : ℚ) : ℝ) := by
       rw [show (∑' p : ℕ × ℕ, coverAlphaMass α (J (ε / 2) p.1 p.2))
             = ∑' (c : ℕ) (k : ℕ), coverAlphaMass α (J (ε / 2) c k) from
-          ENNReal.tsum_prod (f := fun c k => coverAlphaMass α (J (ε / 2) c k))]
+          tsum_prod (f := fun c k => coverAlphaMass α (J (ε / 2) c k))]
       calc (∑' c : ℕ, ∑' k : ℕ, coverAlphaMass α (J (ε / 2) c k))
           ≤ ∑' c : ℕ, ENNReal.ofReal ((ε / 2 : ℚ) : ℝ) * (2 : ℝ≥0∞)⁻¹ ^ (c + 1) :=
-            ENNReal.tsum_le_tsum fun c => hsum c (ε / 2) (by linarith)
+            tsum_le_tsum fun c => hsum c (ε / 2) (by linarith)
         _ = ENNReal.ofReal ((ε / 2 : ℚ) : ℝ) * ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (c + 1) :=
             ENNReal.tsum_mul_left
         _ = ENNReal.ofReal ((ε / 2 : ℚ) : ℝ) := by rw [hgeom, mul_one]

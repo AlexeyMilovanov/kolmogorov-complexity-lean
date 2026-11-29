@@ -214,7 +214,7 @@ theorem ofReal_heavyMass_le {m : ℕ → ℝ≥0∞} {a : ℕ → ℕ → ℚ}
         refine (Finset.sum_congr rfl fun q hq => ?_).symm
         obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hq
         rw [ite_eq_left (hin t ht)]
-    _ ≤ _ := ENNReal.sum_le_tsum _
+    _ ≤ _ := sum_le_tsum _
 
 open scoped Classical in
 /-- **Completeness of the stage approximation.**  Along the codes `Nat.pair c r`, `r : ℕ`, the
@@ -231,7 +231,7 @@ theorem le_iSup_ofReal_heavyMass {m : ℕ → ℝ≥0∞} {a : ℕ → ℕ → �
     intro t
     refine monotone_nat_of_le_succ fun s => ?_
     exact ENNReal.ofReal_le_ofReal (by exact_mod_cast hamono s t)
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun T => ?_
   set T' : Finset ℚ :=
     T.filter (fun q => ((q : ℚ) : ℝ) ∈ ratInterval (ratIntervalOfCode c)) with hT'def
@@ -556,7 +556,7 @@ theorem exists_ratInterval_lt_tsum {w : ℚ → ℝ≥0∞} {x ε : ℝ} (hε : 
       t < ∑' q : ℚ, (if ((q : ℚ) : ℝ) ∈ ratInterval J then w q else 0) := by
   classical
   -- a finite set of rationals inside the ball already carries more than `t`
-  rw [ENNReal.tsum_eq_iSup_sum, lt_iSup_iff] at ht
+  rw [tsum_eq_iSup_sum, lt_iSup_iff] at ht
   obtain ⟨S, hS⟩ := ht
   have hsum : ∑ q ∈ S.filter (fun q : ℚ => |x - (q : ℝ)| < ε), w q
       = ∑ q ∈ S, (if |x - (q : ℝ)| < ε then w q else 0) := Finset.sum_filter _ _
@@ -600,7 +600,7 @@ theorem exists_ratInterval_lt_tsum {w : ℚ → ℝ≥0∞} {x ε : ℝ} (hε : 
             (if ((q : ℚ) : ℝ) ∈ ratInterval (l, r) then w q else 0) :=
           Finset.sum_congr rfl hsub
       _ ≤ ∑' q : ℚ, (if ((q : ℚ) : ℝ) ∈ ratInterval (l, r) then w q else 0) :=
-          ENNReal.sum_le_tsum _
+          sum_le_tsum _
 
 /-! ### The estimate -/
 
@@ -616,7 +616,7 @@ theorem exists_const_apriori_ratCode_neighbourhood_le {m : ℕ → ℝ≥0∞}
   obtain ⟨I, hIc, hIsound, hIcomplete⟩ := exists_computable_heavyInterval_enum hm
   -- the total a priori mass of the rationals is at most `1`
   have hmass : (∑' q : ℚ, m (ratCode q)) ≤ 1 :=
-    le_trans (ENNReal.tsum_comp_le_tsum_of_injective ratCode_injective m) hm.tsum_le_one
+    le_trans (tsum_comp_le_tsum_of_injective ratCode_injective m) hm.tsum_le_one
   have hpow2 : ∀ j : ℕ, (2 : ℝ≥0∞) ^ (j + 2) ≠ 0 := fun _ => pow_ne_zero _ two_ne_zero
   have hpow2t : ∀ j : ℕ, (2 : ℝ≥0∞) ^ (j + 2) ≠ ⊤ := fun _ =>
     ENNReal.pow_ne_top ENNReal.ofNat_ne_top

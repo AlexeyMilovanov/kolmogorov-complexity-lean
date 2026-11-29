@@ -880,7 +880,7 @@ private lemma ae_eventually_neg_logb_cantorMass_le_plainK (D : Map)
       cantorMass μ (cantorPrefix ω N) * 2 ^ (plainK D (cantorPrefix ω N)).toNat *
         ((N : ENNReal) + 1) ^ 3 < 1}) (ne_top_of_le_ne_top
     (tsum_natCast_mul_inv_pow_three_ne_top c)
-    (ENNReal.tsum_le_tsum fun N => measure_cantorMass_mul_two_pow_plainK_lt_le D hD μ hc N))
+    (tsum_le_tsum fun N => measure_cantorMass_mul_two_pow_plainK_lt_le D hD μ hc N))
   filter_upwards [hae] with ω hω
   filter_upwards [hω] with N hN hmass0
   simp only [not_lt] at hN

@@ -796,7 +796,7 @@ private lemma zsd_borelCantelli
           calc μ (⋃ k, (E (k + (M + 1)) ∩ F)) ≤ ∑' k, μ (E (k + (M + 1)) ∩ F) :=
                 measure_iUnion_le _
             _ ≤ ∑' k, b (k + (M + 1)) :=
-                ENNReal.tsum_le_tsum (fun k => hE _ (by omega))
+                tsum_le_tsum (fun k => hE _ (by omega))
   rcases eq_zero_or_pos (μ {w | w ∈ F ∧ ∀ n, M < n → w ∉ E n}) with hz | hpos
   · rw [hz, zero_add] at h1
     exact absurd hb (not_lt.2 h1)
@@ -1526,7 +1526,7 @@ private lemma selKL_measure_pos :
     exact hk ⟨hcon.1, hcon.2⟩
   have hbound : μ (selKL_goodSet)ᶜ ≤ ∑' k : ℕ,
       ENNReal.ofReal (2 * (1 / 128) * (1 / 2 : ℝ) ^ k) := by
-    refine (measure_mono hcov).trans ((measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun k =>
+    refine (measure_mono hcov).trans ((measure_iUnion_le _).trans (tsum_le_tsum fun k =>
       ?_))
     obtain ⟨h1, h2⟩ := selKL_half_fail k
     refine (measure_union_le _ _).trans ?_
@@ -3510,7 +3510,7 @@ private lemma permNotMC_pm_pos :
             ℕ, _) := measure_mono hsub
       _ ≤ ∑' k : ℕ, independentTrials permNotMC_pSeq permNotMC_pSeq_le_one _ := measure_iUnion_le _
       _ ≤ ∑' k : ℕ, ENNReal.ofReal (2 * (1 / 2 : ℝ) ^ (k + 6)) := by
-          refine ENNReal.tsum_le_tsum (fun k => ?_)
+          refine tsum_le_tsum (fun k => ?_)
           refine (measure_union_le _ _).trans ?_
           refine (add_le_add (permNotMC_pm_fail_left k)
             (permNotMC_pm_fail_right k)).trans (le_of_eq ?_)

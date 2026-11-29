@@ -671,7 +671,7 @@ theorem exists_const_forall_exists_deficiency_le {μ ν : Measure CantorSeq}
       exact measure_prefixHitSet_le_tsum_minimalPrefixElements μ S
     have hsum : ∑' w : minimalPrefixElements S, universalContinuousSemimeasure (w : BitString)
         ≤ C * universalContinuousSemimeasure u := by
-      rw [ENNReal.tsum_eq_iSup_sum]
+      rw [tsum_eq_iSup_sum]
       refine iSup_le fun s => ?_
       have himg : ∑ x ∈ s, universalContinuousSemimeasure (x : BitString)
           = ∑ w ∈ s.image Subtype.val, universalContinuousSemimeasure w :=
@@ -700,7 +700,7 @@ theorem exists_const_forall_exists_deficiency_le {μ ν : Measure CantorSeq}
             ENNReal.tsum_mul_left.symm
         _ ≤ ∑' w : minimalPrefixElements S,
               cantorMass ν u * universalContinuousSemimeasure (w : BitString) :=
-            ENNReal.tsum_le_tsum hstep
+            tsum_le_tsum hstep
         _ = cantorMass ν u
               * ∑' w : minimalPrefixElements S, universalContinuousSemimeasure (w : BitString) :=
             ENNReal.tsum_mul_left

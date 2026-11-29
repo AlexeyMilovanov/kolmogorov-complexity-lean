@@ -203,7 +203,7 @@ private lemma atomicWitness_mass (k : ℕ) (z : BitString) (x : BitString) :
                 (if cantorPrefix (fun _ => false) x.length = x then 2 ^ (2 * k) - 1 else
                     0)) (2 * k) := by
   rw [Kolmogorov.dyadicValue_add]
-  simp only [cantorMass, atomicWitness, Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  simp only [cantorMass, atomicWitness, add_apply, smul_apply, smul_eq_mul]
   rw [Measure.dirac_apply' _ (measurableSet_cantorCylinder x)]
   rw [Measure.dirac_apply' _ (measurableSet_cantorCylinder x)]
   congr 1
@@ -294,7 +294,7 @@ theorem audit_atomic (k : ℕ) (z : BitString) :
   refine ⟨?_, ?_, ?_, ?_⟩
   · dsimp [atomicWitness]
     constructor
-    simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    simp only [add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
     apply add_tsub_cancel_of_le
     exact pow_le_one₀ zero_le (ENNReal.inv_le_one.mpr one_le_two)
   · let num (x : BitString) :=
@@ -307,7 +307,7 @@ theorem audit_atomic (k : ℕ) (z : BitString) :
       have h := atomicWitness_floor (num x) (2 * k) s
       rw [← atomicWitness_mass k z x] at h
       exact h
-  · simp only [cantorMass, atomicWitness, Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  · simp only [cantorMass, atomicWitness, add_apply, smul_apply, smul_eq_mul]
     rw [Measure.dirac_apply' (prependCantor (true :: z) (fun _ => false))
         (measurableSet_cantorCylinder _)]
     rw [Measure.dirac_apply' (fun _ => false) (measurableSet_cantorCylinder _)]
@@ -324,7 +324,7 @@ theorem audit_atomic (k : ℕ) (z : BitString) :
       have h' := h 0 (by simp)
       simp at h'
     simp [Set.indicator, h1, h2]
-  · simp only [cantorMass, atomicWitness, Measure.add_apply, Measure.smul_apply, smul_eq_mul]
+  · simp only [cantorMass, atomicWitness, add_apply, smul_apply, smul_eq_mul]
     rw [Measure.dirac_apply' (prependCantor (true :: z) (fun _ => false))
         (measurableSet_cantorCylinder _)]
     rw [Measure.dirac_apply' (fun _ => false) (measurableSet_cantorCylinder _)]

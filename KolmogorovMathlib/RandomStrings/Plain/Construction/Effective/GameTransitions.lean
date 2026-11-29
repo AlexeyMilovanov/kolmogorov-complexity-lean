@@ -292,7 +292,7 @@ theorem computable_fighterFuelUnit (P : FighterParams)
         (a.1.2.2.2.putPhase a.1.1 { a.2 with controlledRemaining := a.2.controlledRemaining - 1 })
       simp only [FighterPhase.game, fighterFreshString] at hf ⊢
       simp only [hf]
-      all_goals rfl
+      rfl
     · simp only [h, ↓reduceIte]
   exact (Computable.option_casesOn (α := ℕ × ℕ × Coordinate × FighterState)
     (β := FighterPhase) (σ := FighterState) ho hs hb.to₂).of_eq

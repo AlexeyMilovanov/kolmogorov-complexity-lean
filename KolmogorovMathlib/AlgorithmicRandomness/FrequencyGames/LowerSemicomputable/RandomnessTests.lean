@@ -691,7 +691,7 @@ private lemma isProbabilityBoundedRandomnessTest_sup_measure {m : BitString → 
       have hfin : ∑' x : F, ENNReal.ofReal (c : ℝ) * cantorMass uniformMeasure (x : BitString)
           ≠ ⊤ := by
         refine ne_top_of_le_ne_top ENNReal.one_ne_top ?_
-        refine le_trans (ENNReal.tsum_le_tsum fun x => (hlt x (minimalPrefixElements_subset S
+        refine le_trans (tsum_le_tsum fun x => (hlt x (minimalPrefixElements_subset S
             x.2)).le)
           hKraft
       exact ENNReal.tsum_lt_tsum hfin (fun x => (hlt x (minimalPrefixElements_subset S x.2)).le)

@@ -555,7 +555,7 @@ private lemma exists_measures_close_along_not_elsewhere_mu_prime :
   have happ : ∀ A : Set CantorSeq, MeasurableSet A →
       μ' A = uniformMeasure (A ∩ cantorCylinder [false]) + (1/2 : ℝ≥0∞) * A.indicator 1 ones := by
     intro A hA
-    simp only [μ', Measure.add_apply, Measure.smul_apply, smul_eq_mul, Measure.restrict_apply hA,
+    simp only [μ', add_apply, smul_apply, smul_eq_mul, Measure.restrict_apply hA,
       Measure.dirac_apply' _ hA]
   have hX : ∀ x : BitString, cantorMass μ' x =
       uniformMeasure (cantorCylinder x ∩ cantorCylinder [false]) +

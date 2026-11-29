@@ -1368,7 +1368,9 @@ private theorem exists_problems_problemK_eval_ge_of_countermodel_search_sound
         ∃ s, S s ∧ s ∈ exists_problems_problemK_eval_ge_of_countermodel_xset D P (ω n) T' := by
     intro S hS
     obtain ⟨x, ⟨hxl, s, hSs, hs⟩, hxr⟩ :=
-      exists_problems_problemK_eval_ge_of_countermodel_exists_rand D l _ (fun x hx => hx.1) hS
+      exists_problems_problemK_eval_ge_of_countermodel_exists_rand D l
+        {x : BitString | x.length = l ∧ ∃ s, S s ∧ s ∈ P.lang (q, P.pair P.tag0 x)}
+        (fun x hx => hx.1) hS
     have hx0 : P.pair P.tag0 x ∈ exists_problems_problemK_eval_ge_of_countermodel_xset D P (ω n) T
         :=
       Or.inl ⟨x, ⟨hxr, u, by rw [hxl]; exact hu, hTu⟩, rfl⟩

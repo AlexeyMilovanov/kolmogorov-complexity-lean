@@ -407,7 +407,8 @@ theorem halfRich_card_le (L : List (Finset BitString)) (t j : ℕ)
     rw [ Finset.sum_congr rfl h_indicator_x_sum, Finset.sum_comm ];
     simp only [Finset.sum_ite_mem, Finset.sum_const, smul_eq_mul, ge_iff_le, mul_comm]
     exact Finset.sum_le_sum fun x hx =>
-      Nat.mul_le_mul_right _ ( Finset.card_le_card fun y hy => by aesop );
+      ( Nat.mul_le_mul_left _ ( Finset.card_le_card fun y hy => by aesop ) ).trans_eq
+        ( mul_comm _ _ );
   have h_indicator_x_sum : ∑ S ∈ L.toFinset, (List.count S L) * S.card ≤ ∑ S ∈ L.toFinset,
       (List.count S L) * 2 ^ j := by
     exact Finset.sum_le_sum fun x hx =>

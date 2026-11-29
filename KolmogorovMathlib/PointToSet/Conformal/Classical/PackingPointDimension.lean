@@ -219,7 +219,7 @@ private lemma ofReal_max_zero (s : ℝ) : ENNReal.ofReal (max s 0) = ENNReal.ofR
 private lemma card_le_two_pow_of_oracleNatComplexity_le (A : Set ℕ) (b : ℕ) (S : Finset ℕ)
     (hS : ∀ i ∈ S, oracleNatComplexity A i ≤ b) : (S.card : ℝ≥0∞) ≤ (2 : ℝ≥0∞) ^ b := by
   have hsum : ∑ i ∈ S, ((2 : ℝ≥0∞)⁻¹) ^ oracleNatComplexity A i ≤ 1 :=
-    (ENNReal.sum_le_tsum S).trans (oracle_kraft A)
+    (sum_le_tsum S).trans (oracle_kraft A)
   have hterm : ∑ i ∈ S, ((2 : ℝ≥0∞)⁻¹) ^ b ≤
       ∑ i ∈ S, ((2 : ℝ≥0∞)⁻¹) ^ oracleNatComplexity A i :=
     Finset.sum_le_sum fun i hi ↦ pow_le_pow_right_of_le_one' (by norm_num) (hS i hi)

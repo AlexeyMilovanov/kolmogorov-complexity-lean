@@ -273,8 +273,8 @@ theorem not_isMartinLofRandomReal_of_monotoneLeftCover {α : ℝ} {l r : ℚ →
         - ((mergeLeft l r ε j - ratPad (ε / 4) j : ℚ) : ℝ)) ≤ _
       rw [hval]
       exact ENNReal.ofReal_add_le
-    refine le_trans (ENNReal.tsum_le_tsum hterm) ?_
-    rw [ENNReal.tsum_add, tsum_ofReal_ratPad hε4]
+    refine le_trans (tsum_le_tsum hterm) ?_
+    rw [tsum_add, tsum_ofReal_ratPad hε4]
     have h1 := le_trans (tsum_ofReal_merge_le l r ε) (hmeas ε hε)
     have h2 : ENNReal.ofReal (((ε / 2 : ℚ)) : ℝ) + ENNReal.ofReal ((((ε / 4) / 2 : ℚ)) : ℝ)
         ≤ ENNReal.ofReal ((ε : ℚ) : ℝ) := by

@@ -176,7 +176,7 @@ private lemma exists_bs_covers_with_geometric_error
         lowerBSMass T u (Y j) a r N + ENNReal.ofReal (ε * 2⁻¹ ^ (j + 1)) := by
       apply ENNReal.lt_add_right
       · have h_le : lowerBSMass T u (Y j) a r N ≤ ∑' k, lowerBSMass T u (Y k) a r N :=
-          ENNReal.le_tsum (f := fun k ↦ lowerBSMass T u (Y k) a r N) j
+          le_tsum (fun k ↦ lowerBSMass T u (Y k) a r N) j
         exact h_le.trans_lt h_sum |>.ne
       · exact h_eps_pos.ne.symm
     simp only [lowerBSMass, iInf_lt_iff] at h_lt
@@ -229,7 +229,7 @@ private lemma exists_union_bowenCover_cost_eq_tsum
         e.tsum_eq (fun p ↦ bsBallWeight T u a
           ((C p.1).order p.2) ((C p.1).center p.2) r)
       _ = ∑' j, bsCoverCost T u a r (C j) :=
-        ENNReal.tsum_sigma' _
+        tsum_sigma' _
 
 /-- The geometric error budget sums to the prescribed positive real number. -/
 private lemma tsum_ofReal_mul_inv_two_pow_succ
@@ -265,11 +265,11 @@ theorem lowerBSCountableSubadditive (T : X → X) (u : X → ℝ) (Y : ℕ → S
         ∑' j, bsCoverCost T u a r (C j) ≤
             ∑' j, (lowerBSMass T u (Y j) a r N +
               ENNReal.ofReal (ε * 2⁻¹ ^ (j + 1))) := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro j
           exact hC_cost j
         _ = ∑' j, lowerBSMass T u (Y j) a r N + ∑' j, ENNReal.ofReal (ε * 2⁻¹ ^ (j + 1)) := by
-          exact ENNReal.tsum_add
+          exact tsum_add
         _ = ∑' j, lowerBSMass T u (Y j) a r N + ENNReal.ofReal ε := by
           rw [tsum_ofReal_mul_inv_two_pow_succ ε hεR]
     exact le_trans h1 h2
@@ -288,7 +288,7 @@ theorem lowerBSCountableSubadditive_limit (T : X → X) (u : X → ℝ)
     lowerBSMass T u (⋃ j, Y j) a r N ≤ ∑' j, lowerBSMass T u (Y j) a r N :=
       lowerBSCountableSubadditive T u Y a r N
     _ ≤ ∑' j, ⨆ N : ℕ, ⨆ (_ : 1 ≤ N), lowerBSMass T u (Y j) a r N := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro j
       apply le_iSup_of_le N
       apply le_iSup_of_le hN
@@ -394,12 +394,12 @@ private lemma bsCoverCost_restrict_le
   unfold bsCoverCost
   calc ∑' j : cov'.index, bsBallWeight T u b (cov'.order j) (cov'.center j) r
       ≤ ∑' j : cov'.index, c * bsBallWeight T u a (cov.order (inj j)) (cov.center (inj j)) r :=
-        ENNReal.tsum_le_tsum h_pointwise
+        tsum_le_tsum h_pointwise
     _ = c * ∑' j : cov'.index, bsBallWeight T u a (cov.order (inj j)) (cov.center (inj j)) r :=
         ENNReal.tsum_mul_left
     _ ≤ c * ∑' i : cov.index, bsBallWeight T u a (cov.order i) (cov.center i) r := by
         gcongr
-        exact ENNReal.tsum_comp_le_tsum_of_injective hinj
+        exact tsum_comp_le_tsum_of_injective hinj
           (fun i : cov.index ↦ bsBallWeight T u a (cov.order i) (cov.center i) r)
 
 /-- Increasing the exponent bounds the mass of a uniform positive-average piece
@@ -655,7 +655,7 @@ private lemma bsPackingSum_positive_piece_le (T : X → X) (u : X → ℝ)
       S ((ρ : ℝ) * M) a b ha hab hbase
     simpa only [bsBallWeight, S, mul_assoc] using hpower
   unfold bsPackingSum
-  exact (ENNReal.tsum_le_tsum H).trans_eq ENNReal.tsum_mul_left
+  exact (tsum_le_tsum H).trans_eq ENNReal.tsum_mul_left
 
 /-- The geometric comparison of packing sums passes to packing content. -/
 private lemma bsPackingContent_positive_piece_le (T : X → X) (u : X → ℝ)
@@ -803,7 +803,7 @@ theorem bsPackingSeparatedDefinitions_dichotomy (T : X → X) (u : X → ℝ)
   apply bsPackingOuterEnvelope_eq_zero_of_refinement T u Z b r Y hcov.1 hcov.2
   · intro j N hN ρ hρ
     have h_le : bsPackingPrecontent T u (Y j) a r ≤ ∑' k, bsPackingPrecontent T u (Y k) a r :=
-      @ENNReal.le_tsum _ (fun k ↦ bsPackingPrecontent T u (Y k) a r) j
+      le_tsum (fun k ↦ bsPackingPrecontent T u (Y k) a r) j
     have h_fin : bsPackingPrecontent T u (Y j) a r < ⊤ := lt_of_le_of_lt h_le hsum
     exact bsPackingPrecontent_positive_piece_eq_zero T u Z
       (Y j ∩ positiveAveragePiece T u Z N ρ) N hN ρ hρ a b r ha hab hr

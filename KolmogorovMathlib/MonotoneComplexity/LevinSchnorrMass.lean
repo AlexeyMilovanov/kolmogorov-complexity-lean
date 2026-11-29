@@ -111,7 +111,7 @@ theorem uniformMeasure_setOf_exists_prefix_mass_gt_le {a : BitString → ℝ≥0
     _ ≤ ∑' x : minimalPrefixElements S, (2 : ℝ≥0∞)⁻¹ ^ (x : BitString).length :=
         uniformMeasure_iUnion_cantorCylinder_le S
     _ ≤ ∑' x : minimalPrefixElements S, (2 : ℝ≥0∞)⁻¹ ^ c * a (x : BitString) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ = (2 : ℝ≥0∞)⁻¹ ^ c * ∑' x : minimalPrefixElements S, a (x : BitString) :=
         ENNReal.tsum_mul_left
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ c * 1 := by

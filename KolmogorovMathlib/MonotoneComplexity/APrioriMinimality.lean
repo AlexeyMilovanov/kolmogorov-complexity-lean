@@ -64,7 +64,7 @@ lemma prefixFree_tsum_le_one_iff_finset (m : BitString → ℝ≥0∞) :
     (∀ S : Set BitString, IsPrefixFree S → ∑' x : S, m x ≤ 1) := by
   constructor
   · intro h S hS
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     apply iSup_le
     intro F
     have : (∑ x ∈ F, m (x : BitString)) = ∑ x ∈ F.image Subtype.val, m x := by
@@ -162,7 +162,7 @@ theorem problem_131_minimality
     intro S hS
     rcases h_majorant with ⟨a, ha, h_le⟩
     have h_le_tsum : ∑' x : S, complexityRealWeight k x ≤ ∑' x : S, a (x : BitString) :=
-      ENNReal.tsum_le_tsum (fun x => h_le x)
+      tsum_le_tsum (fun x => h_le x)
     exact le_trans h_le_tsum (ha.tsum_antichain_le _ hS)
   exact KA_isMinimal_upperSemicomputableComplexity.2.2 k hlsc h_kraft
 

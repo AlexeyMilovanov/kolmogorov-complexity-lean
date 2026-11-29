@@ -266,7 +266,7 @@ lemma le_coverMultiplicity_of_coverCount {f : ℕ → Option BitString} {s : Bit
         refine Finset.sum_le_sum fun i hi => ?_
         rw [Set.indicator_of_mem (hmem i hi)]
         simp
-    _ ≤ ∑' i, (coverSet f i).indicator 1 x := ENNReal.sum_le_tsum S
+    _ ≤ ∑' i, (coverSet f i).indicator 1 x := sum_le_tsum S
     _ = coverMultiplicity f x := rfl
 
 /-! ### The effectively open multiplicity sets -/

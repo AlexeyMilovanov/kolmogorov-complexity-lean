@@ -29,6 +29,8 @@ its only hypothesis besides decidability is `WitnessesExist`, which follows from
 
 namespace Kolmogorov.RandomStrings
 
+set_option linter.concreteInstances false
+
 /-- The set of random strings with respect to the a priori complexity `HminApriori` is extensionally
 equal to `RH (Hmin K F)`. -/
 theorem RA_HminApriori (K : AprioriComplexity) (F : BitString → ℕ) (hF : IsEntropyFun F) :

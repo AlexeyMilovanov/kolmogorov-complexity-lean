@@ -732,7 +732,7 @@ theorem literal_and_tuple_code_interface_integer (B : Base) :
       intro n
       have hpow : n + 2 ≤ 2 ^ ((n + 4) / 2) := by
         induction n using Nat.strong_induction_on with
-        | h n ih =>
+        | ind n ih =>
         cases n with
         | zero => decide
         | succ n =>

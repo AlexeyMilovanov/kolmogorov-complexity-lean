@@ -189,8 +189,7 @@ theorem not_isAlphaNull_dilSet (p q : ℕ) (hq : 0 < q) (hpq : p ≤ q) {β : �
   intro hnull
   obtain ⟨I, hcov, hsum⟩ := hnull (1 / 2) (by norm_num)
   have hge : (1 : ℝ≥0∞) ≤ ∑' k, coverAlphaMass β (I k) := by
-    refine le_trans (one_le_tsum_dilPull p q hq hpq I hcov) (ENNReal.tsum_le_tsum ?_)
-    intro k
+    refine le_trans (one_le_tsum_dilPull p q hq hpq I hcov) (tsum_le_tsum fun k => ?_)
     cases hIk : I k with
     | none => simp
     | some x =>
@@ -536,7 +535,7 @@ private lemma exists_alphaCertSum_gt (α : ℝ) (hα1 : α ≤ 1)
   have hrle : ((r : ℚ) : ℝ) ≤ ((γ.num.toNat : ℕ) : ℝ) / ((γ.den : ℕ) : ℝ) := by
     rw [hratio]; exact hrγ.le
   have hweight : (1 : ℝ≥0∞) ≤ ∑' k, coverAlphaMass ((r : ℚ) : ℝ) (J k) := by
-    refine le_trans hone (ENNReal.tsum_le_tsum (fun k => ?_))
+    refine le_trans hone (tsum_le_tsum (fun k => ?_))
     cases hJk : J k with
     | none => simp
     | some x =>
@@ -590,7 +589,7 @@ private lemma lt_alpha_of_alphaCertSum (α : ℝ) (J : ℕ → Option BitString)
     exact_mod_cast hcert
   have hchain : ∑ k ∈ Finset.range N, coverAlphaMass ((r : ℚ) : ℝ) (J k)
       ≤ ∑' k, coverAlphaMass α (J k) :=
-    le_trans (Finset.sum_le_sum (fun k _ => hmono k)) (ENNReal.sum_le_tsum _)
+    le_trans (Finset.sum_le_sum (fun k _ => hmono k)) (sum_le_tsum _)
   exact absurd hmass (not_lt.2 (le_trans hbig.le hchain))
 
 /-- **SUV Theorem 118, converse direction (§5.8, pp. 173-174), in its corrected

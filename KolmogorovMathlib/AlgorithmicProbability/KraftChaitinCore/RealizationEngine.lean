@@ -153,7 +153,7 @@ lemma extract_request_stream {f : BitString → BitString → ℝ≥0∞}
           (2⁻¹ : ENNReal) ^ evK (Nat.unpair n).1 else 0) =
         (∑' t : Nat, ∑' j : Nat,
           if j < evNum approx t ctx then (2⁻¹ : ENNReal) ^ evK t else 0) := by
-      rw [← ENNReal.tsum_prod]
+      rw [← tsum_prod]
       rw [← Equiv.tsum_eq (Equiv.ofBijective
         (fun n : Nat => ((Nat.unpair n).1, (Nat.unpair n).2))
         ⟨fun a b hab => by
@@ -182,7 +182,7 @@ lemma extract_request_stream {f : BitString → BitString → ℝ≥0∞}
           (2⁻¹ : ENNReal) ^ evK t else 0) = evVal approx t ctx := by
       intro t
       rw [tsum_eq_sum]
-      any_goals exact Finset.range (evNum approx t ctx)
+      on_goal 3 => exact Finset.range (evNum approx t ctx)
       · simp only [Finset.sum_const, Finset.sum_ite, evVal, not_lt, nsmul_eq_mul]
         rw [Finset.filter_true_of_mem fun x hx => Finset.mem_range.mp hx]
         norm_num [dyadicValue]
@@ -215,13 +215,13 @@ lemma extract_request_stream {f : BitString → BitString → ℝ≥0∞}
           simp_all only [and_false, and_true, dyadicValue, evVal, tsum_zero,
             ↓reduceIte]
         rw [ tsum_eq_sum ];
-        any_goals exact Finset.range ( evNum approx t ctx );
+        on_goal 3 => exact Finset.range ( evNum approx t ctx );
         · rw [ Finset.sum_congr rfl fun x hx => ite_eq_left <| Finset.mem_range.mp hx ]
           norm_num [ div_eq_mul_inv ]
           norm_num [ ENNReal.inv_pow ];
         · intro b hb; rw [ite_eq_right (by simpa using hb)]
       rw [ ← funext h_sum_eq ];
-      rw [ ← ENNReal.tsum_prod ];
+      rw [ ← tsum_prod ];
       rw [ ← Equiv.tsum_eq ( Equiv.ofBijective
         ( fun n : ℕ => ( Nat.unpair n |>.1, Nat.unpair n |>.2 ) )
         ⟨ fun n => ?_, fun n => ?_ ⟩ ) ];
@@ -292,7 +292,7 @@ lemma construct_pred_computable (req : BitString → ℕ → Option (BitString �
         have hdecid : Primrec
             (fun p : Option BitString × Option BitString => decide (p.1 = p.2)) := by
           convert Primrec.eq;
-          any_goals exact Option BitString;
+          on_goal 2 => exact Option BitString;
           constructor <;> intro h <;> rw [ PrimrecRel ] at *;
           · convert h using 1;
             constructor <;> intro h <;> rw [ PrimrecPred ] at *;

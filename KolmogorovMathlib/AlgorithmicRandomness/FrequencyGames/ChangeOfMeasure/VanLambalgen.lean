@@ -814,7 +814,7 @@ private lemma isMisesChurchDaleyRandomAt_of_isMartinLofRandom_generic_aux_measur
   have hsum : Summable (fun j : ℕ => K' * ρ ^ m * ρ ^ j) :=
     (summable_geometric_of_lt_one hρ0.le hρ1).mul_left _
   calc μ (⋃ j, U (m + j)) ≤ ∑' j, μ (U (m + j)) := measure_iUnion_le _
-    _ ≤ ∑' j, ENNReal.ofReal (K' * ρ ^ m * ρ ^ j) := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' j, ENNReal.ofReal (K' * ρ ^ m * ρ ^ j) := tsum_le_tsum hterm
     _ = ENNReal.ofReal (∑' j, K' * ρ ^ m * ρ ^ j) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun j => by positivity) hsum).symm
     _ = ENNReal.ofReal (K' * ρ ^ m / (1 - ρ)) := by

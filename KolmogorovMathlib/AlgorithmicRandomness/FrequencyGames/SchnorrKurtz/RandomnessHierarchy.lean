@@ -376,7 +376,7 @@ private theorem isBalanced_of_schnorrNull_union (π :
       (Nat.unpair j).2)
       = ∑' k, ∑' i, coverMass π (g k (n + k + 1) i) := by
     intro n
-    rw [← ENNReal.tsum_prod (f := fun k i => coverMass π (g k (n + k + 1) i))]
+    rw [← tsum_prod (f := fun k i => coverMass π (g k (n + k + 1) i))]
     rw [← Nat.pairEquiv.tsum_eq (fun j => coverMass π
       (g (Nat.unpair j).1 (n + (Nat.unpair j).1 + 1) (Nat.unpair j).2))]
     refine tsum_congr fun p => ?_
@@ -402,7 +402,7 @@ private theorem isBalanced_of_schnorrNull_union (π :
     rw [hsum n]
     calc ∑' k, ∑' i, coverMass π (g k (n + k + 1) i)
         ≤ ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + k + 1) := by
-          refine ENNReal.tsum_le_tsum fun k => ?_
+          refine tsum_le_tsum fun k => ?_
           have := hbound k (n + k + 1)
           rwa [dyadicValue_one_eq_inv_two_pow'] at this
       _ = dyadicValue 1 n :=
@@ -548,7 +548,7 @@ private lemma isBalanced_of_isSchnorrRandom_g_sum (k m : ℕ) :
       = coverMass uniformMeasure
         (isBalanced_of_isSchnorrRandom_g_enum k m (Nat.pair p.1 p.2)) := fun p => rfl
   simp_rw [this]
-  rw [ENNReal.tsum_prod (f := fun a b => coverMass uniformMeasure
+  rw [tsum_prod (f := fun a b => coverMass uniformMeasure
     (isBalanced_of_isSchnorrRandom_g_enum k m (Nat.pair a b)))]
   exact tsum_congr fun j => isBalanced_of_isSchnorrRandom_g_inner k m j
 
@@ -587,7 +587,7 @@ private theorem isBalanced_of_isSchnorrRandom_bound :
     have h := Kolmogorov.measure_devSet_le k (T + j)
     push_cast at h
     exact h
-  refine (ENNReal.tsum_le_tsum hterm).trans ?_
+  refine (tsum_le_tsum hterm).trans ?_
   have hnonneg : ∀ j : ℕ,
       (0 : ℝ) ≤ 2 * Real.exp (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2) := by
     intro j; positivity
@@ -677,7 +677,7 @@ private lemma isBalanced_of_isSchnorrRandom_q_tail (k m : ℕ) :
     have h := Kolmogorov.measure_devSet_le k (T + j)
     push_cast at h
     exact h
-  refine (ENNReal.tsum_le_tsum hterm).trans ?_
+  refine (tsum_le_tsum hterm).trans ?_
   have hnonneg : ∀ j : ℕ,
       (0 : ℝ) ≤ 2 * Real.exp (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2) := by
     intro j; positivity
@@ -795,12 +795,10 @@ private lemma isBalanced_of_isSchnorrRandom_q_err (k m s : ℕ) :
   -- split the series
   have hsplit : ∑' j, a (T + j) = ∑ i ∈ Finset.range L, a (T + i) + ∑' j, a (TJ + j) := by
     have h : (∑ i ∈ Finset.range L, a (T + i)) + ∑' i, a (T + (i + L)) = ∑' i, a (T + i) :=
-      Summable.sum_add_tsum_nat_add' (f := fun j => a (T + j)) (k := L) ENNReal.summable
+      Summable.sum_add_tsum_nat_add' (f := fun j => a (T + j)) (k := L) CompleteLattice.summable
     rw [← h]
-    congr 1
-    refine tsum_congr fun j => ?_
-    congr 1
-    omega
+    refine congrArg (fun x => (∑ i ∈ Finset.range L, a (T + i)) + x) (tsum_congr fun j => ?_)
+    rw [show T + (j + L) = TJ + j by omega]
   have htail : ∑' j, a (TJ + j) ≤ dyadicValue 1 J :=
     isBalanced_of_isSchnorrRandom_q_tail k J
   have hdne : dyadicValue 1 J ≠ ⊤ := by

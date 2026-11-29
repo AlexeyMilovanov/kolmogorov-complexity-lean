@@ -722,7 +722,7 @@ private lemma wSum_le {c : Code} {M : Map} (hc : IsCodeFor c M) (n : ℕ) :
     wSum c n ≤ domainWeight M [] := by
   classical
   rw [wSum, domainWeight]
-  refine le_trans ?_ (ENNReal.sum_le_tsum (bpFinset n))
+  refine le_trans ?_ (sum_le_tsum (bpFinset n))
   refine Finset.sum_le_sum (fun p _ => ?_)
   cases hb : haltsWithin c n p with
   | false => simp [wTerm, hb]
@@ -739,14 +739,15 @@ private lemma exists_stage {c : Code} {M : Map} (hc : IsCodeFor c M) (s : Finset
     (f := fun p : BitString => max p.length (sInf {t | haltsWithin c t p = true})) hp
   refine ⟨le_trans (le_max_left _ _) hle, fun hd => ?_⟩
   have hex : ∃ t, haltsWithin c t p = true := (dom_iff_exists_halts hc p).mp hd
-  have hmem : haltsWithin c (sInf {t | haltsWithin c t p = true}) p = true := Nat.sInf_mem hex
+  have hmem : haltsWithin c (sInf {t | haltsWithin c t p = true}) p = true :=
+    Nat.sInf_mem (s := {t | haltsWithin c t p = true}) hex
   exact haltsWithin_mono c (le_trans (le_max_right _ _) hle) p hmem
 
 /-- Nothing is lost in the limit: the stage approximations exhaust the halting mass. -/
 private lemma domainWeight_le_iSup {c : Code} {M : Map} (hc : IsCodeFor c M) :
     domainWeight M [] ≤ ⨆ n, wSum c n := by
   classical
-  rw [domainWeight, ENNReal.tsum_eq_iSup_sum]
+  rw [domainWeight, tsum_eq_iSup_sum]
   refine iSup_le (fun s => ?_)
   obtain ⟨n, hn⟩ := exists_stage hc s
   refine le_trans ?_ (le_iSup (fun n => wSum c n) n)

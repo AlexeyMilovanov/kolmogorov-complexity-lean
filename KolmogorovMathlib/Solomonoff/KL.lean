@@ -413,9 +413,8 @@ private lemma min_q (q : ℝ) (hq₀ : 0 < q) (hq₁ : q < 1) :
           exact ne_of_gt hq₀
         · intro z hz
           exact ne_of_gt (div_pos hz.1 hq₀)
-    · apply ContinuousOn.mul continuousOn_const
-      apply ContinuousOn.pow
-      exact ContinuousOn.sub continuousOn_id continuousOn_const
+    · exact ContinuousOn.mul continuousOn_const
+        (ContinuousOn.pow (ContinuousOn.sub continuousOn_id continuousOn_const) 2)
   have Hf'_mono := test_mono q hq₀ hq₁
   have Hf'0 : f' q = 0 := by
     dsimp [f']

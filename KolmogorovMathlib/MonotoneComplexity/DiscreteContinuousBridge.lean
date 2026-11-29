@@ -104,7 +104,7 @@ theorem natCodeRangeSection_isLowerSemicomputableSemimeasure :
 theorem finset_sum_le_of_isSemimeasure {m : BitString → ℝ≥0∞} (hm : IsSemimeasure m)
     (S : Finset BitString) : ∑ x ∈ S, m x ≤ 1 := by
   calc
-    ∑ x ∈ S, m x ≤ ∑' x, m x := ENNReal.sum_le_tsum S
+    ∑ x ∈ S, m x ≤ ∑' x, m x := sum_le_tsum S
     _ ≤ 1 := hm
 
 /-- On the codes of the naturals the universal discrete semimeasure is below the universal
@@ -155,7 +155,7 @@ theorem continuousSemimeasure_le_universal_on_natCode
       · rw [ENNReal.top_mul hz] at h
         have := hm.1.1
         have h_m : m (natCode n) ≤ 1 := by
-          calc m (natCode n) ≤ ∑' x, m x := ENNReal.le_tsum _
+          calc m (natCode n) ≤ ∑' x, m x := le_tsum _ _
             _ ≤ 1 := this
         have : (⊤ : ℝ≥0∞) ≤ 1 := h.trans h_m
         exact False.elim (by norm_num at this)
@@ -208,7 +208,7 @@ theorem neg_logb_le_neg_logb_add_of_mul_le {c u v : ℝ≥0∞}
 /-- Every semimeasure is bounded by `1`, hence finite. -/
 theorem semimeasure_ne_top {m : BitString → ℝ≥0∞} (hm : IsSemimeasure m) (x : BitString) :
     m x ≠ ⊤ := by
-  have : m x ≤ 1 := le_trans (ENNReal.le_tsum x) hm
+  have : m x ≤ 1 := le_trans (le_tsum m x) hm
   exact ne_top_of_le_ne_top (by norm_num) this
 
 /-- A universal semimeasure is strictly positive on the prefix-free codes of integers,

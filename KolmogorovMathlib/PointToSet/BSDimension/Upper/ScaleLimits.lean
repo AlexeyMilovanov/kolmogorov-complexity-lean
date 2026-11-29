@@ -91,7 +91,7 @@ private lemma bsPartitionCoverCost_antitone_radius (T : X → X) (u : X → ℝ)
     AntitoneOn (fun r ↦ bsPartitionCoverCost T u s r n F) (Set.Ioi 0) := by
   intro r₁ _ r₂ _ h
   dsimp [bsPartitionCoverCost]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro y
   exact bsBallWeight_le_of_radius_le T u s hs n y h
 
@@ -254,7 +254,7 @@ private lemma exists_cover_meeting_set
     exact ⟨y, ⟨hy, ⟨x, hxy, hx⟩⟩, hxy⟩
   · intro y hy
     exact hy.2
-  · exact ENNReal.tsum_mono_subtype
+  · exact tsum_mono_subtype
       (fun y ↦ bsBallWeight T u s n y r) hsub
 
 /-- On one uniform positive-average piece an exponent gap gives an exponential mass bound.
@@ -279,7 +279,7 @@ theorem upperCapacityPositiveRefinement (T : X → X) (u : X → ℝ) (Z C : Set
   unfold bsPartitionCoverCost
   calc
     _ ≤ ∑' y : F', a * bsBallWeight T u s n y r :=
-      ENNReal.tsum_le_tsum fun y ↦
+      tsum_le_tsum fun y ↦
         bsBallWeight_le_gap_mul_of_positiveAveragePiece T u Z C N₀ ρ hC s t r hs hst n hn
           y (hmeet y y.2)
     _ = _ := ENNReal.tsum_mul_left
@@ -424,7 +424,7 @@ theorem upperCapacityPositiveRefinement_modified (T : X → X) (u : X → ℝ) (
     exact iInf_le_of_le W (iInf_le_of_le hW hbound)
 
 /-- Points of `Z` covered by every positive-order slice at fixed scale and piece index. -/
-private def uniformBSNetPiece
+private noncomputable def uniformBSNetPiece
     (P : Presentation X) (T : X → X) (Z : Set X) (p k : ℕ) (E : Set (ℕ × ℕ × ℕ × ℕ)) :
     Set X :=
   Z ∩ ⋂ n ≥ 1, ⋃ (i : ℕ) (_ : (i, n, p, k) ∈ E), bowenBall T n (P.ι i) (dyadicRadius p)
@@ -469,7 +469,7 @@ private lemma bsPartitionSum_le_tsum_of_cover {ι : Type*} [Countable ι]
     exact Set.mem_iUnion₂.mpr ⟨c i, ⟨i, rfl⟩, hi⟩
   unfold bsPartitionSum
   refine (iInf₂_le_of_le (Set.range c) ⟨Set.countable_range c, hcov⟩ le_rfl).trans ?_
-  exact ENNReal.tsum_le_tsum_comp_of_surjective Set.rangeFactorization_surjective
+  exact tsum_le_tsum_comp_of_surjective Set.rangeFactorization_surjective
     (fun y : Set.range c ↦ bsBallWeight T u s n y r)
 
 /-- For nonnegative exponents the sup-weight of a ball is at most its center weight. -/
@@ -501,7 +501,7 @@ private lemma upperBSCapacityAt_uniformBSNetPiece_le
         uniformBSNetPiece_subset_slice P T Z p k E n hn
     refine (bsPartitionSum_le_tsum_of_cover T u _ s (dyadicRadius p) n
       (fun i : I ↦ P.ι i) hcover).trans ?_
-    exact ENNReal.tsum_le_tsum fun i ↦
+    exact tsum_le_tsum fun i ↦
       bsBallWeight_le_center_weight T u s hs (dyadicRadius p)
         (by unfold dyadicRadius; positivity) n (P.ι i)
   unfold upperBSCapacityAt

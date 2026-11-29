@@ -128,8 +128,8 @@ theorem pairMarginal_le_aprioriMeasure_projMap (U : Map) (x z : BitString) :
   classical
   rw [pairMarginal_def]
   simp only [aprioriMeasure]
-  rw [ENNReal.tsum_comm]
-  refine ENNReal.tsum_le_tsum (fun p => ?_)
+  rw [tsum_comm]
+  refine tsum_le_tsum (fun p => ?_)
   by_cases hp : ∃ y, produces U p z (pairCode x y)
   · -- Determinism of `U` pins a unique second component `y₀`.
     obtain ⟨y₀, hy₀⟩ := hp
@@ -146,7 +146,7 @@ theorem pairMarginal_le_aprioriMeasure_projMap (U : Map) (x z : BitString) :
     rw [hsum, ite_eq_left hproj]
   · -- No second component is produced: the inner sum is zero.
     push Not at hp
-    rw [ENNReal.tsum_eq_zero.mpr (fun y => ite_eq_right (hp y))]
+    rw [tsum_eq_zero_iff.mpr (fun y => ite_eq_right (hp y))]
     exact bot_le
 
 /-- **Marginal coding bound at `k = K(x)`.** The scaled pair-output marginal is

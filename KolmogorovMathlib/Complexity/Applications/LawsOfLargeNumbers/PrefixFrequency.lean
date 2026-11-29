@@ -789,8 +789,8 @@ private theorem prefixFreq_sub_half_isBigO_entropy_bound
     · unfold entropyDist binaryEntropy
       have hn_pos : (n : ℝ) ≠ 0 := by exact_mod_cast hn
       rw [prefixFreq_sub_half_isBigO_entropy_bound_h_sum n w]
-      try rw [prefixFreq_sub_half_isBigO_entropy_bound_h_freq_true n w]
-      try rw [prefixFreq_sub_half_isBigO_entropy_bound_h_freq_false n w hn_pos]
+      rw [prefixFreq_sub_half_isBigO_entropy_bound_h_freq_true n w]
+      rw [prefixFreq_sub_half_isBigO_entropy_bound_h_freq_false n w hn_pos]
   calc
     ((plainK V (cantorPrefix w n)).toNat : ℝ)
       ≤ ((plainK V (finWordBits Bool (fun (i : Fin n) => w i))).toNat : ℝ) + (cG : ℝ) := h_le_real

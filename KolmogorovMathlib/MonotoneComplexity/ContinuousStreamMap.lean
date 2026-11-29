@@ -114,7 +114,7 @@ lemma continuousStreamMap_lowerGraph_isStreamLowerGraph {f : BitStream → BitSt
 /-- The outputs of a lower graph at a finite input form a prefix set. -/
 lemma IsStreamLowerGraph.finiteSection_isStreamPrefixSet {R} (hR : IsStreamLowerGraph R)
     (x : BitString) :
-    IsStreamPrefixSet (R x) :=
+    IsStreamPrefixSet {y | R x y} :=
   ⟨hR.1 x, fun {u v} hle hv => hR.2.1 x v u hv hle, fun {u v} hu hv => hR.2.2.2 x u v hu hv⟩
 
 /-- The outputs of a lower graph at some finite prefix of an infinite input. -/
@@ -142,7 +142,7 @@ lemma IsStreamLowerGraph.infiniteSection_isStreamPrefixSet {R} (hR : IsStreamLow
 noncomputable def streamMapOfLowerGraph (R : BitString → BitString → Prop)
     (hR : IsStreamLowerGraph R) :
     BitStream → BitStream
-  | .finite x => BitStream.ofPrefixSet (R x)
+  | .finite x => BitStream.ofPrefixSet {y | R x y}
       (hR.finiteSection_isStreamPrefixSet x)
   | .infinite w => BitStream.ofPrefixSet (infiniteSection R w)
       (hR.infiniteSection_isStreamPrefixSet w)

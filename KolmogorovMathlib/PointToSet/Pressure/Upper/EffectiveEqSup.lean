@@ -79,7 +79,7 @@ private lemma isLowerSemicomputableIn_threshold_bound
 enumerable. Blueprint node `pressure:upper-threshold`. -/
 theorem upperThreshold_isUniformNet_re (D : PressureData X) (A : Set ℕ)
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (s : ℚ) :
-    IsREIn A (upperPressureThreshold D.presentation D.T D.φ D.p₀ A s) := by
+    IsREIn A (· ∈ upperPressureThreshold D.presentation D.T D.φ D.p₀ A s) := by
   have hcut : IsREIn A (fun tq : (ℕ × ℕ × ℕ × ℕ) × ℚ ↦
       (oracleNatComplexity A tq.1.1 : ℝ) < (tq.2 : ℝ)) :=
     (isREIn_oracleNatComplexity_lt A).comp
@@ -101,11 +101,12 @@ theorem upperThreshold_isUniformNet_re (D : PressureData X) (A : Set ℕ)
       (oracleNatComplexity A tq.1.1 : ℝ) < (tq.2 : ℝ) ∧ (tq.2 : ℝ) <
         (s : ℝ) * tq.1.2.1 - birkhoffSum D.T D.φ tq.1.2.1 (D.presentation.ι tq.1.1) +
           tq.1.2.2.2) (hcut.and hrhs))
-  have hset : upperPressureThreshold D.presentation D.T D.φ D.p₀ A s =
+  have hset : (· ∈ upperPressureThreshold D.presentation D.T D.φ D.p₀ A s) =
       fun t ↦ (1 ≤ t.2.1 ∧ D.p₀ ≤ t.2.2.1) ∧ ∃ q : ℚ,
         (oracleNatComplexity A t.1 : ℝ) < (q : ℝ) ∧ (q : ℝ) <
           (s : ℝ) * t.2.1 - birkhoffSum D.T D.φ t.2.1 (D.presentation.ι t.1) + t.2.2.2 := by
-    ext t
+    funext t
+    apply propext
     constructor
     · rintro ⟨h₁, h₂, h₃⟩
       exact ⟨⟨h₁, h₂⟩, exists_rat_btwn h₃⟩
@@ -169,7 +170,7 @@ private lemma tsum_tail_rpow_mul_lt_top
   calc
     (∑' n : {n : ℕ | max 1 N ≤ n}, (2 : ℝ≥0∞) ^ (-t * n.val) * q n.val) ≤
         ∑' n : {n : ℕ | max 1 N ≤ n}, (2 : ℝ≥0∞) ^ (-(t - b) * n.val) := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro n
       have he := le_two_rpow_of_pressureRate_le q b n.val
         ((le_max_left _ _).trans n.property)
@@ -183,7 +184,7 @@ private lemma tsum_tail_rpow_mul_lt_top
           congr 1
           ring
     _ ≤ ∑' n : ℕ, (2 : ℝ≥0∞) ^ (-(t - b) * n) :=
-      ENNReal.tsum_comp_le_tsum_of_injective
+      tsum_comp_le_tsum_of_injective
         (f := fun n : {n : ℕ | max 1 N ≤ n} => (n : ℕ)) Subtype.val_injective
         (fun n : ℕ => (2 : ℝ≥0∞) ^ (-(t - b) * n))
 
@@ -223,10 +224,10 @@ private lemma tsum_rpow_neg_lt_top_of_coded_mass
   apply lt_of_le_of_lt ?_ hmass
   calc
     (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w.val)) = ∑' w : Subtype F, a (f w) := tsum_congr hwa
-    _ ≤ ∑' z, a z := ENNReal.tsum_comp_le_tsum_of_injective hf a
+    _ ≤ ∑' z, a z := tsum_comp_le_tsum_of_injective hf a
     _ = ∑' n : {n : ℕ | N₀ ≤ n}, (2 : ℝ≥0∞) ^ (-(t : ℝ) * n.val) *
         uniformPressureSum D.presentation D.T D.φ E n.val p k := by
-      rw [ENNReal.tsum_sigma']
+      rw [tsum_sigma']
       apply tsum_congr
       intro n
       dsimp [a, uniformPressureSum]
@@ -252,7 +253,7 @@ Blueprint node `pressure:net-tail`. -/
 theorem uniformNet_tail_weight_summable (D : PressureData X) (A : Set ℕ)
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (Z : Set X)
     (s : ℝ) (E : Set (ℕ × ℕ × ℕ × ℕ))
-    (hE : IsUniformPressureNet D.presentation D.T D.φ D.p₀ Z s E) (hRE : IsREIn A E)
+    (hE : IsUniformPressureNet D.presentation D.T D.φ D.p₀ Z s E) (hRE : IsREIn A (· ∈ E))
     (t : ℚ) (hst : s < (t : ℝ)) (p : ℕ) (hp : D.p₀ ≤ p) (k : ℕ) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∃ c : ℝ, ∀ n ≥ N₀, ∀ i, (i, n, p, k) ∈ E →
       (oracleNatComplexity A i : ℝ) + birkhoffSum D.T D.φ n (D.presentation.ι i) ≤
@@ -294,7 +295,7 @@ theorem pointwiseUpper_le_of_effectiveUniformNet (D : PressureData X) (A : Set �
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (Z : Set X)
     (s : ℝ) (E : Set (ℕ × ℕ × ℕ × ℕ))
     (hE : IsUniformPressureNet D.presentation D.T D.φ D.p₀ Z s E)
-    (hRE : IsREIn A E) (x : X) (hx : x ∈ Z) :
+    (hRE : IsREIn A (· ∈ E)) (x : X) (hx : x ∈ Z) :
     (pointwisePressure D.presentation D.T D.φ A x).2 ≤ (s : EReal) := by
   apply EReal.le_of_forall_lt_iff_le.mp
   intro t ht

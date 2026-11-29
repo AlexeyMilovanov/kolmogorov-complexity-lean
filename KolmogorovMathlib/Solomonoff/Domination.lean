@@ -109,7 +109,7 @@ private lemma KPNatWeightedTreeMixture_isContinuousTreeSemimeasure (U : Map)
     · subst x
       simp only [List.nil_append]
       simp only [KPNatWeightedTreeMixture, List.cons_ne_nil, ↓reduceIte]
-      rw [← ENNReal.tsum_add]
+      rw [← tsum_add]
       calc
         (∑' e, (complexityWeight (KPNat U e) * ν e [false] +
             complexityWeight (KPNat U e) * ν e [true])) =
@@ -118,7 +118,7 @@ private lemma KPNatWeightedTreeMixture_isContinuousTreeSemimeasure (U : Map)
           intro e
           rw [mul_add]
         _ ≤ ∑' e, complexityWeight (KPNat U e) := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro e
           calc
             complexityWeight (KPNat U e) * (ν e [false] + ν e [true]) ≤
@@ -129,9 +129,10 @@ private lemma KPNatWeightedTreeMixture_isContinuousTreeSemimeasure (U : Map)
         _ ≤ 1 := tsum_complexityWeight_KPNat_le_one U hU
     · simp only [KPNatWeightedTreeMixture, hx, ↓reduceIte, List.append_eq_nil_iff,
         List.cons_ne_nil, and_false]
-      rw [← ENNReal.tsum_add]
-      apply ENNReal.tsum_le_tsum
+      rw [← tsum_add]
+      apply tsum_le_tsum
       intro e
+      beta_reduce
       rw [← mul_add]
       gcongr
       exact (hν_cont e).2 x
@@ -394,7 +395,7 @@ private lemma KPNatWeightedTreeMixture_dominates_component (U : Map)
     rw [(hν_cont e).1, mul_one]
     simpa [KPNatWeightedTreeMixture] using complexityWeight_le_one (KPNat U e)
   · rw [KPNatWeightedTreeMixture, ite_eq_right hx]
-    exact ENNReal.le_tsum (f := fun e => complexityWeight (KPNat U e) * ν e x) e
+    exact le_tsum (f := fun e => complexityWeight (KPNat U e) * ν e x) e
 
 /-- **One constant from one dominating semimeasure.** If a single lower-semicomputable continuous
 semimeasure `ξ` dominates every complexity-weighted component, `2^{-K(e)} · ν e x ≤ ξ x`, then one

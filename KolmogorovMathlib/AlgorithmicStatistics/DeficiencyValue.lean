@@ -102,7 +102,7 @@ theorem fraction_deficiency_gt_le (U : Map) (hU : IsOptimalPrefixConditional U) 
         have h_not_def : ¬ complexityWeight (KP U x P.code) ≤ (2 : ℝ≥0∞) ^ k * P.mass x := hx.2
         rw [h_mass] at h_not_def
         exact le_of_lt (not_le.mp h_not_def)
-      _ ≤ ∑' x : BitString, complexityWeight (KP U x P.code) := ENNReal.sum_le_tsum S
+      _ ≤ ∑' x : BitString, complexityWeight (KP U x P.code) := sum_le_tsum S
       _ ≤ 1 := _root_.Kolmogorov.KP_kraft_sum_le_one U hU.isPrefixDecompressor P.code
   rw [Finset.sum_const, nsmul_eq_mul] at h_sum
   have h_mul' : (S.card : ℝ≥0∞) * (2 : ℝ≥0∞) ^ k * ((A.card : ℝ≥0∞)⁻¹ * (A.card : ℝ≥0∞))
@@ -720,7 +720,7 @@ theorem nonStochasticMass_bounds (U : Map) (hU : IsOptimalPrefixConditional U) :
       exact hx_not_mem P hprob hcomp k hk_max hk_mem
     have h_mem_sum : (if x.length = n ∧ IsNonStochastic U x alpha beta
         then complexityWeight (KPPlain U x) else 0) ≤ nonStochasticMass U n alpha beta :=
-      ENNReal.le_tsum (f := fun x => if x.length = n ∧ IsNonStochastic U x alpha beta
+      le_tsum (fun x => if x.length = n ∧ IsNonStochastic U x alpha beta
         then complexityWeight (KPPlain U x) else 0) x
     rw [ite_eq_left ⟨hx_len, hnstoch⟩] at h_mem_sum
     have h_KPPlain_le_ENat : KPPlain U x ≤ ((alpha + logSlack c n : ℕ) : ENat) := by
@@ -742,7 +742,7 @@ theorem nonStochasticMass_bounds (U : Map) (hU : IsOptimalPrefixConditional U) :
     have h_mass_le : nonStochasticMass U n alpha beta ≤
         nonStochasticAprioriMass U n alpha (logSlack C_imp n) := by
       unfold nonStochasticMass nonStochasticAprioriMass
-      refine ENNReal.tsum_le_tsum (fun x => ?_)
+      refine tsum_le_tsum (fun x => ?_)
       by_cases hcond : x.length = n ∧ IsNonStochastic U x alpha beta
       · rw [ite_eq_left hcond]
         have hcond2 : x.length = n ∧ ¬ IsStochastic U x alpha (logSlack C_imp n) := by

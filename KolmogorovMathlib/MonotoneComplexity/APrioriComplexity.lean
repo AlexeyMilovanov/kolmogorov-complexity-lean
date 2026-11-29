@@ -292,7 +292,7 @@ theorem KA_le_KPPlain (U : Map) (hU : IsOptimalPrefixConditional U) :
   have hm_free : ∀ S : Finset BitString,
       IsPrefixFree (S : Set BitString) → ∑ x ∈ S, m x ≤ 1 := by
     intro S _
-    exact (ENNReal.sum_le_tsum S).trans
+    exact (sum_le_tsum S).trans
       (tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine)
   obtain ⟨b, hb, hmb⟩ :=
     exists_lsc_continuousTreeSemimeasure_dominating_prefixFree m hm_lsc hm_free

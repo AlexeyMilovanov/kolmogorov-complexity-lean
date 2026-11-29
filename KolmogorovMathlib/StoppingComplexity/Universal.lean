@@ -279,7 +279,7 @@ theorem univStopProb_eq_tsum_stoppingMachine (z : BitString) :
     · rintro ⟨p, hp⟩
       obtain ⟨e, q, rfl, hq⟩ := (witness_univStopping_iff z p).mp hp
       exact ⟨⟨e, q, hq⟩, rfl⟩
-  rw [univStopProb, stopProb_eq_tsum, ← (Equiv.ofBijective f hf).tsum_eq, ENNReal.tsum_sigma']
+  rw [univStopProb, stopProb_eq_tsum, ← (Equiv.ofBijective f hf).tsum_eq, tsum_sigma']
   refine tsum_congr fun e => ?_
   rw [stopProb_eq_tsum, ← ENNReal.tsum_mul_left]
   refine tsum_congr fun q => ?_
@@ -291,7 +291,7 @@ Blueprint 03 Lemma M5, F4 `universal_simulation_probability` (03-3-DOM). -/
 theorem univStopProb_ge_stoppingMachine (e : ℕ) (z : BitString) :
     (2 : ℝ≥0∞)⁻¹ ^ (e + 1) * stopProb (stoppingMachine e) z ≤ univStopProb z := by
   rw [univStopProb_eq_tsum_stoppingMachine]
-  exact ENNReal.le_tsum (f := fun e => (2 : ℝ≥0∞)⁻¹ ^ (e + 1) * stopProb (stoppingMachine e) z) e
+  exact le_tsum (f := fun e => (2 : ℝ≥0∞)⁻¹ ^ (e + 1) * stopProb (stoppingMachine e) z) e
 
 /-- `K_stop(z) ≤ K_{R_e}(z) + (e + 1)`: simulating the `e`-th machine costs the tag length.
 Blueprint 03 §3 (03-3-DOM). -/

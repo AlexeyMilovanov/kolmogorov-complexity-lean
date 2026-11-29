@@ -545,7 +545,8 @@ theorem log_two_sub_binEntropy_le {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1 / 4)
     nonneg_of_hasDerivAt_nonneg (f := fun a => 8 / 3 * a ^ 2 - equatorDeficit a)
       (f' := fun a => 2 * (8 / 3) * a - (Real.log (1 / 2 + a) - Real.log (1 / 2 - a)))
       (a := 0) (b := 1 / 4)
-      (((continuous_const.mul (continuous_pow 2)).sub continuous_equatorDeficit).continuousOn)
+      (Continuous.continuousOn (f := fun a : ℝ => 8 / 3 * a ^ 2 - equatorDeficit a)
+        ((continuous_const.mul (continuous_pow 2)).sub continuous_equatorDeficit))
       (fun y hy => (hasDerivAt_const_mul_sq (8 / 3) y).sub
         (hasDerivAt_equatorDeficit (by linarith [hy.1]) (by linarith [hy.2])))
       (fun y hy => by

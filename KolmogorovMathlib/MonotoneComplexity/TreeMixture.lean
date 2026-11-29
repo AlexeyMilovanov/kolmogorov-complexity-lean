@@ -39,9 +39,10 @@ lemma continuousTreeMixture_children_le (b : ℕ → BitString → ℝ≥0∞)
     continuousTreeMixture b (x ++ [false]) + continuousTreeMixture b (x ++ [true])
       ≤ continuousTreeMixture b x := by
   dsimp [continuousTreeMixture]
-  rw [← ENNReal.tsum_add]
-  · apply ENNReal.tsum_le_tsum
+  rw [← tsum_add]
+  · apply tsum_le_tsum
     intro i
+    beta_reduce
     rw [← mul_add]
     gcongr
     apply hb
@@ -59,7 +60,7 @@ theorem continuousTreeMixture_isContinuousTreeSemimeasure
 theorem continuousTreeMixture_dominates_component (b : ℕ → BitString → ℝ≥0∞) (i : ℕ)
     (x : BitString) :
     dyadicWeight i * b i x ≤ continuousTreeMixture b x :=
-  ENNReal.le_tsum (f := fun j => dyadicWeight j * b j x) i
+  le_tsum (f := fun j => dyadicWeight j * b j x) i
 
 /-- A mixture of continuous tree semimeasures with a uniformly computable monotone approximation is
 lower semicomputable. -/

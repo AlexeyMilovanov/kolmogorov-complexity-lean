@@ -293,7 +293,7 @@ private lemma sectionReconstruction_partrec (R : List ℕ)
     decodedNatList_primrec.comp Primrec.snd
   have hvalid : Primrec fun p : (BitString × BitString) × ℕ =>
       (decodedNatList p.2).all fun a => decide (a < R.length) := by
-    refine (Primrec.list_all ?_).comp hu
+    refine (Primrec.list_all' ?_).comp hu
     exact (PrimrecPred.decide (Primrec.nat_lt.comp Primrec.id
       (Primrec.const R.length)))
   have hranks : Primrec fun p : (BitString × BitString) × ℕ =>

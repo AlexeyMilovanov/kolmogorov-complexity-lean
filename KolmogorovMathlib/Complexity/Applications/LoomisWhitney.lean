@@ -186,8 +186,9 @@ private lemma sq_volume_le_volume_projections_integral
       f (p.1, p.2.1) * g p.2 * h (p.1, p.2.2)) =
       ∫⁻ p : ℝ × ℝ, f p * I p := by
     calc
-      _ = ∫⁻ x : ℝ, ∫⁻ p : ℝ × ℝ, f (x, p.1) * g p * h (x, p.2) :=
-        MeasureTheory.lintegral_prod _ (by fun_prop)
+      _ = ∫⁻ x : ℝ, ∫⁻ p : ℝ × ℝ, f (x, p.1) * g p * h (x, p.2) := by
+        rw [MeasureTheory.Measure.volume_eq_prod ℝ (ℝ × ℝ)]
+        exact MeasureTheory.lintegral_prod _ (by fun_prop)
       _ = ∫⁻ x : ℝ, ∫⁻ y : ℝ, f (x, y) * I (x, y) := by
         apply MeasureTheory.lintegral_congr
         intro x

@@ -253,7 +253,7 @@ theorem buf_length_le (M : OTM) (B : Set BitString) (x : BitString) (s : ℕ) :
     by_cases h : Halted M (run M B x s)
     · rw [ite_eq_left h]; omega
     · rw [ite_eq_right h]
-      split <;> (try simp) <;> omega
+      split <;> simp <;> omega
 
 /-- The query made at step `s` has length at most `s` (each pushed bit costs a step). -/
 theorem length_le_of_askedAt (M : OTM) (B : Set BitString) (x : BitString) (s : ℕ) (z : BitString)

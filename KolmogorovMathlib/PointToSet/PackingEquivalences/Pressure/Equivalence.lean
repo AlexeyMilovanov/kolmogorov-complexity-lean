@@ -188,7 +188,7 @@ private lemma partitionSum_supremum_le_mul_centered (T : X → X) (f : X → ℝ
   refine iInf_mono fun _ ↦ ?_
   unfold partitionCoverCost
   rw [← ENNReal.tsum_mul_right]
-  refine ENNReal.tsum_le_tsum fun y ↦ ?_
+  refine tsum_le_tsum fun y ↦ ?_
   dsimp [pressureBallWeight]
   refine iSup₂_le fun z hz ↦ ?_
   rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]

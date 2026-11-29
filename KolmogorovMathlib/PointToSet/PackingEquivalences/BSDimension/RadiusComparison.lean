@@ -28,7 +28,7 @@ private lemma bsPackingSum_antitone_radius (T : X → X) (u : X → ℝ)
     (a : ℝ) (ha : 0 ≤ a) (F : Set (X × ℕ)) :
     Antitone (fun r ↦ bsPackingSum T u a r F) := by
   intro r₁ r₂ hr
-  exact ENNReal.tsum_le_tsum fun p ↦
+  exact tsum_le_tsum fun p ↦
     bsBallWeight_le_of_radius_le T u a ha p.val.2 p.val.1 hr
 
 private lemma IsBowenPacking.mono_radius (T : X → X) (Z : Set X)
@@ -59,7 +59,7 @@ theorem bsPackingSeparatedDefinitions_content_radius (T : X → X) (u : X → �
     (Z : Set X) (a : ℝ) (ha : 0 ≤ a) :
     AntitoneOn (bsPackingOuterEnvelope T u Z a) (Set.Ioi 0) := by
   intro r₁ _ r₂ _ hr
-  exact iInf_mono fun Y ↦ iInf_mono fun _ ↦ ENNReal.tsum_le_tsum fun j ↦
+  exact iInf_mono fun Y ↦ iInf_mono fun _ ↦ tsum_le_tsum fun j ↦
     bsPackingPrecontent_antitone_radius T u (Y j) a ha hr
 
 /-- Packing BS thresholds increase as the positive radius decreases.
@@ -76,7 +76,7 @@ theorem bsPackingSeparatedDefinitions_radius (T : X → X) (u : X → ℝ) (Z : 
 private lemma bsPartitionCoverCost_le_of_radius_le (T : X → X) (u : X → ℝ)
     (a : ℝ) (ha : 0 ≤ a) (n : ℕ) (F : Set X) {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     bsPartitionCoverCost T u a r₂ n F ≤ bsPartitionCoverCost T u a r₁ n F := by
-  exact ENNReal.tsum_le_tsum fun y ↦ bsBallWeight_le_of_radius_le T u a ha n y hr
+  exact tsum_le_tsum fun y ↦ bsBallWeight_le_of_radius_le T u a ha n y hr
 
 /-- Both the available separated sets and their BS weights increase at smaller radii.
 Blueprint node `pack:bs-definitions`. -/
@@ -167,7 +167,7 @@ private lemma bsPackingContent_eq_top_of_neg
     rw [← ENNReal.rpow_mul] at hpow
     have hexp : (q : ℝ) * n * -a = -a * (q : ℝ) * n := by ring
     rw [hexp] at hpow
-    exact hpow.trans (ENNReal.le_tsum
+    exact hpow.trans (le_tsum
       (f := fun p : ({(x, n)} : Set (X × ℕ)) ↦ bsBallWeight T u a p.val.2 p.val.1 r)
       ⟨(x, n), rfl⟩)
   have ht : Tendsto (fun n : ℕ ↦ (2 : ENNReal) ^ (-a * (q : ℝ) * n)) atTop (𝓝 ⊤) :=
@@ -198,7 +198,7 @@ theorem bsPackingSeparatedDefinitions_negative (T : X → X) (u : X → ℝ)
     ⊤ = bsPackingPrecontent T u (Y k) a r :=
       (bsPackingPrecontent_eq_top_of_neg T u (Y k) x hxk (hZ x hx) a r ha hr).symm
     _ ≤ ∑' j, bsPackingPrecontent T u (Y j) a r :=
-      ENNReal.le_tsum (f := fun j ↦ bsPackingPrecontent T u (Y j) a r) k
+      le_tsum (f := fun j ↦ bsPackingPrecontent T u (Y j) a r) k
 
 private lemma bsPackingPrecontent_empty (T : X → X) (u : X → ℝ) (a r : ℝ) :
     bsPackingPrecontent T u ∅ a r = 0 := by
@@ -281,7 +281,7 @@ private lemma separatedBSSum_le_mul_of_le_birkhoffSum
   refine iSup_mono fun F ↦ iSup_mono fun hF ↦ ?_
   unfold bsPartitionCoverCost
   rw [← ENNReal.tsum_mul_right]
-  exact ENNReal.tsum_le_tsum fun y ↦ bsBallWeight_le_mul_of_mem T u ha hab
+  exact tsum_le_tsum fun y ↦ bsBallWeight_le_mul_of_mem T u ha hab
     (self_mem_bowenBall T n y r hr) (hC y (hF.1 y.2))
 
 /-- Finite upper mass multiplied by an exponentially decaying factor tends to zero. -/
@@ -339,13 +339,13 @@ private lemma bsPartitionSum_le_mul_of_le_birkhoffSum
       _ ≤ bsPartitionCoverCost T u a r n G * q := by
         unfold bsPartitionCoverCost
         rw [← ENNReal.tsum_mul_right]
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro y
         obtain ⟨z, hzy, hzC⟩ := y.2.2
         exact bsBallWeight_le_mul_of_mem T u ha hab hzy (hC z hzC)
       _ ≤ bsPartitionCoverCost T u a r n F * q :=
-        mul_le_mul_left (ENNReal.tsum_mono_subtype
-          (fun y ↦ bsBallWeight T u a n y r) (fun _ hy ↦ hy.1)) q
+        mul_le_mul_left (tsum_mono_subtype
+          (fun y ↦ bsBallWeight T u a n y r) (show G ⊆ F from fun _ hy ↦ hy.1)) q
   have hle : bsPartitionSum T u C b r n * q⁻¹ ≤ bsPartitionSum T u C a r n := by
     refine le_iInf fun F ↦ le_iInf fun hF ↦ ?_
     have h := mul_le_mul_left (hcover F hF) q⁻¹

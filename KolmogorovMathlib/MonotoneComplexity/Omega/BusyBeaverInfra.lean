@@ -77,7 +77,7 @@ theorem tsum_eq_sum_range_add_tsum_tail (f : ℕ → ℝ≥0∞) (N : ℕ) :
   calc ∑' n, f n
       = ∑' n, ((if N < n then 0 else f n) + (if N < n then f n else 0)) := tsum_congr hsplit
     _ = (∑' n, (if N < n then 0 else f n)) + ∑' n, (if N < n then f n else 0) :=
-        ENNReal.tsum_add
+        tsum_add
     _ = (∑ n ∈ Finset.range (N + 1), f n) + ∑' n, (if N < n then f n else 0) := by
         rw [hhead]
 

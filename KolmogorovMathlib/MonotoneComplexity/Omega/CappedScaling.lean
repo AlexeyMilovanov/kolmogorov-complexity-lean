@@ -427,13 +427,13 @@ private theorem capApprox_sum_finset_le {a : ℕ → ℕ → ℚ} (h0 : ∀ i j,
               = ∑ i ∈ Finset.range N, dyadicValue (A s (natToBitString i) []) s :=
                 Finset.sum_congr rfl (fun i _ => ofReal_lscRatApprox A s i)
             _ ≤ ∑ i ∈ Finset.range N, m i := Finset.sum_le_sum (fun i _ => hAle s i)
-            _ ≤ ∑' i, m i := ENNReal.sum_le_tsum _
+            _ ≤ ∑' i, m i := sum_le_tsum _
             _ ≤ 1 := h_tsum
       _ = (2 : ℝ≥0∞)⁻¹ ^ (n + 1) := one_mul _
   calc (∑ n ∈ Finset.range s,
           ∑ k ∈ F, ENNReal.ofReal ((capTerm a A s n k.unpair.1 k.unpair.2 : ℚ) : ℝ))
       ≤ ∑ n ∈ Finset.range s, (2 : ℝ≥0∞)⁻¹ ^ (n + 1) := Finset.sum_le_sum (fun n _ => hone n)
-    _ ≤ ∑' n, (2 : ℝ≥0∞)⁻¹ ^ (n + 1) := ENNReal.sum_le_tsum _
+    _ ≤ ∑' n, (2 : ℝ≥0∞)⁻¹ ^ (n + 1) := sum_le_tsum _
     _ = 1 := by
         rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv]
         exact ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top
@@ -458,7 +458,7 @@ private theorem cappedScaling_dominate {m : ℕ → ℝ≥0∞} {a : ℕ → ℕ
       push_cast
       ring
     rw [heq]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
   have hlt' : ENNReal.ofReal (((2 : ℚ) ^ (2 * n + 1) * groupPartial a i j : ℚ) : ℝ) < m i := by
     have hcast : ((((2 : ℚ) ^ (2 * n + 1) * groupPartial a i j : ℚ)) : ℝ)
         = ((2 : ℝ)) ^ (2 * n + 1) * ((groupPartial a i j : ℚ) : ℝ) := by push_cast; ring
@@ -523,7 +523,7 @@ theorem exists_cappedScaling {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemimeasu
       (∑ k ∈ F, ENNReal.ofReal ((capApprox a A s k : ℚ) : ℝ)) ≤ 1 :=
     capApprox_sum_finset_le h0 A hA.le hm.tsum_le_one
   have hmass : (∑' k, cappedScaling a A k) ≤ 1 := by
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le fun F => ?_
     have hmono' : ∀ k : ℕ, Monotone (fun s => ENNReal.ofReal ((capApprox a A s k : ℚ) : ℝ)) := by
       intro k

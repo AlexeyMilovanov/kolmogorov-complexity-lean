@@ -172,7 +172,7 @@ For `n ∈ T` put `F_n := (genAt qa ma R n).front`.  By `GenInv` the vertices of
 length `(genAt qa ma R n).level`, and `transition` strictly increases `level`, so distinct
 `n, n' ∈ T` give disjoint `F_n, F_{n'}`.  By the trigger condition and `hmle`
 (`dyadicValue (ma s x []) s ≤ m x`), `∑_{u ∈ F_n} m u > 2^{-(R+1)}/(R+1)`; summing over any
-`k` elements of `T` and using `hmsum : ∑' x, m x ≤ 1` (via `ENNReal.sum_le_tsum` on the
+`k` elements of `T` and using `hmsum : ∑' x, m x ≤ 1` (via `sum_le_tsum` on the
 disjoint union of the fronts) gives `k · 2^{-(R+1)}/(R+1) ≤ 1`, so `T` is finite.  Take
 `n₀ := max T + 1`.  Difficulty **H**, ~150 lines. -/
 theorem exists_stable (hmsm : IsSemimeasure m) {qa ma : ℕ → BitString → BitString → ℕ}
@@ -242,7 +242,7 @@ theorem exists_stable (hmsm : IsSemimeasure m) {qa ma : ℕ → BitString → Bi
       fun a ha b hb hab => hdisj a b (hS ha) (hS hb) hab
     have h2 : ∑ n ∈ S, ∑ x ∈ frontSet (genAt qa ma R n), m x ≤ 1 := by
       rw [← Finset.sum_biUnion hpw]
-      exact le_trans (ENNReal.sum_le_tsum _) hmsm
+      exact le_trans (sum_le_tsum _) hmsm
     calc (S.card : ℝ≥0∞) * dyadicValue 1 (R + 1)
         ≤ ((R : ℝ≥0∞) + 1) * ∑ n ∈ S, ∑ x ∈ frontSet (genAt qa ma R n), m x := h1
       _ ≤ ((R : ℝ≥0∞) + 1) * 1 := by gcongr

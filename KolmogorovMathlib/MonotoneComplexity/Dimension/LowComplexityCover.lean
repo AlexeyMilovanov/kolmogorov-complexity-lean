@@ -189,7 +189,7 @@ theorem tsum_inv_two_pow_natDiv (M : ℕ) (hM : 0 < M) :
     simpa [Nat.divModEquiv] using key
   have hprod : (∑' p : ℕ × Fin M, ((2 : ℝ≥0∞)⁻¹) ^ p.1)
       = ∑' (a : ℕ), ∑' (_ : Fin M), ((2 : ℝ≥0∞)⁻¹) ^ a :=
-    ENNReal.tsum_prod (f := fun (a : ℕ) (_ : Fin M) => ((2 : ℝ≥0∞)⁻¹) ^ a)
+    tsum_prod (f := fun (a : ℕ) (_ : Fin M) => ((2 : ℝ≥0∞)⁻¹) ^ a)
   rw [tsum_congr hfun, hprod]
   simp only [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [ENNReal.tsum_mul_left, tsum_geometric_inv_two]
@@ -241,7 +241,7 @@ lemma tsum_nat_pair (f : ℕ → ℝ≥0∞) : (∑' j, f j) = ∑' a, ∑' b, f
   have h2 : (∑' p : ℕ × ℕ, f (Nat.pairEquiv p)) = ∑' p : ℕ × ℕ, f (Nat.pair p.1 p.2) :=
     tsum_congr (fun p => rfl)
   rw [← h1, h2]
-  exact ENNReal.tsum_prod (f := fun a b => f (Nat.pair a b))
+  exact tsum_prod (f := fun a b => f (Nat.pair a b))
 
 /-- `1/den q ≤ q` for a positive rational: the numerator is at least `1`. -/
 lemma one_div_den_le_rat {q : ℚ} (hq : 0 < q) : (1 : ℝ) / (q.den : ℝ) ≤ (q : ℝ) := by
@@ -552,13 +552,13 @@ theorem isEffectiveAlphaNull_singleton_of_forall_exists_low (V : Map)
     have hstep3 : ∀ m : ℕ,
         (∑' t, ∑' c, F (Nat.pair m (Nat.pair t c)))
           = ∑' c, ∑' t, F (Nat.pair m (Nat.pair t c)) :=
-      fun m => ENNReal.tsum_comm
+      fun m => tsum_comm
     have hlevel : ∀ m : ℕ,
         (∑' c, ∑' t, F (Nat.pair m (Nat.pair t c)))
           ≤ ((2 : ℝ≥0∞)⁻¹) ^ ((M * (ε.den + m₀) + m) / M) := by
       intro m
       set n := M * (ε.den + m₀) + m with hn
-      refine le_trans (ENNReal.tsum_le_tsum (fun c => tsum_stage_le hmono hspec _ r M m₀ ε m c))
+      refine le_trans (tsum_le_tsum (fun c => tsum_stage_le hmono hspec _ r M m₀ ε m c))
         (le_trans (tsum_level_le (V := V) ((r' : ℚ) : ℝ) (alphaFloor r n) n
           (alphaFloor r' n) ?_) ?_)
       · have h := (alphaFloor_spec r' hr' n).1
@@ -573,7 +573,7 @@ theorem isEffectiveAlphaNull_singleton_of_forall_exists_low (V : Map)
       calc (∑' j, F j) = ∑' m, ∑' c, ∑' t, F (Nat.pair m (Nat.pair t c)) := by
             rw [hstep1]; exact tsum_congr (fun m => (hstep2 m).trans (hstep3 m))
         _ ≤ ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ ((M * (ε.den + m₀) + m) / M) :=
-            ENNReal.tsum_le_tsum hlevel
+            tsum_le_tsum hlevel
         _ = ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ (m / M) * ((2 : ℝ≥0∞)⁻¹) ^ (ε.den + m₀) := by
             refine tsum_congr (fun m => ?_)
             rw [hdiv m, pow_add]
@@ -757,7 +757,7 @@ theorem exists_const_plainK_le_of_tsum_ne_top (V : Map) (hV : isOptimalCondition
   have hle : (∑' k, (E k).elim 0 (alphaFloorMass r))
       ≤ 2 * ∑' k, coverAlphaMass ((r : ℚ) : ℝ) (E k) := by
     rw [← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun k => ?_
+    refine tsum_le_tsum fun k => ?_
     cases hEk : E k with
     | none => simp
     | some z =>

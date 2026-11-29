@@ -261,7 +261,7 @@ private theorem exists_const_KP_oracle_eq_lim_condModeComplexity_prefixFree_aux_
     (∑' w : {x : BitString // KP E x [] ≠ ⊤},
       (2 : ℝ≥0∞) ^ (-(((KP E w.1 []).toNat : ℕ) : ℝ))) ≤ 1 := by
   classical
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun t => ?_
   have hex : ∀ w : {x : BitString // KP E x [] ≠ ⊤}, ∃ p, produces E p [] w.1 ∧
       (programLength p : ENat) = KP E w.1 [] := fun w => exists_program_of_KP_ne_top w.2

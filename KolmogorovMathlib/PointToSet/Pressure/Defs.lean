@@ -252,7 +252,7 @@ theorem partitionSum_centered_le_supremum (T : X → X) (φ : X → ℝ) (Z : Se
   unfold partitionSum
   refine iInf_mono fun F ↦ iInf_mono fun _ ↦ ?_
   unfold partitionCoverCost
-  refine ENNReal.tsum_le_tsum fun y ↦ ?_
+  refine tsum_le_tsum fun y ↦ ?_
   dsimp [pressureBallWeight]
   exact le_iSup₂_of_le (f := fun z (_ : z ∈ bowenBall T n y r) ↦
     (2 : ℝ≥0∞) ^ birkhoffSum T φ n z) (y : X) (self_mem_bowenBall T n y r hr) le_rfl
@@ -264,7 +264,7 @@ theorem lowerContentLimit_centered_le_supremum (T : X → X) (φ : X → ℝ) (Z
   unfold lowerContentLimit lowerContent
   refine iSup_mono fun N ↦ iSup_mono fun _ ↦ iInf_mono fun C ↦ iInf_mono fun _ ↦ ?_
   unfold bowenCoverCost
-  refine ENNReal.tsum_le_tsum fun j ↦ mul_le_mul' le_rfl ?_
+  refine tsum_le_tsum fun j ↦ mul_le_mul' le_rfl ?_
   exact le_iSup₂_of_le (C.center j) (self_mem_bowenBall T (C.order j) (C.center j) r hr)
     le_rfl
 
@@ -298,7 +298,7 @@ Blueprint node `pressure:effective-lower`. -/
 noncomputable def effectiveLowerPressure (P : Presentation X) (T : X → X) (φ : X → ℝ)
     (p₀ : ℕ) (A : Set ℕ) (Z : Set X) : EReal :=
   ⨅ s : ℝ, ⨅ E : Set (ℕ × ℕ × ℕ),
-    ⨅ (_ : IsNullPressureCover P T φ p₀ Z s E ∧ IsREIn A E), (s : EReal)
+    ⨅ (_ : IsNullPressureCover P T φ p₀ Z s E ∧ IsREIn A (· ∈ E)), (s : EReal)
 
 /-- The weighted sum of distinct ideal indices in one uniform-net slice.
 Blueprint node `pressure:uniform-net`. -/
@@ -321,7 +321,7 @@ Blueprint node `pressure:effective-upper`. -/
 noncomputable def effectiveUpperPressure (P : Presentation X) (T : X → X) (φ : X → ℝ)
     (p₀ : ℕ) (A : Set ℕ) (Z : Set X) : EReal :=
   ⨅ s : ℝ, ⨅ E : Set (ℕ × ℕ × ℕ × ℕ),
-    ⨅ (_ : IsUniformPressureNet P T φ p₀ Z s E ∧ IsREIn A E), (s : EReal)
+    ⨅ (_ : IsUniformPressureNet P T φ p₀ Z s E ∧ IsREIn A (· ∈ E)), (s : EReal)
 
 /-- The lower threshold uses the existing prefix complexity and nested pair encoding.
 The domain explicitly excludes order zero and coarse scales.
@@ -358,14 +358,14 @@ Blueprint node `pressure:entropy-definitions`. -/
 noncomputable def effectiveLowerEntropy (P : Presentation X) (T : X → X) (A : Set ℕ)
     (Z : Set X) : ℝ≥0∞ :=
   ⨅ s : ℝ, ⨅ (_ : 0 ≤ s), ⨅ E : Set (ℕ × ℕ × ℕ),
-    ⨅ (_ : IsNullPressureCover P T (fun _ => 0) 0 Z s E ∧ IsREIn A E), ENNReal.ofReal s
+    ⨅ (_ : IsNullPressureCover P T (fun _ => 0) 0 Z s E ∧ IsREIn A (· ∈ E)), ENNReal.ofReal s
 
 /-- Effective upper entropy likewise requires only enumeration of the net's encoded set.
 Blueprint node `pressure:entropy-definitions`. -/
 noncomputable def effectiveUpperEntropy (P : Presentation X) (T : X → X) (A : Set ℕ)
     (Z : Set X) : ℝ≥0∞ :=
   ⨅ s : ℝ, ⨅ (_ : 0 ≤ s), ⨅ E : Set (ℕ × ℕ × ℕ × ℕ),
-    ⨅ (_ : IsUniformPressureNet P T (fun _ => 0) 0 Z s E ∧ IsREIn A E), ENNReal.ofReal s
+    ⨅ (_ : IsUniformPressureNet P T (fun _ => 0) 0 Z s E ∧ IsREIn A (· ∈ E)), ENNReal.ofReal s
 
 /-- Orbit complexity is an `ENat` infimum, retaining infinity on an empty candidate set.
 Blueprint node `pressure:entropy-definitions`. -/

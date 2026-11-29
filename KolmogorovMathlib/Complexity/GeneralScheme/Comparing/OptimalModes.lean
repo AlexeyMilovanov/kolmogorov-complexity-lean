@@ -350,7 +350,7 @@ private theorem exists_const_modeComplexity_compat_eq_KPPlain_perOutput
   have h2 : ∑' n : S, f n = ∑' n : S, g (L n) :=
     tsum_congr fun n => hfg n n.2
   have h3 : ∑' n : S, g (L n) ≤ ∑' j, g j :=
-    ENNReal.tsum_comp_le_tsum_of_injective hinj g
+    tsum_comp_le_tsum_of_injective hinj g
   have h4 : ∑' j, g j = ((2 : ENNReal)⁻¹) ^ (k + 1) := by
     have hsum : ∑' i, g (i + (k + 2)) = ∑' j, g j := by
       refine Function.Injective.tsum_eq (g := fun i => i + (k + 2))
@@ -386,7 +386,7 @@ private theorem exists_const_modeComplexity_compat_eq_KPPlain_kraft
       (fun x => ((2 : ENNReal)⁻¹) ^ (KP M x []).toNat) x ≤ 1 := by
   classical
   have hs := hM.2
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun t => ?_
   have hex : ∀ x : BitString, ∃ p, x ∈ {x | ∃ p, x ∈ M (p, [])} →
       produces M p [] x ∧ (programLength p : ENat) = KP M x [] := by
@@ -469,7 +469,7 @@ private theorem exists_const_modeComplexity_compat_eq_KPPlain_weight
       simp_rw [this]
       rw [tsum_ite_eq]
   have h1 : requestKraftWeight req = ∑' x, ∑' n, g x n := by
-    rw [requestKraftWeight, ENNReal.tsum_comm]
+    rw [requestKraftWeight, tsum_comm]
     exact tsum_congr fun n => (hrow n).symm
   have h2 : ∀ x, ∑' n, g x n ≤ ((2 : ENNReal)⁻¹) *
       Set.indicator {x | ∃ p, x ∈ M (p, [])}
@@ -500,7 +500,7 @@ private theorem exists_const_modeComplexity_compat_eq_KPPlain_weight
   calc requestKraftWeight req = ∑' x, ∑' n, g x n := h1
     _ ≤ ∑' x, ((2 : ENNReal)⁻¹) *
       Set.indicator {x | ∃ p, x ∈ M (p, [])}
-        (fun x => ((2 : ENNReal)⁻¹) ^ (KP M x []).toNat) x := ENNReal.tsum_le_tsum h2
+        (fun x => ((2 : ENNReal)⁻¹) ^ (KP M x []).toNat) x := tsum_le_tsum h2
     _ = ((2 : ENNReal)⁻¹) * ∑' x, Set.indicator {x | ∃ p, x ∈ M (p, [])}
         (fun x => ((2 : ENNReal)⁻¹) ^ (KP M x []).toNat) x := ENNReal.tsum_mul_left
     _ ≤ ((2 : ENNReal)⁻¹) * 1 :=

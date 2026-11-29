@@ -166,7 +166,7 @@ private lemma exists_isOptimalPairAPriori_shift (a : BitString) {S : Set CantorS
       ν T = (2 : ℝ≥0∞) ^ a.length *
         uniformMeasure (cantorCylinder a ∩ exists_isOptimalPairAPriori_tail a.length ⁻¹' T) := by
     intro T hT
-    rw [hν, Measure.smul_apply, Measure.map_apply hmeas hT,
+    rw [hν, smul_apply, Measure.map_apply hmeas hT,
       Measure.restrict_apply (hmeas hT), Set.inter_comm, smul_eq_mul]
   have h2 : (2 : ℝ≥0∞) ^ a.length * (2 : ℝ≥0∞)⁻¹ ^ a.length = 1 := by
     rw [← mul_pow, ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_pow]

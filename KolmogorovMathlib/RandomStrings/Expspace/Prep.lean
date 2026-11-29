@@ -119,7 +119,7 @@ theorem exists_prepStmt (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : Finse
     obtain ⟨n, hn⟩ := r
     rcases n with _ | _ | _ | n <;>
       simp [g₁, place3, hτ₂, hτ₁, hτ₀, Stacks.input, Stacks.layout, Function.update_apply]
-    all_goals split_ifs <;> try rfl
+    split_ifs <;> try rfl
     all_goals omega
   rw [Stacks.layout_three _ _ _ (by omega), ← hc₃] at h₃
   have e₃ := Exec.call hg₁ h₃
@@ -140,7 +140,7 @@ theorem exists_prepStmt (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : Finse
     rcases n with _ | _ | _ | n <;>
       simp [g₂, g₁, place3, hτ₅, hτ₄, hτ₃, hτ₂, hτ₁, hτ₀, Stacks.input, Stacks.layout,
         Function.update_apply]
-    all_goals split_ifs <;> try rfl
+    split_ifs <;> try rfl
     all_goals omega
   rw [Stacks.layout_three _ _ _ (by omega), ← hc₆] at h₆
   have e₆ := Exec.call hg₂ h₆
@@ -159,7 +159,7 @@ theorem exists_prepStmt (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : Finse
     rcases n with _ | _ | _ | n <;>
       simp [fc, g₂, g₁, place3, hτ₈, hτ₇, hτ₆, hτ₅, hτ₄, hτ₃, hτ₂, hτ₁, hτ₀, Stacks.input,
         Stacks.layout, Function.update_apply]
-    all_goals split_ifs <;> try simp
+    split_ifs <;> try simp
     all_goals omega
   rw [Stacks.layout_three' _ _ _ (by omega) (by omega), ← hc₉] at hexc
   have e₉ := Exec.call2 hfc hexc

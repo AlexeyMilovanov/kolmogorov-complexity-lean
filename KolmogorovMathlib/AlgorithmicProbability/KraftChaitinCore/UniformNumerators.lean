@@ -414,9 +414,10 @@ The total truncated mass is at most `2^d`.
 lemma tsum_truncG_le (d : ℕ) (ctx : BitString) :
     (∑' out : BitString, truncG approx d out ctx) ≤ (2 : ℝ≥0∞) ^ d := by
   rw [ show truncG approx d = _ from funext fun out => funext fun ctx => truncG_eq_tsum d out ctx ];
-  rw [ ENNReal.tsum_comm ];
-  refine le_trans ( ENNReal.tsum_le_tsum ?_ ) ( tsum_accepted_le (approx := approx) d ctx );
+  rw [ tsum_comm ];
+  refine le_trans ( tsum_le_tsum ?_ ) ( tsum_accepted_le (approx := approx) d ctx );
   intro a;
+  beta_reduce;
   rw [ tsum_eq_single ( evOut a |> Option.get! ) ];
   · cases h : evOut a <;> aesop;
   · cases h : evOut a <;> aesop
@@ -446,12 +447,16 @@ lemma tsum_evVal_out
   have h_sum_eq : (∑' t, if evOut t = some out then evVal approx t ctx else 0) =
       (∑' k, evVal approx (Nat.pair (Encodable.encode out) k) ctx) := by
     simp +decide only [h_evOut];
-    erw [ ← tsum_subtype ];
-    erw [ ← Equiv.tsum_eq ( Equiv.ofBijective
-      ( fun k : ℕ => ⟨ Nat.pair ( Encodable.encode out ) k, ⟨ k, rfl ⟩ ⟩ :
-        ℕ → { t : ℕ // ∃ k : ℕ, t = Nat.pair ( Encodable.encode out ) k } )
-      ⟨ fun a => by aesop, fun a => by aesop ⟩ ) ]
-    aesop
+    have h_inj : Function.Injective (fun k : ℕ => Nat.pair (Encodable.encode out) k) :=
+      fun a b hab => by simpa using hab
+    rw [ ← h_inj.tsum_eq (f := fun t => if ∃ k, t = Nat.pair (Encodable.encode out) k
+      then evVal approx t ctx else 0) ]
+    · exact tsum_congr fun k => by simp
+    · intro t ht
+      by_contra h_not
+      have h' : ¬ ∃ k, t = Nat.pair (Encodable.encode out) k :=
+        fun ⟨ k, hk ⟩ => h_not ⟨ k, hk.symm ⟩
+      exact ht (by simp only [h', ↓reduceIte])
   convert tsum_dyadicValue_incNum hmono hsup out ctx using 1;
   convert h_sum_eq using 3;
   unfold evVal; simp only [Nat.unpair_pair, evK] ;
@@ -477,7 +482,7 @@ lemma tsum_evVal
     · obtain ⟨out, hout⟩ : ∃ out, evOut t = some out := by
         exact Option.ne_none_iff_exists'.mp h;
       rw [ tsum_eq_single out ] <;> aesop;
-  rw [ ← funext h_sum_out, ENNReal.tsum_comm ];
+  rw [ ← funext h_sum_out, tsum_comm ];
   exact tsum_congr fun out => by rw [ ← tsum_evVal_out hmono hsup out ctx ] ;
 
 /-
@@ -494,7 +499,7 @@ lemma truncG_eq_f_of_le
   have h_sum_le : ∀ n, truncCum approx n ctx ≤ (2 : ℝ≥0∞) ^ d := by
     intro n
     have h_sum_le : truncCum approx n ctx ≤ ∑' t : ℕ, evVal approx t ctx := by
-      exact ENNReal.sum_le_tsum _;
+      exact sum_le_tsum _;
     exact h_sum_le.trans ( by rw [ tsum_evVal hmono hsup ctx ] ; exact hle );
   rw [ truncG_eq_tsum, ← tsum_evVal_out hmono hsup out ctx ];
   exact tsum_congr fun t => by aesop;

@@ -157,7 +157,7 @@ theorem eq_sum_of_sum_mul_negMulLog2_eq {ι : Type*} (s : Finset ι) (w p : ι �
       = (∑ i ∈ s, w i * Real.negMulLog (p i)) / Real.log 2 := by
     rw [Finset.sum_div]
     exact Finset.sum_congr rfl fun i _ => by rw [negMulLog2, mul_div_assoc]
-  rw [hl, negMulLog2, div_left_inj' (Real.log_pos one_lt_two).ne'] at h
+  rw [hl, negMulLog2, div_left_inj₀ (Real.log_pos one_lt_two).ne'] at h
   have := (Real.strictConcaveOn_negMulLog.map_sum_eq_iff' hw hw1
     fun i hi => Set.mem_Ici.2 (hp i hi)).1 (by simpa only [smul_eq_mul] using h.symm)
   simpa only [smul_eq_mul] using this

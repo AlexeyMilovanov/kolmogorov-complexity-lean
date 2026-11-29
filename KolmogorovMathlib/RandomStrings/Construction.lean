@@ -43,6 +43,8 @@ the live-game invariants of Claim 2 (`LiveGames`, `LiveInv`), and its limit lemm
 result `exists_built`.
 -/
 
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.RandomStrings
 
 variable [Family]

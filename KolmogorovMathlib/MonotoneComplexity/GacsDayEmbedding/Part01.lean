@@ -354,7 +354,7 @@ lemma primrec₂_baseServerMove : Primrec₂ baseServerMove := by
           Primrec.nat_lt.comp Primrec.id (Primrec.const 2)
         obtain ⟨_, h⟩ := h
         exact h.of_eq (fun i => by simp)
-      exact (Primrec.list_all hlt).comp (Primrec.fst.comp Primrec.snd)
+      exact (Primrec.list_all' hlt).comp (Primrec.fst.comp Primrec.snd)
     have h2 : Primrec (fun w : ℕ × (GacsDayNode × Allocation) =>
         decide (w.2.1.length % w.1 = 0)) := by
       have h : PrimrecPred (fun w : ℕ × (GacsDayNode × Allocation) => w.2.1.length % w.1 = 0) :=
@@ -524,7 +524,7 @@ private lemma primrec_natLtPred (b : ℕ) : Primrec (fun i : ℕ => decide (i < 
 /-- Truncating a move to the first `b` children is primitive recursive. -/
 lemma primrec_truncMove (b : ℕ) : Primrec (truncMove b) :=
   Primrec.list_filter Primrec.id
-    (((Primrec.list_all (primrec_natLtPred b)).comp
+    (((Primrec.list_all' (primrec_natLtPred b)).comp
       (Primrec.fst.comp Primrec.snd)) : Primrec (fun w : ClientMove × (GacsDayNode × ℚ) =>
         w.2.1.all (fun i => decide (i < b)))).to₂
 

@@ -356,7 +356,7 @@ theorem tsum_inv_two_pow_zeroRunLen_ne_top :
     rw [show ((2 : ℝ)⁻¹) ^ zeroRunLen n = 1 / 2 ^ zeroRunLen n by rw [inv_pow, one_div]]
     exact one_div_le_one_div_of_le hpos hR
   have hcmp : (∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ zeroRunLen n)
-      ≤ ∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 2) ^ 2) := ENNReal.tsum_le_tsum hterm
+      ≤ ∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 2) ^ 2) := tsum_le_tsum hterm
   have heq : (∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 2) ^ 2))
       = ENNReal.ofReal (∑' n : ℕ, 1 / ((n : ℝ) + 2) ^ 2) :=
     (ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hsummable).symm
@@ -419,7 +419,7 @@ theorem tsum_zeroRunCover_le {B : ℕ}
           rfl
       _ = ∑' n : ℕ, ∑' j : ℕ,
             (zeroRunCover B k (Nat.pair n j)).elim (0 : ℝ≥0∞) ratIntervalLength :=
-          ENNReal.tsum_prod
+          tsum_prod
             (f := fun n j =>
               (zeroRunCover B k (Nat.pair n j)).elim (0 : ℝ≥0∞) ratIntervalLength)
       _ = ∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (zeroRunLen n + k + B) := tsum_congr hcol

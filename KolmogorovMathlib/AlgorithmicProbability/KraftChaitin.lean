@@ -134,7 +134,7 @@ over the accepted finset.
 lemma dyadicValue_aprioriApprox (c : Nat.Partrec.Code) (s : ℕ) (x y : BitString) :
     dyadicValue (aprioriApprox c s x y) s = ∑ p ∈ aprioriAcc c s x y, progWeight p := by
   convert Finset.sum_congr rfl fun p hp => ?_ using 1;
-  any_goals exact fun p ↦ ( 2 ^ ( s - p.length ) : ℝ≥0∞ ) / ( 2 ^ s : ℝ≥0∞ );
+  on_goal 2 => exact fun p ↦ ( 2 ^ ( s - p.length ) : ℝ≥0∞ ) / ( 2 ^ s : ℝ≥0∞ )
   · unfold dyadicValue aprioriApprox aprioriAcc;
     rw [ List.sum_toFinset ];
     · induction (aprioriAcceptedList c s x y) with
@@ -180,13 +180,13 @@ lemma aprioriApprox_iSup {M : Map} (c : Nat.Partrec.Code)
   refine le_antisymm ( h_lhs ▸ ?_ ) ( h_lhs ▸ ?_ );
   · refine iSup_le fun s => ?_;
     classical
-    refine le_trans ?_ (ENNReal.sum_le_tsum
+    refine le_trans ?_ (sum_le_tsum
       (f := fun p => if produces M p y x then Kolmogorov.progWeight p else 0)
       (Kolmogorov.aprioriAcc c s x y))
     refine Finset.sum_le_sum fun p hp => ?_;
     rw [ ite_eq_left ];
     exact produces_iff_evaln c hc p x y |>.2 ⟨ s, by simpa using mem_aprioriAcc.mp hp |>.2 ⟩;
-  · refine ENNReal.tsum_eq_iSup_sum.trans_le ?_;
+  · refine tsum_eq_iSup_sum.trans_le ?_;
     refine iSup_le fun S => ?_;
     -- For each $p \in S$ producing $x$, choose a common fuel bound for its
     -- `evaln` witness and its program length.

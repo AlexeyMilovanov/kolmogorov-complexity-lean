@@ -260,7 +260,7 @@ private lemma tsum_strictExtensionCount_le (B : Base) (h : ℕ) :
     have h1 := congrArg decodeFirst hab
     rw [decodeFirst_pairCode, decodeFirst_pairCode] at h1
     exact hneq h1
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   apply iSup_le
   intro F
   have h_sum : ∑ y ∈ F, (strictExtensionCount B h y : ℝ≥0∞) = (∑ y ∈ F, (T y).card : ℕ) := by

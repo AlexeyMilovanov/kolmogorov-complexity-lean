@@ -116,10 +116,10 @@ private lemma bowenCoverCost_nullCoverSlice_le (D : PressureData X) (s : ℝ)
   calc _ ≤ ∑' x : F, (2 : ℝ≥0∞) ^ (-(t - s) * (N : ℝ)) *
           (2 : ℝ≥0∞) ^ (-s * (x.val.2.1 : ℝ) +
             birkhoffSum D.T D.φ x.val.2.1 (D.presentation.ι x.val.1)) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ ≤ _ := by
         rw [ENNReal.tsum_mul_left]
-        exact mul_le_mul' le_rfl (ENNReal.tsum_mono_subtype
+        exact mul_le_mul' le_rfl (tsum_mono_subtype
           (fun x : ℕ × ℕ × ℕ ↦ (2 : ℝ≥0∞) ^
             (-s * (x.2.1 : ℝ) + birkhoffSum D.T D.φ x.2.1 (D.presentation.ι x.1)))
           (fun x hx ↦ hx.1))
@@ -273,20 +273,20 @@ private lemma nullPressureMass_recenteredTriples_le (D : PressureData X)
   have hcost (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ) :
       ∑' j : (C p.1 k).index, g (f ⟨p, k, j⟩) ≤
         bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.1)) (C p.1 k) := by
-    refine ENNReal.tsum_le_tsum fun j ↦ ?_
+    refine tsum_le_tsum fun j ↦ ?_
     refine (two_rpow_neg_mul_add_birkhoffSum_le D a s (q p.1) (hq1 p.1) (hq2 p.1) _
       (hC_order p.1 k j) _ _ (h_dist p.1 k j)).trans_eq ?_
     simp only [pressureBallWeight]
     rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
   calc nullPressureMass D.presentation D.T D.φ s (recenteredTriples C i D.p₀)
       = ∑' t : recenteredTriples C i D.p₀, g t := rfl
-    _ ≤ ∑' w, g (f w) := ENNReal.tsum_le_tsum_comp_of_surjective hsurj g
+    _ ≤ ∑' w, g (f w) := tsum_le_tsum_comp_of_surjective hsurj g
     _ = ∑' (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ), ∑' j : (C p.1 k).index, g (f ⟨p, k, j⟩) := by
-        simp only [ENNReal.tsum_sigma']
+        simp only [tsum_sigma']
     _ ≤ ∑' (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ),
           bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.1)) (C p.1 k) :=
-        ENNReal.tsum_le_tsum fun p ↦ ENNReal.tsum_le_tsum (hcost p)
-    _ ≤ _ := ENNReal.tsum_comp_le_tsum_of_injective (f := Subtype.val) Subtype.val_injective
+        tsum_le_tsum fun p ↦ tsum_le_tsum (hcost p)
+    _ ≤ _ := tsum_comp_le_tsum_of_injective (f := Subtype.val) Subtype.val_injective
         (fun p ↦ ∑' k : ℕ, bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p)) (C p k))
 
 /-- The double geometric series `∑ₚ ∑ₖ 2 ^ (-p - k - 2)` is finite. -/
@@ -338,7 +338,7 @@ theorem exists_nullCover_of_lowerPressure_lt (D : PressureData X) (Z : Set X) (s
   · refine lt_of_le_of_lt
       (nullPressureMass_recenteredTriples_le D C i a s q (fun p ↦ (hq p).2.1)
         (fun p ↦ (hq p).2.2) hC_order fun p k j ↦ (hi p k j).1) ?_
-    exact (ENNReal.tsum_le_tsum fun p ↦ ENNReal.tsum_le_tsum fun k ↦ (hC p k).2.le).trans_lt
+    exact (tsum_le_tsum fun p ↦ tsum_le_tsum fun k ↦ (hC p k).2.le).trans_lt
       tsum_tsum_two_rpow_neg_lt_top
   · exact exists_mem_recenteredTriples_of_mem D Z C i q (fun p ↦ (hq p).1)
       (fun p k ↦ (hC p k).1) fun p k j ↦ (hi p k j).2
@@ -392,13 +392,13 @@ Blueprint node `pressure:effective-lower`. -/
 theorem effectiveLowerPressure_exists_cover (D : PressureData X) (A : Set ℕ)
     (Z : Set X) (s : ℝ)
     (hs : effectiveLowerPressure D.presentation D.T D.φ D.p₀ A Z < (s : EReal)) :
-    ∃ E, IsNullPressureCover D.presentation D.T D.φ D.p₀ Z s E ∧ IsREIn A E := by
+    ∃ E, IsNullPressureCover D.presentation D.T D.φ D.p₀ Z s E ∧ IsREIn A (· ∈ E) := by
   obtain ⟨s', hs'⟩ := iInf_lt_iff.mp hs
   obtain ⟨E, hE⟩ := iInf_lt_iff.mp hs'
   obtain ⟨⟨h_cov, h_RE⟩, hs'_lt_s⟩ := iInf_lt_iff.mp hE
   refine ⟨E, ⟨h_cov.1, ?_, h_cov.2.2⟩, h_RE⟩
   have hs_lt : s' < s := EReal.coe_lt_coe_iff.mp hs'_lt_s
-  refine lt_of_le_of_lt (ENNReal.tsum_le_tsum fun t ↦ ?_) h_cov.2.1
+  refine lt_of_le_of_lt (tsum_le_tsum fun t ↦ ?_) h_cov.2.1
   refine ENNReal.rpow_le_rpow_of_exponent_le one_le_two ?_
   have h1 : 1 ≤ (t.val.2.1 : ℝ) := by exact_mod_cast (h_cov.1 t.val t.property).1
   nlinarith

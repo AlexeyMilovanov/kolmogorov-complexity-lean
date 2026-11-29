@@ -296,7 +296,7 @@ lemma tsum_firstCand_le (α : ℝ) {h : ℕ → ℕ → Option BitString} {c n :
   set f : ℕ → ℝ≥0∞ :=
     fun s => (firstCand (Nat.pair c n) s).elim 0
       (fun x => uniformMeasure (cantorCylinder x) ^ α) with hfdef
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun F => ?_
   set F' := F.filter (fun s => (firstCand (Nat.pair c n) s).isSome = true) with hF'
   have hsub : F' ⊆ F := Finset.filter_subset _ _
@@ -320,7 +320,7 @@ lemma tsum_firstCand_le (α : ℝ) {h : ℕ → ℕ → Option BitString} {c n :
   calc ∑ s ∈ F, f s = ∑ s ∈ F', f s := (Finset.sum_subset hsub hzero).symm
     _ = ∑ s ∈ F', g ((Nat.unpair s).1) := Finset.sum_congr rfl hfg
     _ = ∑ i ∈ F'.image (fun s => (Nat.unpair s).1), g i := (Finset.sum_image hinj).symm
-    _ ≤ ∑' i, g i := ENNReal.sum_le_tsum _
+    _ ≤ ∑' i, g i := sum_le_tsum _
 
 /-! ## The universal effective `α`-test -/
 
@@ -427,12 +427,12 @@ theorem exists_universal_alphaTest_raw (α : ℚ) (hα : 0 < α) :
             (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)))
           = ∑' (c : ℕ) (k : ℕ), (uaEnum α (Nat.pair (ratCode ε) c) k).elim 0
               (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)) from
-        ENNReal.tsum_prod (f := fun c k => (uaEnum α (Nat.pair (ratCode ε) c) k).elim 0
+        tsum_prod (f := fun c k => (uaEnum α (Nat.pair (ratCode ε) c) k).elim 0
           (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)))]
     calc (∑' (c : ℕ) (k : ℕ), (uaEnum α (Nat.pair (ratCode ε) c) k).elim 0
             (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)))
         ≤ ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (ε.den + c + 1) := by
-          refine ENNReal.tsum_le_tsum fun c => ?_
+          refine tsum_le_tsum fun c => ?_
           have h1 : (∑' k, (uaEnum α (Nat.pair (ratCode ε) c) k).elim 0
               (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)))
               ≤ (2 : ℝ≥0∞)⁻¹ ^ (uaLevel (Nat.pair (ratCode ε) c)) :=

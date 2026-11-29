@@ -148,7 +148,7 @@ theorem not_isSchnorrRandom_iff_exists_growth_group_and_extend
               congr 2
               omega
         _ ≤ ∑' i, cantorMass π (x (N (2 * k) + i)) :=
-          ENNReal.tsum_comp_le_tsum_of_injective
+          tsum_comp_le_tsum_of_injective
             (f := fun i => B k - N (2 * k) + i) (fun _ _ h => Nat.add_left_cancel h)
             (fun i => cantorMass π (x (N (2 * k) + i)))
         _ ≤ _ := hTail (2 * k)
@@ -156,7 +156,7 @@ theorem not_isSchnorrRandom_iff_exists_growth_group_and_extend
           measure_mono hsub
       _ ≤ ∑ j ∈ Finset.range (B (k + 1) - B k), cantorMass π (x (B k + j)) :=
           measure_biUnion_finset_le _ _
-      _ ≤ ∑' i, cantorMass π (x (B k + i)) := ENNReal.sum_le_tsum _
+      _ ≤ ∑' i, cantorMass π (x (B k + i)) := sum_le_tsum _
       _ ≤ _ := htail
   · apply Filter.frequently_atTop.mpr
     intro K

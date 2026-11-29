@@ -343,7 +343,7 @@ private lemma isEffectivelyNull_selectPreimage_cover {R : Set BitString}
     rw [hW n]
     calc uniformMeasure (⋃ i, S n i) ≤ ∑' i, uniformMeasure (S n i) := measure_iUnion_le _
       _ ≤ ∑' i, (disjEnum (f n) i).elim 0 (cantorMass uniformMeasure) := by
-          refine ENNReal.tsum_le_tsum fun i => ?_
+          refine tsum_le_tsum fun i => ?_
           cases hx : disjEnum (f n) i with
           | none => simp [S, hx]
           | some x =>

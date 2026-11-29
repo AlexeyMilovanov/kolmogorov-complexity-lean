@@ -95,7 +95,7 @@ private lemma isEffectiveAlphaNull_wins_of_lsc_tsum_bound {α β : ℝ} (hαβ :
           _ = _ := mul_one _
   rw [tsum_eq_tsum_sum_levelFinset]
   calc ∑' N : ℕ, ∑ y ∈ levelFinset N, (if K < m y then intervalAlphaMass β y else 0)
-      ≤ ∑' N : ℕ, ENNReal.ofReal (r ^ N / K) := ENNReal.tsum_le_tsum hlevel
+      ≤ ∑' N : ℕ, ENNReal.ofReal (r ^ N / K) := tsum_le_tsum hlevel
     _ = ENNReal.ofReal (∑' N : ℕ, r ^ N / K) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun N => by positivity)
           ((summable_geometric_of_lt_one hr0.le hr1).div_const K)).symm
@@ -168,7 +168,7 @@ private lemma isEffectiveAlphaNull_wins_of_lsc_cover_tsum {chk : ℕ × BitStrin
       = ∑' a, ∑' b, coverAlphaMass β
           (isEffectiveAlphaNull_wins_of_lsc_cover chk C ε (Nat.pair a b)) := tsum_nat_pair _
     _ ≤ ∑' a : ℕ, (if ((2 * C * ε.den : ℕ) : ℝ) < m (natToBitString a) then
-            intervalAlphaMass β (natToBitString a) else 0) := ENNReal.tsum_le_tsum hstep
+            intervalAlphaMass β (natToBitString a) else 0) := tsum_le_tsum hstep
     _ = _ := tsum_comp_natToBitString
           (fun x => if ((2 * C * ε.den : ℕ) : ℝ) < m x then intervalAlphaMass β x else 0)
 
@@ -709,11 +709,11 @@ private theorem supergaleNull
     have hstep3 : ∀ N : ℕ,
         (∑' t, ∑' c, F (Nat.pair N (Nat.pair t c)))
           = ∑' c, ∑' t, F (Nat.pair N (Nat.pair t c)) :=
-      fun N => ENNReal.tsum_comm
+      fun N => tsum_comm
     have hlevel : ∀ N : ℕ,
         (∑' c, ∑' t, F (Nat.pair N (Nat.pair t c)))
           ≤ ((kf ε : ℕ) : ENNReal)⁻¹ * ((2 : ENNReal)⁻¹) ^ (N / M) := fun N =>
-      le_trans (ENNReal.tsum_le_tsum (fun c =>
+      le_trans (tsum_le_tsum (fun c =>
         supergaleNull_stage_le
           hmono hspec β kf ε N c))
         (supergaleNull_aux5
@@ -722,7 +722,7 @@ private theorem supergaleNull
       calc (∑' j, F j) = ∑' N, ∑' c, ∑' t, F (Nat.pair N (Nat.pair t c)) := by
             rw [hstep1]; exact tsum_congr (fun N => (hstep2 N).trans (hstep3 N))
         _ ≤ ∑' N : ℕ, ((kf ε : ℕ) : ENNReal)⁻¹ * ((2 : ENNReal)⁻¹) ^ (N / M) :=
-            ENNReal.tsum_le_tsum hlevel
+            tsum_le_tsum hlevel
         _ = ((kf ε : ℕ) : ENNReal)⁻¹ * ∑' N : ℕ, ((2 : ENNReal)⁻¹) ^ (N / M) :=
             ENNReal.tsum_mul_left
         _ = ((kf ε : ℕ) : ENNReal)⁻¹ * ((M : ENNReal) * 2) := by
@@ -794,7 +794,7 @@ theorem effectiveHausdorffDim_eq_sInf_supergale (A : Set CantorSeq) :
       (fun w hw' => hw w hw')
     exact (csInf_le (bddBelow_effectiveAlphaSet A)
       ⟨by exact_mod_cast hα0.trans hαr, hnull⟩).trans hrq.le
-  · exact (csInf_le_csInf ⟨0, fun α hα => hα.1.le⟩ hGne hsub).trans
+  · exact (csInf_le_csInf (by exact ⟨0, fun α hα => hα.1.le⟩) hGne hsub).trans
       (effectiveHausdorffDim_eq_sInf_gale A).symm.le
 
 /-- Step 1 of the proof of `effectiveHausdorffDim_singleton_eq_liminf_KA`: bound the

@@ -274,7 +274,7 @@ distinct, so their atoms are disjoint and their masses sum to at most one.
 Source: the note `apriori-atoms.md`, section "Почему нельзя применить максимальность m";
 SUV Chapter 5, §5.2. -/
 theorem tsum_atomMass_le_one : ∑' x : BitString, atomMass x ≤ 1 := by
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   exact iSup_le fun F => sum_atomMass_le_one F
 
 end Kolmogorov

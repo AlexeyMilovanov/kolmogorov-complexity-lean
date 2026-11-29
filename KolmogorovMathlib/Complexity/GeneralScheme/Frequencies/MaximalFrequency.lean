@@ -1924,7 +1924,7 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_m_lower :
 
 private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_m_sum (N : ℕ) :
     ∑ i ∈ Finset.range N, ((1 : ℝ) / 2) ^ PointToSet.oracleNatComplexity jumpSet i ≤ 1 := by
-  have h := (ENNReal.sum_le_tsum (Finset.range N)).trans (PointToSet.oracle_kraft jumpSet)
+  have h := (sum_le_tsum (Finset.range N)).trans (PointToSet.oracle_kraft jumpSet)
   have h2 : ENNReal.ofReal
       (∑ i ∈ Finset.range N, ((1 : ℝ) / 2) ^ PointToSet.oracleNatComplexity jumpSet i)
       ≤ 1 := by
@@ -2045,9 +2045,9 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_dominate
       subst this
       rfl
     calc (∑' w : Subtype F, (2 : ENNReal) ^ (-g w))
-        ≤ ∑' w : Subtype F, ENNReal.ofReal (q (decodeBits w.1)) := ENNReal.tsum_le_tsum hpt
+        ≤ ∑' w : Subtype F, ENNReal.ofReal (q (decodeBits w.1)) := tsum_le_tsum hpt
       _ ≤ ∑' k, ENNReal.ofReal (q k) :=
-        ENNReal.tsum_comp_le_tsum_of_injective hinj (fun k => ENNReal.ofReal (q k))
+        tsum_comp_le_tsum_of_injective hinj (fun k => ENNReal.ofReal (q k))
       _ ≤ 1 := by
         rw [ENNReal.tsum_eq_iSup_nat]
         refine iSup_le fun N => ?_
@@ -2149,10 +2149,10 @@ private theorem exists_computable_KP_jump_eq_neg_log_lowerFreq_kraft {V : Map}
     have h1 : (∑' x : BitString, aprioriMeasure V x []) ≤ 1 :=
       tsum_aprioriMeasure_le_one V [] hV.2.1
     have h2 : (∑' x : BitString, complexityWeight (KP V x [])) ≤ 1 :=
-      (ENNReal.tsum_le_tsum fun x => complexityWeight_KP_le_aprioriMeasure V x []).trans h1
-    have h3 := ENNReal.tsum_comp_le_tsum_of_injective natBits_injective
+      (tsum_le_tsum fun x => complexityWeight_KP_le_aprioriMeasure V x []).trans h1
+    have h3 := tsum_comp_le_tsum_of_injective natBits_injective
       (fun x => complexityWeight (KP V x []))
-    exact (ENNReal.sum_le_tsum _).trans (h3.trans h2)
+    exact (sum_le_tsum _).trans (h3.trans h2)
   simp_rw [hterm]
   rw [← ENNReal.toReal_sum (fun k _ => hfin k)]
   have := ENNReal.toReal_mono ENNReal.one_ne_top hle
@@ -2366,7 +2366,7 @@ private theorem exists_computable_KP_jump_eq_neg_log_lowerFreq_upper {V : Map}
         simp
       rw [← this]
       exact ENNReal.ofReal_le_ofReal (hG k).le
-    refine (ENNReal.tsum_le_tsum hterm).trans ?_
+    refine (tsum_le_tsum hterm).trans ?_
     rw [ENNReal.tsum_eq_iSup_nat]
     refine iSup_le fun N => ?_
     rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => (hpos i).le)]
@@ -2763,9 +2763,6 @@ theorem exists_computable_lowerFreq_eq_uniformLiminf {q : ℕ → ℝ}
     rw [hfix] at key
     rw [key]
     congr 1
-    funext n
-    simp [Function.comp]
-    rfl
 
 end GeneralScheme
 end Kolmogorov

@@ -112,7 +112,7 @@ lemma sum_sum_levelFinset_le_tsum (m : BitString → ℝ≥0∞) (N : ℕ) :
     rw [mem_levelFinset] at hy hy'
     exact hij (hy ▸ hy')
   rw [← Finset.sum_biUnion hdisj]
-  exact ENNReal.sum_le_tsum _
+  exact sum_le_tsum _
 
 /-- For a discrete semimeasure the expected partial excess sum at any level is at most `1`. -/
 lemma lintegral_prefixExcessPartial_le {m : BitString → ℝ≥0∞}
@@ -358,7 +358,7 @@ theorem tsum_two_pow_mul_complexityWeight_KPPlain_ne_top_of_isMartinLofRandom_un
   refine ne_top_of_le_ne_top
     (tsum_two_pow_mul_ne_top_of_isMartinLofRandom_uniform
       (aprioriMeasure_empty_isLowerSemicomputableSemimeasure U hU) hw)
-    (ENNReal.tsum_le_tsum fun n => ?_)
+    (tsum_le_tsum fun n => ?_)
   exact mul_le_mul_right (complexityWeight_KP_le_aprioriMeasure U (cantorPrefix w n) []) _
 
 end Kolmogorov

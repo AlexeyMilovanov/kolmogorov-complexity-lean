@@ -48,10 +48,10 @@ variable {X : Type*} [MetricSpace X]
 
 /-- The canonical codes of the pairs `(i, n)` occurring in an enumerable set of triples
 `(i, n, p)` form an enumerable set of bitstrings. -/
-lemma isREIn_pairCode_image (A : Set ℕ) (E : Set (ℕ × ℕ × ℕ)) (hRE : IsREIn A E) :
+lemma isREIn_pairCode_image (A : Set ℕ) (E : Set (ℕ × ℕ × ℕ)) (hRE : IsREIn A (· ∈ E)) :
     IsREIn A (fun w : BitString ↦ ∃ i n p : ℕ,
       w = pairCode (natBits i) (natBits n) ∧ (i, n, p) ∈ E) := by
-  obtain ⟨e, he, henum⟩ := (relative_enumeration A E).mp hRE
+  obtain ⟨e, he, henum⟩ := (relative_enumeration A (· ∈ E)).mp hRE
   let code : (ℕ × ℕ × ℕ) → BitString := fun t ↦
     pairCode (natBits t.1) (natBits t.2.1)
   have hcode : Computable code :=
@@ -157,7 +157,7 @@ private lemma tsum_two_rpow_neg_cost_le_nullPressureMass
           birkhoffSum D.T D.φ (f w).val.2.1 (D.presentation.ι (f w).val.1)) :=
       tsum_congr hterm
     _ ≤ nullPressureMass D.presentation D.T D.φ s E :=
-      ENNReal.tsum_comp_le_tsum_of_injective hf
+      tsum_comp_le_tsum_of_injective hf
         (fun t : E ↦ (2 : ℝ≥0∞) ^ (-(s : ℝ) * t.val.2.1 +
           birkhoffSum D.T D.φ t.val.2.1 (D.presentation.ι t.val.1)))
 
@@ -166,7 +166,7 @@ is bounded by its cost `s n - S_n φ(ι_i)` up to one additive constant. -/
 private lemma exists_oracleNatComplexity_le_cost (D : PressureData X) (A : Set ℕ)
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (s : ℚ)
     (E : Set (ℕ × ℕ × ℕ)) (hE_mass : nullPressureMass D.presentation D.T D.φ s E < ⊤)
-    (hRE : IsREIn A E) :
+    (hRE : IsREIn A (· ∈ E)) :
     ∃ c : ℕ, ∀ t ∈ E, (oracleNatComplexity A t.1 : ℝ) ≤
       (s : ℝ) * t.2.1 - birkhoffSum D.T D.φ t.2.1 (D.presentation.ι t.1) + c := by
   let F : BitString → Prop := fun w ↦ ∃ i n p : ℕ,
@@ -213,7 +213,7 @@ Blueprint node `pressure:code-null`. -/
 theorem pointwiseLower_le_of_effectiveNullCover (D : PressureData X) (A : Set ℕ)
     (hA : IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) A) (Z : Set X) (s : ℚ)
     (E : Set (ℕ × ℕ × ℕ)) (hE : IsNullPressureCover D.presentation D.T D.φ D.p₀ Z s E)
-    (hRE : IsREIn A E) (x : X) (hx : x ∈ Z) :
+    (hRE : IsREIn A (· ∈ E)) (x : X) (hx : x ∈ Z) :
     (pointwisePressure D.presentation D.T D.φ A x).1 ≤ ((s : ℝ) : EReal) := by
   obtain ⟨-, hE_mass, hE_cover⟩ := hE
   obtain ⟨c, hc⟩ := exists_oracleNatComplexity_le_cost D A hA s E hE_mass hRE
@@ -270,7 +270,7 @@ private theorem iSup_pointwisePressure_le_effectiveLowerPressure
   have hmass : nullPressureMass D.presentation D.T D.φ (q : ℝ) E ≤
       nullPressureMass D.presentation D.T D.φ s E := by
     unfold nullPressureMass
-    refine ENNReal.tsum_le_tsum fun t ↦ ?_
+    refine tsum_le_tsum fun t ↦ ?_
     apply ENNReal.rpow_le_rpow_of_exponent_le one_le_two
     have hn : 0 ≤ (t.val.2.1 : ℝ) := Nat.cast_nonneg _
     nlinarith
@@ -335,7 +335,7 @@ admissible oracle relative to which every cover is enumerable. -/
 private lemma exists_admissible_isREIn_covers (D : PressureData X)
     (E : ℚ → Set (ℕ × ℕ × ℕ)) :
     ∃ B : Set ℕ, IsAdmissible D.presentation D.T (fun _ : Fin 1 => D.φ) B ∧
-      ∀ q : ℚ, IsREIn B (E q) := by
+      ∀ q : ℚ, IsREIn B (· ∈ E q) := by
   let E_nat : ℕ → Set ℕ := fun j ↦ Encodable.encode '' (E (Denumerable.ofNat ℚ j))
   obtain ⟨C, hC⟩ := exists_admissible_base D.presentation D.T D.continuous_T
     (fun _ : Fin 1 => D.φ) (fun _ ↦ D.uniformContinuous_φ.continuous)
@@ -346,7 +346,7 @@ private lemma exists_admissible_isREIn_covers (D : PressureData X)
       (charOracle (oracleJoin (oracleCountableJoin E_nat) C)) :=
     TuringReducible.trans (oracle_joins_countable E_nat j)
       (oracle_joins (oracleCountableJoin E_nat) C)
-  have hRE : IsREIn (E_nat j) (E (Denumerable.ofNat ℚ j)) :=
+  have hRE : IsREIn (E_nat j) (· ∈ E (Denumerable.ofNat ℚ j)) :=
     isREIn_encode_image (E (Denumerable.ofNat ℚ j))
   rw [show Denumerable.ofNat ℚ j = q from Denumerable.ofNat_encode q] at hRE
   exact hRE.mono_oracle h_red
@@ -358,7 +358,7 @@ private lemma effectiveLowerPressure_le_lowerPressure_of_isREIn_covers
     (D : PressureData X) (Z : Set X) (E : ℚ → Set (ℕ × ℕ × ℕ))
     (hE : ∀ q : ℚ, lowerPressure D.T D.φ D.p₀ Z < ((q : ℝ) : EReal) →
       IsNullPressureCover D.presentation D.T D.φ D.p₀ Z (q : ℝ) (E q))
-    (B : Set ℕ) (hB : ∀ q : ℚ, IsREIn B (E q)) :
+    (B : Set ℕ) (hB : ∀ q : ℚ, IsREIn B (· ∈ E q)) :
     effectiveLowerPressure D.presentation D.T D.φ D.p₀ B Z ≤ lowerPressure D.T D.φ D.p₀ Z := by
   refine le_of_forall_rat_lt_imp_le fun q hq ↦ ?_
   rw [effectiveLowerPressure]
@@ -518,7 +518,7 @@ private lemma lowerContent_empty (T : X → X) (s r : ℝ) (N : ℕ) :
   have hC : IsBowenCover T ∅ r N C := ⟨fun j ↦ j.2.elim, fun x hx ↦ hx.elim⟩
   have hc : bowenCoverCost T (fun _ ↦ 0) .centered s r C = 0 := by
     dsimp only [bowenCoverCost]
-    exact ENNReal.tsum_eq_zero.mpr fun j ↦ j.2.elim
+    exact tsum_eq_zero_iff.mpr fun j ↦ j.2.elim
   exact iInf_le_of_le C (iInf_le_of_le hC hc.le)
 
 /-- The empty set has zero lower content limit at every exponent and scale. -/

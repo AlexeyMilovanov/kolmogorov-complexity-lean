@@ -480,11 +480,11 @@ private theorem exists_computable_lowerFreqPart_le_liminf_bound_bdd
   rintro x ⟨j, N, ε, hmem, rfl⟩
   obtain ⟨ρ, hρ0, hρ, hρs⟩ :=
     exists_computable_lowerFreqPart_le_stage_safe h1 j N
-  have h2 : (ε : ℝ) ≤ ρ k := hρ _ hmem le_rfl
+  have h2 : (ε : ℝ) ≤ ρ k := hρ (N, k, ε) hmem (le_refl N)
   have h3 : ρ k ≤ ∑ i ∈ Finset.range (k + 1), ρ i :=
     Finset.single_le_sum (f := ρ) (fun i _ => (h0 (i, N)).trans (hρ0 i))
       (Finset.mem_range.2 (Nat.lt_succ_self k))
-  linarith [hρs (k + 1)]
+  exact h2.trans (h3.trans (hρs (k + 1)))
 
 /-- A request `(N, k, ε)` with `ε ≤ m (k, n)` for all `n ≥ N` is performed (at some stage). -/
 private theorem exists_computable_lowerFreqPart_le_liminf_bound_performed

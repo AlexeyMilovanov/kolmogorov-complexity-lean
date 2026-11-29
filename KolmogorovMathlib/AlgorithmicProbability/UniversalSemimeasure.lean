@@ -70,7 +70,7 @@ theorem unaryMixture_dominates_component (w : ℕ → ℝ≥0∞)
     (μ : ℕ → BitString → ℝ≥0∞) (i : ℕ) :
     DominatesUnary (unaryMixture w μ) (μ i) (w i) :=
   fun x => show w i * μ i x ≤ unaryMixture w μ x from
-    ENNReal.le_tsum (f := fun j => w j * μ j x) i
+    le_tsum (fun j => w j * μ j x) i
 
 /-- Universality for a fixed countable family of unary semimeasures. -/
 def IsUniversalForUnary (ν : BitString → ℝ≥0∞)
@@ -155,7 +155,7 @@ theorem prefixComplexityWeight_isSemimeasure
   calc
     (∑' x : BitString, prefixComplexityWeight U x)
         ≤ ∑' x : BitString, aprioriMeasure U x [] := by
-          exact ENNReal.tsum_le_tsum fun x =>
+          exact tsum_le_tsum fun x =>
             complexityWeight_KP_le_aprioriMeasure U x []
     _ ≤ 1 := tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine
 

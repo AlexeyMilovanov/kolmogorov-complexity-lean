@@ -193,7 +193,7 @@ private theorem counter_game_role_exchange_solve (game : FiniteCounterGame)
     game.exchangeRoles.solve position.exchangeRoles =
       (!(game.solve position).1, (game.solve position).2) := by
   induction hsum : position.budgetSum using Nat.strong_induction_on generalizing position with
-  | h total ih =>
+  | ind total ih =>
     have hselected :
         (counterMoveBox game.exchangeRoles.budget game.exchangeRoles.coordinates.length).find?
           (fun move => if _hmove : game.exchangeRoles.LegalMove position.exchangeRoles move then

@@ -2196,7 +2196,7 @@ private theorem exists_isNormalInBase_not_isNormalInBase_parseval (k : ℕ) :
             Real.cos (2 * Real.pi * (r : ℝ) / 3 ^ (k + 1) + 2 * Real.pi * (s : ℝ) / 3) ^ 2 := by
         intro s
         rw [Finset.prod_Icc_succ_top (by omega)]
-        congr 1
+        refine congrArg₂ (· * ·) ?_ ?_
         · refine Finset.prod_congr rfl fun j hj => ?_
           rw [exists_isNormalInBase_not_isNormalInBase_s234_cos_period j k (Finset.mem_Icc.1 hj).2
             r s]
@@ -2220,14 +2220,15 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s5_dvd (k : ℕ) (hk : 1 
   have hpos : 4 ^ (3 ^ (k - 1)) - 1 ^ (3 ^ (k - 1)) ≠ 0 := by
     have : 1 < 4 ^ (3 ^ (k - 1)) := Nat.one_lt_pow (by positivity) (by norm_num)
     simp only [one_pow]; omega
-  have hlte : padicValNat 3 (4 ^ (3 ^ (k - 1)) - 1 ^ (3 ^ (k - 1)))
-      = padicValNat 3 (4 - 1) + padicValNat 3 (3 ^ (k - 1)) :=
-    padicValNat.pow_sub_pow ⟨1, rfl⟩ (by norm_num) (by norm_num) (by norm_num) (by positivity)
-  have e1 : padicValNat 3 (4 - 1) = 1 := by
-    norm_num [padicValNat_self]
-  have e2 : padicValNat 3 (3 ^ (k - 1)) = k - 1 := padicValNat.prime_pow _
+  have hlte : multiplicity 3 (4 ^ (3 ^ (k - 1)) - 1 ^ (3 ^ (k - 1)))
+      = multiplicity 3 (4 - 1) + multiplicity 3 (3 ^ (k - 1)) :=
+    Nat.multiplicity_pow_sub_pow ⟨1, rfl⟩ (by norm_num) (by norm_num) (by norm_num)
+      (by positivity)
+  have e1 : multiplicity 3 (4 - 1) = 1 := by
+    norm_num [Nat.multiplicity_self]
+  have e2 : multiplicity 3 (3 ^ (k - 1)) = k - 1 := Nat.multiplicity_prime_pow _
   have h1 : (4 : ℕ) ^ (3 ^ (k - 1)) - 1 = 4 ^ (3 ^ (k - 1)) - 1 ^ (3 ^ (k - 1)) := by simp
-  rw [h4, h1, padicValNat_dvd_iff_le hpos, hlte, e1, e2]
+  rw [h4, h1, multiplicity_dvd_iff_le hpos, hlte, e1, e2]
   omega
 
 /-- `2^n = 1` in `ZMod (3^k)` exactly when `2·3^(k-1) ∣ n`. -/
@@ -2259,13 +2260,13 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s5_core (k : ℕ) (hk : 1
     have hpos : 4 ^ m - 1 ^ m ≠ 0 := by
       have : 1 < 4 ^ m := Nat.one_lt_pow hm (by norm_num)
       simp only [one_pow]; omega
-    have hlte : padicValNat 3 (4 ^ m - 1 ^ m) = padicValNat 3 (4 - 1) + padicValNat 3 m :=
-      padicValNat.pow_sub_pow ⟨1, rfl⟩ (by norm_num) (by norm_num) (by norm_num) hm
-    have e1 : padicValNat 3 (4 - 1) = 1 := by
-      norm_num [padicValNat_self]
-    rw [h4m, padicValNat_dvd_iff_le hpos, hlte, e1] at hdiv
+    have hlte : multiplicity 3 (4 ^ m - 1 ^ m) = multiplicity 3 (4 - 1) + multiplicity 3 m :=
+      Nat.multiplicity_pow_sub_pow ⟨1, rfl⟩ (by norm_num) (by norm_num) (by norm_num) hm
+    have e1 : multiplicity 3 (4 - 1) = 1 := by
+      norm_num [Nat.multiplicity_self]
+    rw [h4m, multiplicity_dvd_iff_le hpos, hlte, e1] at hdiv
     have h3m : 3 ^ (k - 1) ∣ m := by
-      rw [padicValNat_dvd_iff_le hm]; omega
+      rw [multiplicity_dvd_iff_le hm]; omega
     obtain ⟨t, ht⟩ := h3m
     exact ⟨t, by rw [ht]; ring⟩
   · rintro ⟨t, rfl⟩
@@ -3571,7 +3572,7 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s7_bc {δ : ℝ} {h : ℤ
       push_cast
       ring
     have hsum : ∑' m, uniformMeasure (s m) ≠ ⊤ := by
-      refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hb)
+      refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hb)
       simp_rw [div_eq_mul_inv]
       rw [ENNReal.tsum_mul_right]
       refine ENNReal.mul_ne_top ?_ (ENNReal.inv_ne_top.2 ?_)
@@ -6063,10 +6064,9 @@ private lemma isNormalInBase_div_int_diff {B : ℕ} (hB : 2 ≤ B) {k : ℕ} (hk
         simp
       · have hM0 : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
         field_simp
-        rw [add_comm]
-        congr 1
+        refine (add_comm _ _).trans (congrArg _ ?_)
         refine Finset.sum_congr rfl (fun x _ => ?_)
-        congr 1
+        refine congrArg Complex.exp ?_
         ring
     have h1 : Tendsto (fun M : ℕ => (1 / ((M : ℂ) + 1))) atTop (𝓝 0) := by
       have h0 : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
@@ -6133,9 +6133,8 @@ private lemma isNormalInBase_div_int_sum_aux_class (b L c : ℕ) (x : ℝ) (h : 
       (1 / (M : ℂ)) * ∑ q ∈ Finset.range M,
         Complex.exp (2 * ↑Real.pi * Complex.I * (h * (b : ℝ)^(L * q + c) * x : ℂ)) := by
   unfold isNormalInBase_div_int_weylSum
-  congr 1
-  refine Finset.sum_congr rfl fun q _ => ?_
-  congr 2
+  refine congrArg (HMul.hMul _) (Finset.sum_congr rfl fun q _ => ?_)
+  refine congrArg Complex.exp ?_
   push_cast
   ring
 
@@ -6241,10 +6240,8 @@ private lemma isNormalInBase_div_int_neg {b : ℕ} (hb : 2 ≤ b) {α : ℝ} (h�
   have h2 : isNormalInBase_div_int_weylSum b (-α) h = isNormalInBase_div_int_weylSum b α (-h) := by
     funext N
     unfold isNormalInBase_div_int_weylSum
-    congr 1
-    apply Finset.sum_congr rfl
-    intro n _
-    congr 1
+    refine congrArg (HMul.hMul _) (Finset.sum_congr rfl fun n _ => ?_)
+    refine congrArg Complex.exp ?_
     push_cast
     ring
   rw [h2]

@@ -87,7 +87,7 @@ theorem exists_computable_ratApprox_le_BPlain {m : ℕ → ℝ≥0∞}
     have hE : ENNReal.ofReal ((diagSum A b b : ℚ) : ℝ) ≤ ENNReal.ofReal (omegaReal m) := by
       rw [hoR, ofReal_diagSum]
       exact le_trans (Finset.sum_le_sum fun k _ => hAle b k)
-        (ENNReal.sum_le_tsum (Finset.range b))
+        (sum_le_tsum (Finset.range b))
     exact (ENNReal.ofReal_le_ofReal_iff hOpos.le).1 hE
   -- a binary expansion of `Ω`, used only to name the strings the search is run on
   obtain ⟨w, hw, -⟩ := exists_cantorReal_eq hOpos (omegaReal_le_one hm)

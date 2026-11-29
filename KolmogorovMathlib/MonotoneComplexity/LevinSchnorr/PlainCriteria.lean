@@ -276,9 +276,9 @@ theorem uniformMeasure_prefixHitSet_condKDeficiencySet_le (V : Map) (f : ℕ →
     _ ≤ ∑' n : ℕ, uniformMeasure (⋃ x ∈ condKDeficiencySlice V f c n, cantorCylinder x) :=
         measure_iUnion_le _
     _ ≤ ∑' n : ℕ, ∑ x ∈ condKDeficiencySlice V f c n, uniformMeasure (cantorCylinder x) :=
-        ENNReal.tsum_le_tsum fun n => measure_biUnion_finset_le _ _
+        tsum_le_tsum fun n => measure_biUnion_finset_le _ _
     _ ≤ ∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ c * complexityWeight (f n) :=
-        ENNReal.tsum_le_tsum (sum_uniformMeasure_condKDeficiencySlice_le V f c)
+        tsum_le_tsum (sum_uniformMeasure_condKDeficiencySlice_le V f c)
     _ = (2 : ℝ≥0∞)⁻¹ ^ c * ∑' n : ℕ, complexityWeight (f n) := ENNReal.tsum_mul_left
 
 /-- **SUV Theorem 95 and its remark (Section 5.6, pp. 151-152), general form.**  If the

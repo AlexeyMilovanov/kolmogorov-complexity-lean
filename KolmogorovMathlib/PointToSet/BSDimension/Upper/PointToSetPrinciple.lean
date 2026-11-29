@@ -195,7 +195,7 @@ private lemma effectiveLowerBSDimension_empty (P : Presentation X) (T : X → X)
   · refine iInf_le_of_le 0 ?_
     refine iInf_le_of_le le_rfl ?_
     refine iInf_le_of_le ∅ ?_
-    have h_RE : IsREIn A (∅ : Set (ℕ × ℕ × ℕ)) := isREIn_empty A
+    have h_RE : IsREIn A (· ∈ (∅ : Set (ℕ × ℕ × ℕ))) := isREIn_empty A
     have h_cov : IsNullBSCover P T u ∅ 0 ∅ := isNullBSCover_empty P T u 0
     refine iInf_le_of_le ⟨h_cov, h_RE⟩ ?_
     simp
@@ -208,7 +208,7 @@ private lemma effectiveUpperBSDimension_empty (P : Presentation X) (T : X → X)
   · refine iInf_le_of_le 0 ?_
     refine iInf_le_of_le le_rfl ?_
     refine iInf_le_of_le ∅ ?_
-    have h_RE : IsREIn A (∅ : Set (ℕ × ℕ × ℕ × ℕ)) := isREIn_empty A
+    have h_RE : IsREIn A (· ∈ (∅ : Set (ℕ × ℕ × ℕ × ℕ))) := isREIn_empty A
     have h_net : IsUniformBSNet P T u ∅ 0 ∅ := isUniformBSNet_empty P T u 0
     refine iInf_le_of_le ⟨h_net, h_RE⟩ ?_
     simp

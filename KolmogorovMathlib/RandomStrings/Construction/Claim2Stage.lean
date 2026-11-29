@@ -19,6 +19,10 @@ Part of `KolmogorovMathlib.RandomStrings.Construction`.
 
 namespace Kolmogorov.RandomStrings
 
+-- `Family` is a parameterless class: the statements are parametrised by an arbitrary family,
+-- which is exactly what the instance assumption `[Family]` expresses.
+set_option linter.concreteInstances false
+
 variable [Family]
 
 /-! ### Claim 2, limit lemmas: one stage seen from a requirement

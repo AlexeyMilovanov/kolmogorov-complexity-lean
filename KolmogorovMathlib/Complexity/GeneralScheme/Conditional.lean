@@ -768,7 +768,7 @@ private lemma exists_const_condModeComplexity_compat_eq_eq_KP_KP_le_prefixStable
     ∑' x, (⨆ s, dyadicValue
       (exists_const_condModeComplexity_compat_eq_eq_KP_KP_le_prefixStable_count chk s x y)
       s) ≤ 2 ^ 0 := by
-  rw [pow_zero, ENNReal.tsum_eq_iSup_sum]
+  rw [pow_zero, tsum_eq_iSup_sum]
   refine iSup_le fun F => ?_
   rw [ENNReal.finsetSum_iSup_of_monotone fun x => monotone_nat_of_le_succ fun s => ?_]
   · refine iSup_le fun s => ?_

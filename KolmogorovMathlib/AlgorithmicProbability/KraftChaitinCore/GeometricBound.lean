@@ -49,7 +49,7 @@ lemma geomReq_kraft_le_perOutput_sum {approx : ℕ → BitString → BitString �
     have h_reindex : ∀ (f : ℕ → ℝ≥0∞), (∑' n : ℕ, f n) =
         (∑' a : ℕ, ∑' s : ℕ, ∑' l : ℕ, f (Nat.pair (Nat.pair a s) l)) := by
       intro f;
-      rw [ ← ENNReal.tsum_prod, ← ENNReal.tsum_prod ];
+      rw [ ← tsum_prod, ← tsum_prod ];
       rw [ ← Equiv.tsum_eq ( Equiv.ofBijective
         ( fun p : ( ℕ × ℕ ) × ℕ => Nat.pair ( Nat.pair p.1.1 p.1.2 ) p.2 )
         ⟨ fun p => ?_, fun p => ?_ ⟩ ) ];
@@ -83,7 +83,7 @@ lemma geomReq_kraft_le_perOutput_sum {approx : ℕ → BitString → BitString �
       congr;
       ext a
       split_ifs <;>
-        simp_all only [ENNReal.tsum_eq_zero, Nat.unpair_pair, Set.mem_range, geomReq,
+        simp_all only [tsum_eq_zero_iff, Nat.unpair_pair, Set.mem_range, geomReq,
           not_exists]
       unfold evOut
       simp only [*, Encodable.decode₂, Nat.unpair_pair, Option.bind_fun_none,
@@ -113,9 +113,9 @@ lemma geomReq_kraft_le_perOutput_sum {approx : ℕ → BitString → BitString �
           (fun x : Set.range (Encodable.encode : BitString → Nat) => F x.1)).symm
     exact (hsubtype.trans hequiv).le
   refine le_trans h_reindex.le <| h_restrict.trans ?_;
-  refine ENNReal.tsum_le_tsum fun o => ?_;
-  rw [ ENNReal.tsum_comm ];
-  refine ENNReal.tsum_le_tsum fun l => ?_;
+  refine tsum_le_tsum fun o => ?_;
+  rw [ tsum_comm ];
+  refine tsum_le_tsum fun l => ?_;
   split_ifs with h;
   · obtain ⟨ s₀, hs₀ ⟩ := Nat.findX h.2;
     rw [ tsum_eq_single s₀ ];
@@ -162,7 +162,7 @@ lemma geomReq_kraft_le_one {f : BitString → BitString → ℝ≥0∞}
           (if 1 ≤ l ∧ (∃ s, geomCross approx o ctx l s) then (2 : ℝ≥0∞)⁻¹ ^ l else 0) :=
         geomReq_kraft_le_perOutput_sum hmono ctx
     _ ≤ ∑' o : BitString, f o ctx :=
-        ENNReal.tsum_le_tsum (fun o => geomReq_crossed_kraft_perOutput hsup o ctx)
+        tsum_le_tsum (fun o => geomReq_crossed_kraft_perOutput hsup o ctx)
     _ ≤ 1 := h_sum ctx
 
 /-
@@ -253,7 +253,7 @@ lemma geomReq_geometric_bound {f : BitString → BitString → ℝ≥0∞}
       contrapose! h_contra;
       refine le_trans ?_ ( mul_le_mul_right h_emitted _ );
       refine le_trans
-        ( h_sum ctx |> le_trans ( ENNReal.le_tsum (f := fun out => f out ctx) out ) ) ?_ ; norm_num;
+        ( h_sum ctx |> le_trans ( le_tsum (f := fun out => f out ctx) out ) ) ?_ ; norm_num;
       rw [ ← ENNReal.toReal_le_toReal ] <;> norm_num;
       norm_num [ ENNReal.mul_eq_top ];
   -- Therefore, $f out ctx \leq 2⁻¹^(l-2)$.

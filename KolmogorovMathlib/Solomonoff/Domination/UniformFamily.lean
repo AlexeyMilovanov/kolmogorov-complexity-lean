@@ -43,11 +43,11 @@ theorem sum_tsum_complexityWeight_KPNat_mul_le_one (U : Map) (hU : IsOptimalPref
   calc
     ∑ x ∈ S, ∑' e, complexityWeight (KPNat U e) * ν e x
         = ∑' e, ∑ x ∈ S, complexityWeight (KPNat U e) * ν e x :=
-      (Summable.tsum_finsetSum fun _ _ => ENNReal.summable).symm
+      (Summable.tsum_finsetSum fun _ _ => CompleteLattice.summable).symm
     _ = ∑' e, complexityWeight (KPNat U e) * ∑ x ∈ S, ν e x := by
       simp_rw [Finset.mul_sum]
     _ ≤ ∑' e, complexityWeight (KPNat U e) :=
-      ENNReal.tsum_le_tsum fun e => mul_le_of_le_one_right' (hfree e S hS)
+      tsum_le_tsum fun e => mul_le_of_le_one_right' (hfree e S hS)
     _ ≤ 1 := tsum_complexityWeight_KPNat_le_one U hU
 
 /-- **Domination of a uniform prefix-free family through its index.** Let `ν e` be tree masses,
@@ -67,6 +67,6 @@ theorem exists_const_two_pow_KPNat_mul_le_universal_of_uniform_prefixFree (U : M
     (isLSC_tsum_of_uniform ((isUniformlyLSC_complexityWeight_KPNat U hU).mul hν))
     (sum_tsum_complexityWeight_KPNat_mul_le_one U hU hfree)
   exact exists_const_of_KPNat_weighted_continuousSemimeasure U hU ν ξ hξ fun e x =>
-    (ENNReal.le_tsum (f := fun e => complexityWeight (KPNat U e) * ν e x) e).trans (hRξ x)
+    (le_tsum (f := fun e => complexityWeight (KPNat U e) * ν e x) e).trans (hRξ x)
 
 end Kolmogorov

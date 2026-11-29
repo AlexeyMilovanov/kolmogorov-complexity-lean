@@ -262,7 +262,7 @@ lemma tsum_selectPullTest {f : ℕ → ℕ} (hf : Function.Injective f)
     | none => simp
     | some s => simp
   rw [hstep]
-  refine Eq.trans (ENNReal.tsum_prod
+  refine Eq.trans (tsum_prod
     (f := fun i m => (g i).elim 0
       (fun s => (selectPullOne f s m).elim 0 (cantorMass uniformMeasure)))) ?_
   refine tsum_congr fun i => ?_

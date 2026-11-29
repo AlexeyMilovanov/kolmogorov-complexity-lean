@@ -91,14 +91,14 @@ theorem tsum_two_pow_neg_ne_top_of_KPPlain_le {U : Map} (hU : IsOptimalPrefixCon
     rwa [complexityWeight_add_nat, complexityWeight_coe] at h1
   -- the Kraft inequality for the prefix machine `U`
   have hkraft : (∑' x : BitString, complexityWeight (KPPlain U x)) ≤ 1 :=
-    le_trans (ENNReal.tsum_le_tsum fun x => complexityWeight_KP_le_aprioriMeasure U x [])
+    le_trans (tsum_le_tsum fun x => complexityWeight_KP_le_aprioriMeasure U x [])
       (tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine)
   have hinj : (∑' n : ℕ, complexityWeight (KPPlain U (e n)))
       ≤ ∑' x : BitString, complexityWeight (KPPlain U x) :=
-    ENNReal.tsum_comp_le_tsum_of_injective he (fun x => complexityWeight (KPPlain U x))
+    tsum_comp_le_tsum_of_injective he (fun x => complexityWeight (KPPlain U x))
   have hsum : (∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ f n) * (2 : ℝ≥0∞)⁻¹ ^ c ≤ 1 := by
     rw [← ENNReal.tsum_mul_right]
-    exact le_trans (le_trans (ENNReal.tsum_le_tsum hpt) hinj) hkraft
+    exact le_trans (le_trans (tsum_le_tsum hpt) hinj) hkraft
   intro htop
   rw [htop, ENNReal.top_mul (pow_ne_zero c inv_two_ne_zero)] at hsum
   simp at hsum
@@ -166,7 +166,7 @@ private lemma kraft_weight_of_charged_requests {e : ℕ → BitString} {f : ℕ 
     congr 1
     omega
   rw [tsum_congr hcomp]
-  refine le_trans (ENNReal.tsum_comp_le_tsum_of_injective hιinj F) ?_
+  refine le_trans (tsum_comp_le_tsum_of_injective hιinj F) ?_
   rw [hFdef]
   -- the flattened geometric estimate
   have hflat : (∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (f j.unpair.1 + j.unpair.2 + d + 1))
@@ -177,7 +177,7 @@ private lemma kraft_weight_of_charged_requests {e : ℕ → BitString} {f : ℕ 
       have hp : Nat.unpair (Nat.pairEquiv p) = p :=
         Nat.pairEquiv.symm_apply_apply p
       rw [hp]
-  rw [hflat, ENNReal.tsum_prod (f := fun n v => (2 : ℝ≥0∞)⁻¹ ^ (f n + v + d + 1))]
+  rw [hflat, tsum_prod (f := fun n v => (2 : ℝ≥0∞)⁻¹ ^ (f n + v + d + 1))]
   have hinner : ∀ n : ℕ, (∑' v : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (f n + v + d + 1))
       = (2 : ℝ≥0∞)⁻¹ ^ (f n + d) := by
     intro n

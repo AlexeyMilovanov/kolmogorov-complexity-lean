@@ -211,7 +211,7 @@ lemma tsum_coverAlphaMass_gapCover_le {chk : ℕ × BitString → ℕ → Bool} 
       = ∑' a, ∑' b, coverAlphaMass ((α : ℚ) : ℝ) (gapCover chk α ε (Nat.pair a b)) :=
         tsum_nat_pair _
     _ ≤ ∑' a, complexityWeight (KPPlain U (natToBitString a)) * ((2 : ℝ≥0∞)⁻¹) ^ (ε.den + 1) :=
-        ENNReal.tsum_le_tsum hstep
+        tsum_le_tsum hstep
     _ = (∑' a, complexityWeight (KPPlain U (natToBitString a))) * ((2 : ℝ≥0∞)⁻¹) ^ (ε.den + 1) :=
         ENNReal.tsum_mul_right
     _ = (∑' x : BitString, complexityWeight (KPPlain U x)) * ((2 : ℝ≥0∞)⁻¹) ^ (ε.den + 1) := by
@@ -382,7 +382,7 @@ lemma kraft_gapStream {I : ℚ → ℕ → Option BitString} {α : ℚ} (hα : 0
     have hfloormass : (∑' k, ((I (gapAcc m) k).elim 0 (alphaFloorMass α)))
         ≤ 2 * ∑' k, coverAlphaMass ((α : ℚ) : ℝ) (I (gapAcc m) k) := by
       rw [← ENNReal.tsum_mul_left]
-      refine ENNReal.tsum_le_tsum fun k => ?_
+      refine tsum_le_tsum fun k => ?_
       cases hIk : I (gapAcc m) k with
       | none => simp
       | some z =>
@@ -401,7 +401,7 @@ lemma kraft_gapStream {I : ℚ → ℕ → Option BitString} {α : ℚ} (hα : 0
     calc (∑' k, (gapStream I (Nat.pair m k)).elim 0
         (fun _ => ((2 : ℝ≥0∞)⁻¹) ^ gapLen α I (Nat.pair m k)))
         ≤ ∑' k, 2 ^ m * ((I (gapAcc m) k).elim 0 (alphaFloorMass α)) :=
-          ENNReal.tsum_le_tsum hterm
+          tsum_le_tsum hterm
       _ = 2 ^ m * ∑' k, ((I (gapAcc m) k).elim 0 (alphaFloorMass α)) := ENNReal.tsum_mul_left
       _ ≤ 2 ^ m * (2 * ((2 : ℝ≥0∞)⁻¹) ^ (2 * m + 2)) := by
           gcongr
@@ -410,7 +410,7 @@ lemma kraft_gapStream {I : ℚ → ℕ → Option BitString} {α : ℚ} (hα : 0
   calc (∑' j, (gapStream I j).elim 0 (fun _ => ((2 : ℝ≥0∞)⁻¹) ^ gapLen α I j))
       = ∑' m, ∑' k, (gapStream I (Nat.pair m k)).elim 0
           (fun _ => ((2 : ℝ≥0∞)⁻¹) ^ gapLen α I (Nat.pair m k)) := tsum_nat_pair _
-    _ ≤ ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ (m + 1) := ENNReal.tsum_le_tsum hlevel
+    _ ≤ ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ (m + 1) := tsum_le_tsum hlevel
     _ = (∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ m) * (2 : ℝ≥0∞)⁻¹ := by
         rw [← ENNReal.tsum_mul_right]
         exact tsum_congr fun m => pow_succ _ _
@@ -442,7 +442,7 @@ theorem exists_lt_alpha_mul_sub_KPPlain_of_isEffectiveAlphaNull (U : Map)
     calc intervalAlphaMass ((α : ℚ) : ℝ) z
         = coverAlphaMass ((α : ℚ) : ℝ) (I (gapAcc m) k) := by rw [hIk]; rfl
       _ ≤ ∑' k', coverAlphaMass ((α : ℚ) : ℝ) (I (gapAcc m) k') :=
-        ENNReal.le_tsum (f := fun k' => coverAlphaMass ((α : ℚ) : ℝ) (I (gapAcc m) k')) k
+        le_tsum (f :=fun k' => coverAlphaMass ((α : ℚ) : ℝ) (I (gapAcc m) k')) k
       _ < ENNReal.ofReal ((gapAcc m : ℚ) : ℝ) := (hI (gapAcc m) (gapAcc_pos m)).2
       _ = ((2 : ℝ≥0∞)⁻¹) ^ (2 * m + 2) := ofReal_gapAcc m
   have hlong : ((2 * m + 2 : ℕ) : ℝ) < (z.length : ℝ) * ((α : ℚ) : ℝ) :=

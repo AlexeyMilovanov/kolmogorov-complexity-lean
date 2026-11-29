@@ -131,7 +131,7 @@ theorem finsetSum_tsum_comm {α β : Type*} (s : Finset α) (f : α → β → �
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>
-    rw [Finset.sum_insert hi, ih, ← ENNReal.tsum_add]
+    rw [Finset.sum_insert hi, ih, ← tsum_add]
     exact tsum_congr fun b => (Finset.sum_insert (f := fun i => f i b) hi).symm
 
 /-- The Lebesgue measure of a rational interval is its length. -/
@@ -156,7 +156,7 @@ theorem mul_volume_biUnion_le {ν : ℚ → ℝ≥0∞} (hν : (∑' q, ν q) �
         = ∑' q : ℚ, ∑ I ∈ G, (if ((q : ℚ) : ℝ) ∈ ratInterval I then ν q else 0) :=
       finsetSum_tsum_comm G _
     rw [hswap, ← ENNReal.tsum_mul_left]
-    refine ENNReal.tsum_le_tsum fun q => ?_
+    refine tsum_le_tsum fun q => ?_
     have hcount : (∑ I ∈ G, (if ((q : ℚ) : ℝ) ∈ ratInterval I then ν q else 0))
         = ((G.filter (fun I => ((q : ℚ) : ℝ) ∈ ratInterval I)).card : ℝ≥0∞) * ν q := by
       rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul]

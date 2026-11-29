@@ -328,7 +328,7 @@ lemma ofReal_bandPartial_le_bandTransform {u : CantorSeq → ℝ≥0∞} {w : Ca
   rw [ofReal_bandPartial, bandTransform]
   refine add_le_add le_rfl ?_
   refine le_trans (le_of_eq ?_)
-    (ENNReal.sum_le_tsum (f := fun k : ℕ => Set.indicator {x | (2 : ℝ≥0∞) ^ k < u x}
+    (sum_le_tsum (f := fun k : ℕ => Set.indicator {x | (2 : ℝ≥0∞) ^ k < u x}
       (fun _ => ENNReal.ofReal ((bandWeight k : ℝ)) * 2 ^ k) w) (Finset.range m))
   refine Finset.sum_congr rfl (fun k hk => ?_)
   rw [Set.indicator_of_mem (s := {x | (2 : ℝ≥0∞) ^ k < u x}) (h k (Finset.mem_range.1 hk))]
@@ -591,7 +591,7 @@ lemma lintegral_bandTransform_le {μ : Measure CantorSeq} {u : CantorSeq → ℝ
       (fun _ => ENNReal.ofReal ((bandWeight k : ℝ)) * 2 ^ k) w) ∂μ
       ≤ ∑' k, ENNReal.ofReal ((bandWeight k : ℝ)) := by
     rw [lintegral_tsum (fun k => (hmeas k).aemeasurable)]
-    exact ENNReal.tsum_le_tsum hterm
+    exact tsum_le_tsum hterm
   have hsplit : ∫⁻ w, bandTransform u w ∂μ
       = μ Set.univ + ∫⁻ w, (∑' k : ℕ, Set.indicator {x | (2 : ℝ≥0∞) ^ k < u x}
         (fun _ => ENNReal.ofReal ((bandWeight k : ℝ)) * 2 ^ k) w) ∂μ := by
@@ -652,7 +652,7 @@ private lemma bandWeight_mul_two_pow_le_bandTransform {u : CantorSeq → ℝ≥0
       (fun _ => ENNReal.ofReal ((bandWeight K : ℝ)) * 2 ^ K) w
       = ENNReal.ofReal ((bandWeight K : ℝ)) * 2 ^ K :=
     Set.indicator_of_mem (s := {x | (2 : ℝ≥0∞) ^ K < u x}) hmem _
-  have h2 := ENNReal.le_tsum (f := fun k : ℕ => Set.indicator {x | (2 : ℝ≥0∞) ^ k < u x}
+  have h2 := le_tsum (f := fun k : ℕ => Set.indicator {x | (2 : ℝ≥0∞) ^ k < u x}
       (fun _ => ENNReal.ofReal ((bandWeight k : ℝ)) * 2 ^ k) w) K
   rw [h1] at h2
   refine h2.trans ?_

@@ -371,7 +371,8 @@ private lemma exists_isMisesChurchRandom_not_isComputablyRandom_A_wins
       have h3 := hw i
       omega
     have hT : {i | t ≤ i ∧ zerosCount w i - onesCount w i = Nat.find h}.Infinite :=
-      (hinf.sdiff (Set.finite_Iio t)).mono (fun i hi => ⟨by simpa using hi.2, hi.1⟩)
+      Set.Infinite.mono (by exact fun i hi => ⟨by simpa using hi.2, hi.1⟩)
+        (hinf.sdiff (Set.finite_Iio t))
     refine ⟨1 + Nat.pair t (Nat.find h), fun K => ?_⟩
     obtain ⟨n, hn⟩ :=
       exists_isMisesChurchRandom_not_isComputablyRandom_A_Mtl_unbounded w t (Nat.find h) hb hT

@@ -234,7 +234,7 @@ theorem exists_const_inv_two_pow_le_dist_of_KPNat_lt {U : Map}
           rfl
       _ = ∑' m : ℕ, ∑' s : ℕ, (kraftEnum chk a (Nat.pair m s)).elim 0
             (fun p : ℚ × ℕ => ((2 : ℝ≥0∞)⁻¹) ^ p.2) :=
-          ENNReal.tsum_prod (f := fun m s => (kraftEnum chk a (Nat.pair m s)).elim 0
+          tsum_prod (f := fun m s => (kraftEnum chk a (Nat.pair m s)).elim 0
             (fun p : ℚ × ℕ => ((2 : ℝ≥0∞)⁻¹) ^ p.2))
       _ = ∑' z : ℕ × ℕ, ∑' s : ℕ,
             (kraftEnum chk a (Nat.pair (Nat.pair z.1 z.2) s)).elim 0
@@ -244,7 +244,7 @@ theorem exists_const_inv_two_pow_le_dist_of_KPNat_lt {U : Map}
               (fun p : ℚ × ℕ => ((2 : ℝ≥0∞)⁻¹) ^ p.2))]
           rfl
       _ = ∑' i : ℕ, ∑' k : ℕ, if KPNat U i < (k : ℕ∞) then (2 : ℝ≥0∞)⁻¹ ^ k else 0 := by
-          rw [ENNReal.tsum_prod (f := fun i k => ∑' s : ℕ,
+          rw [tsum_prod (f := fun i k => ∑' s : ℕ,
             (kraftEnum chk a (Nat.pair (Nat.pair i k) s)).elim (0 : ℝ≥0∞)
               (fun p : ℚ × ℕ => ((2 : ℝ≥0∞)⁻¹) ^ p.2))]
           exact tsum_congr fun i => tsum_congr fun k => hinner i k

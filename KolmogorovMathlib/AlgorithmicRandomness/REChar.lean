@@ -358,9 +358,9 @@ lemma reTest_tsum_lt_top (f : ℕ → Option ℕ) :
   have h1 : ∑' (p : ℕ × ℕ), F (Nat.pair p.1 p.2) = ∑' n, F n :=
     Nat.pairEquiv.tsum_eq F
   have h2 : ∑' (p : ℕ × ℕ), F (Nat.pair p.1 p.2) = ∑' N, ∑' t, F (Nat.pair N t) :=
-    ENNReal.tsum_prod (f := fun N t => F (Nat.pair N t))
+    tsum_prod (f := fun N t => F (Nat.pair N t))
   have h3 : ∑' N, ∑' t, F (Nat.pair N t) ≤ ∑' N : ℕ, ((N : ℝ≥0∞) + 1) * (2 : ℝ≥0∞)⁻¹ ^ N :=
-    ENNReal.tsum_le_tsum (fun N => reTest_tsum_inner_le f N)
+    tsum_le_tsum (fun N => reTest_tsum_inner_le f N)
   rw [← h1, h2]
   exact lt_of_le_of_lt h3 (lt_of_le_of_ne le_top tsum_succ_mul_inv_two_pow_ne_top)
 

@@ -99,7 +99,7 @@ private lemma toReal_tsum_rebuilt_semimeasure {m : ℕ → ℝ≥0∞} (hm : IsU
     simp
   have htsum : (∑' n, (m n / (c : ℝ≥0∞) + (if n = 0 then ENNReal.ofReal τ else 0)))
       = omegaSum m / (c : ℝ≥0∞) + ENNReal.ofReal τ := by
-    rw [ENNReal.tsum_add, h1, h2]
+    rw [tsum_add, h1, h2]
   rw [htsum, ENNReal.toReal_add (ENNReal.div_ne_top (omegaSum_ne_top hm) hcE.ne')
     ENNReal.ofReal_ne_top, ENNReal.toReal_div, ENNReal.toReal_ofReal hτ0,
     ENNReal.toReal_natCast, hτdef, ← omegaReal]
@@ -215,7 +215,7 @@ theorem isOmegaNumber_of_scaled {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemime
         rw [ENNReal.tsum_mul_left, omegaSum]
       have h2 : (∑' n : ℕ, (if n = 0 then ENNReal.ofReal τ else 0)) = ENNReal.ofReal τ := by
         simp
-      rw [ENNReal.tsum_add, h1, h2]
+      rw [tsum_add, h1, h2]
       refine ENNReal.add_ne_top.2 ⟨?_, ENNReal.ofReal_ne_top⟩
       exact ENNReal.div_ne_top (omegaSum_ne_top hm) hcE.ne'
     rw [← ENNReal.ofReal_toReal hsumtop, htoReal]

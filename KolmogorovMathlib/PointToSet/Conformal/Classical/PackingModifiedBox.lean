@@ -135,7 +135,7 @@ private lemma tsum_one_le_encard_of_separated {S : Type*} {Z : Set X} {n : ℕ} 
     rw [dist_comm (f t) (c t)] at htri
     linarith [hsep s t hne, dyadicRadius_add_dyadicRadius_le n]
   calc ∑' _ : S, (1 : ℝ≥0∞) ≤ ∑' _ : C, (1 : ℝ≥0∞) :=
-        ENNReal.tsum_comp_le_tsum_of_injective hinj fun _ ↦ 1
+        tsum_comp_le_tsum_of_injective hinj fun _ ↦ 1
     _ = C.encard := ENNReal.tsum_set_one C
 
 /-- A shell of a packing has at most as many balls as there are centers in a cover of the set by
@@ -185,7 +185,7 @@ private lemma tsum_shell_le {Z : Set X} {s t : ℝ} (hts : t < s) (ht : 0 ≤ t)
   have hs : 0 ≤ s := by linarith
   calc ∑' a : shell F n, ENNReal.ofReal (2 * a.val.2) ^ s
       ≤ ∑' _ : shell F n, ENNReal.ofReal (2 * dyadicRadius n) ^ s :=
-        ENNReal.tsum_le_tsum fun a ↦ ENNReal.rpow_le_rpow
+        tsum_le_tsum fun a ↦ ENNReal.rpow_le_rpow
           (ENNReal.ofReal_le_ofReal (by linarith [a.2.2.2])) hs
     _ = (∑' _ : shell F n, (1 : ℝ≥0∞)) * ENNReal.ofReal (2 * dyadicRadius n) ^ s := by
         simp only [ENNReal.tsum_set_const, mul_one]
@@ -221,7 +221,7 @@ private lemma tsum_eq_tsum_shell {Z : Set X} {N : ℕ} {F : Set (X × ℝ)}
     · obtain ⟨k, hk, _⟩ := hpart a h
       exact Set.mem_iUnion.mpr ⟨k, hk⟩
   exact (tsum_congr_set_coe (fun a : X × ℝ ↦ ENNReal.ofReal (2 * a.2) ^ s) hunion.symm).trans
-    (ENNReal.tsum_biUnion (f := fun a : X × ℝ ↦ ENNReal.ofReal (2 * a.2) ^ s) hdisj)
+    (tsum_iUnion (f := fun a : X × ℝ ↦ ENNReal.ofReal (2 * a.2) ^ s) hdisj)
 
 /-- The packing content at the cutoff `2⁻ᴺ` is bounded by the sum of the shell bounds from the
 index `N` on, provided the covering bounds hold from `N₀ ≤ N` on. -/
@@ -233,7 +233,7 @@ private lemma metricPackingContent_le_tsum_packingShellBound {Z : Set X} {s t : 
   unfold metricPackingContent
   refine iSup₂_le fun F hF ↦ ?_
   rw [metricPackingSum, tsum_eq_tsum_shell hF]
-  exact ENNReal.tsum_le_tsum fun k ↦ tsum_shell_le hts ht hF.1 (k + N) (hcover _ (by omega))
+  exact tsum_le_tsum fun k ↦ tsum_shell_le hts ht hF.1 (k + N) (hcover _ (by omega))
 
 /-- The geometric series of shell bounds converges. -/
 private lemma tsum_packingShellBound_ne_top {s t : ℝ} (hts : t < s) :
@@ -460,7 +460,7 @@ private lemma exists_cover_premeasure_lt_top {Z : Set X} {s : ℝ}
   unfold metricPackingOuterMeasure at h
   obtain ⟨Y, hY⟩ := iInf_lt_iff.mp h
   obtain ⟨hZ, hsum⟩ := iInf_lt_iff.mp hY
-  exact ⟨Y, hZ, fun j ↦ (ENNReal.le_tsum j).trans_lt (hsum.trans ENNReal.one_lt_top)⟩
+  exact ⟨Y, hZ, fun j ↦ (le_tsum _ j).trans_lt (hsum.trans ENNReal.one_lt_top)⟩
 
 /-- A zero packing outer measure in dimension `s` bounds the modified upper box dimension by `s`. -/
 private lemma modifiedUpperBoxDimension_le_of_outerMeasure_eq_zero [SeparableSpace X]

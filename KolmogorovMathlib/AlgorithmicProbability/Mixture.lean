@@ -51,7 +51,7 @@ theorem tsum_mixture_eq (w : ℕ → ℝ≥0∞) (μ : ℕ → BitString → Bit
     (y : BitString) :
     (∑' x : BitString, mixture w μ x y) = ∑' i, w i * (∑' x : BitString, μ i x y) := by
   simp only [mixture]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   exact tsum_congr fun i => ENNReal.tsum_mul_left
 
 /-- **Domination.** Each weighted component lies below the mixture: it is a single
@@ -60,7 +60,7 @@ the coding theorem. -/
 theorem weight_mul_le_mixture (w : ℕ → ℝ≥0∞) (μ : ℕ → BitString → BitString → ℝ≥0∞)
     (i : ℕ) (x y : BitString) :
     w i * μ i x y ≤ mixture w μ x y :=
-  ENNReal.le_tsum (f := fun i => w i * μ i x y) i
+  le_tsum (f := fun i => w i * μ i x y) i
 
 /-- **A mixture of conditional semimeasures is a conditional semimeasure.** If the
 weights are subnormalized (`∑_i w i ≤ 1`) and every component is a conditional
@@ -74,7 +74,7 @@ theorem mixture_isConditionalSemimeasure
   rw [tsum_mixture_eq]
   calc
     (∑' i, w i * (∑' x : BitString, μ i x y)) ≤ ∑' i, w i * 1 :=
-      ENNReal.tsum_le_tsum fun i => by gcongr; exact hμ i y
+      tsum_le_tsum fun i => by gcongr; exact hμ i y
     _ = ∑' i, w i := by simp
     _ ≤ 1 := hw
 

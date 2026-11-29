@@ -500,7 +500,7 @@ lemma tsum_blockPullTest (g : ℕ → Option BitString) :
     | none => simp
     | some s => simp
   rw [hstep]
-  refine Eq.trans (ENNReal.tsum_prod
+  refine Eq.trans (tsum_prod
     (f := fun i m => (g i).elim (0 : ℝ≥0∞)
       (fun s => ((blockPreimage s)[m]?).elim (0 : ℝ≥0∞) (cantorMass uniformMeasure)))) ?_
   refine tsum_congr fun i => ?_

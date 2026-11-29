@@ -64,11 +64,11 @@ theorem domainWeight_finset_sum_le_one (M : Map) (y : BitString)
 /-- **Countable Kraft inequality.** For a prefix machine `M`, the total weight of
 its halting domain in any context `y` is at most `1`. This is the lift of the finite
 Kraft inequality to the countable `tsum`: `domainWeight` is the supremum of its
-finite partial sums (`ENNReal.tsum_eq_iSup_sum`), and every partial sum is bounded
+finite partial sums (`tsum_eq_iSup_sum`), and every partial sum is bounded
 by `1` via `domainWeight_finset_sum_le_one`. -/
 theorem domainWeight_le_one (M : Map) (y : BitString) (hM : IsPrefixMachine M) :
     domainWeight M y ≤ 1 := by
-  rw [domainWeight, ENNReal.tsum_eq_iSup_sum]
+  rw [domainWeight, tsum_eq_iSup_sum]
   exact iSup_le fun s => domainWeight_finset_sum_le_one M y hM s
 
 /-- **A priori semimeasure normalization.** For a prefix machine `M`, the conditional

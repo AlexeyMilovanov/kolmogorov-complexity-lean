@@ -55,7 +55,7 @@ private lemma nullBSMass_iUnion_le {ι : Type*} (P : Presentation X) (T : X → 
     (s : ℝ) (E : ι → Set (ℕ × ℕ × ℕ)) :
     nullBSMass P T u s (⋃ i, E i) ≤ ∑' i, nullBSMass P T u s (E i) := by
   simp only [nullBSMass_eq_tsum]
-  exact ENNReal.tsum_iUnion_le_tsum
+  exact tsum_iUnion_le_tsum
     (fun t : ℕ × ℕ × ℕ ↦ (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u t.2.1 (P.ι t.1))) E
 
 /-- For `s ≥ 0`, the supremum weight of a Bowen ball is bounded by the weight at its center. -/
@@ -114,9 +114,9 @@ private lemma bsCoverCost_nullCoverFamily_le (P : Presentation X) (T : X → X) 
     bsCoverCost T u s (dyadicRadius p) (nullCoverFamily P E p k)
         ≤ ∑' j : (nullCoverFamily P E p k).index, (2 : ℝ≥0∞) ^
             (-s * birkhoffSum T u (Nat.unpair j.val).2 (P.ι (Nat.unpair j.val).1)) :=
-      ENNReal.tsum_le_tsum fun j ↦ bsBallWeight_le_center T u hs _ _ (dyadicRadius_pos p)
+      tsum_le_tsum fun j ↦ bsBallWeight_le_center T u hs _ _ (dyadicRadius_pos p)
     _ ≤ ∑' t : E, (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u t.val.2.1 (P.ι t.val.1)) :=
-      ENNReal.tsum_comp_le_tsum_of_injective hf
+      tsum_comp_le_tsum_of_injective hf
         (fun t : E ↦ (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u t.val.2.1 (P.ι t.val.1)))
 
 /-- A null cover bounds the lower mass at every scale and every order cutoff. -/
@@ -218,12 +218,12 @@ private lemma exists_triples_of_bowenCover (P : Presentation X) (T : X → X) (h
   · rw [nullBSMass_eq_tsum]
     calc
       _ ≤ ∑' j : C.index, (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u (C.order j) (P.ι (i j))) :=
-        ENNReal.tsum_le_tsum_comp_of_surjective
+        tsum_le_tsum_comp_of_surjective
           (f := fun j ↦ (⟨f j, Set.mem_range_self j⟩ : Set.range f))
           (by rintro ⟨t, j, rfl⟩; exact ⟨j, rfl⟩) _
       _ ≤ ∑' j : C.index, (2 : ℝ≥0∞) ^ s *
           bsBallWeight T u s (C.order j) (C.center j) r := by
-        refine ENNReal.tsum_le_tsum fun j ↦ ?_
+        refine tsum_le_tsum fun j ↦ ?_
         rw [lowerBSMass_weight T u s (C.order j) (C.center j) r (w j) (hw j),
           ← ENNReal.rpow_add _ _ (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num)]
         refine ENNReal.rpow_le_rpow_of_exponent_le (by norm_num) ?_
@@ -278,9 +278,9 @@ theorem lowerBSNullCoverCharacterization (P : Presentation X) (T : X → X)
   · have hsub : nullBSMass P T u s (⋃ p, ⋃ N, E p N) ≤
         ∑' p : ℕ, ∑' N : ℕ, nullBSMass P T u s (E p N) :=
       (nullBSMass_iUnion_le P T u s _).trans <|
-        ENNReal.tsum_le_tsum fun p ↦ nullBSMass_iUnion_le P T u s _
+        tsum_le_tsum fun p ↦ nullBSMass_iUnion_le P T u s _
     exact hsub.trans_lt <|
-      (ENNReal.tsum_le_tsum fun p ↦ ENNReal.tsum_le_tsum (hmass p)).trans_lt
+      (tsum_le_tsum fun p ↦ tsum_le_tsum (hmass p)).trans_lt
         (tsum_tsum_two_rpow_mul_inv_pow_lt_top s hs)
   · obtain ⟨i, n, hn, ht, hball⟩ := hcover p k x hx
     exact ⟨i, n, hn, Set.mem_iUnion.mpr ⟨p, Set.mem_iUnion.mpr ⟨k, ht⟩⟩, hball⟩
@@ -344,14 +344,14 @@ theorem effectiveBSDimensions_null_upward (P : Presentation X) (T : X → X)
   have htail : (∑' a : ↥(F : Set E)ᶜ, w t a.val) ≤ ∑' a : E, w s a := by
     calc
       (∑' a : ↥(F : Set E)ᶜ, w t a.val) ≤ ∑' a : ↥(F : Set E)ᶜ, w s a.val := by
-        refine ENNReal.tsum_le_tsum fun a ↦ ?_
+        refine tsum_le_tsum fun a ↦ ?_
         have ha : 0 ≤ U a.val :=
           (lt_of_not_ge fun hle ↦ a.property (hbad.mem_toFinset.mpr hle)).le
         exact ENNReal.rpow_le_rpow_of_exponent_le (by norm_num)
           (mul_le_mul_of_nonneg_right (neg_le_neg hst) ha)
       _ ≤ ∑' a : E, w s a :=
-        ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective (w s)
-  rw [hmass_eq, ← ENNReal.sum_add_tsum_compl F (w t)]
+        tsum_comp_le_tsum_of_injective Subtype.val_injective (w s)
+  rw [hmass_eq, ← sum_add_tsum_compl F (w t)]
   exact ENNReal.add_lt_top.mpr ⟨hfinite, htail.trans_lt hmass⟩
 
 /-- The explicit set of triples `(i, n, p)` with `n ≥ 1` whose code has oracle complexity
@@ -367,7 +367,7 @@ needed. -/
 private lemma isREIn_kraftThresholdSet (P : Presentation X) (T : X → X)
     (u : X → ℝ) (A : Set ℕ) (hA : IsAdmissible P T (fun _ : Fin 1 => u) A)
     (s : ℚ) (hs : 0 < s) :
-    IsREIn A (kraftThresholdSet P T u A s) := by
+    IsREIn A (fun w ↦ w ∈ kraftThresholdSet P T u A s) := by
   let D : BitString → ℕ × ℕ × ℕ := fun w ↦
     (Encodable.decode (decodeBits w)).getD (0, 0, 0)
   let g : BitString → ℝ := fun w ↦
@@ -424,7 +424,7 @@ private lemma nullBSMass_kraftThresholdSet_le_one (P : Presentation X) (T : X �
         (2 : ℝ≥0∞) ^ (-(s : ℝ) * birkhoffSum T u t.val.2.1 (P.ι t.val.1)))
         ≤ ∑' t : kraftThresholdSet P T u A s,
           (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A (Encodable.encode t.val) := by
-      refine ENNReal.tsum_le_tsum fun t ↦ ?_
+      refine tsum_le_tsum fun t ↦ ?_
       have ht := t.property.2
       calc
         (2 : ℝ≥0∞) ^ (-(s : ℝ) * birkhoffSum T u t.val.2.1 (P.ι t.val.1))
@@ -433,7 +433,7 @@ private lemma nullBSMass_kraftThresholdSet_le_one (P : Presentation X) (T : X �
         _ = (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A (Encodable.encode t.val) := by
           rw [ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.inv_pow]
     _ ≤ ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A j :=
-      ENNReal.tsum_comp_le_tsum_of_injective
+      tsum_comp_le_tsum_of_injective
         (f := fun t : kraftThresholdSet P T u A s ↦ Encodable.encode t.val)
         (Encodable.encode_injective.comp Subtype.val_injective)
         (fun j : ℕ ↦ (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A j)
@@ -556,7 +556,7 @@ private lemma effectiveLowerBSDimension_le_of_rat_isREIn_nullBSCover
     (P : Presentation X) (T : X → X)
     (u : X → ℝ) (A : Set ℕ) (Z : Set X) (d : ℝ≥0∞)
     (H : ∀ s : ℚ, 0 < s → d < ENNReal.ofReal (s : ℝ) →
-      ∃ E : Set (ℕ × ℕ × ℕ), IsNullBSCover P T u Z (s : ℝ) E ∧ IsREIn A E) :
+      ∃ E : Set (ℕ × ℕ × ℕ), IsNullBSCover P T u Z (s : ℝ) E ∧ IsREIn A (fun w ↦ w ∈ E)) :
     effectiveLowerBSDimension P T u A Z ≤ d := by
   refine not_lt.mp fun hlt ↦ ?_
   obtain ⟨s, hs0, hds, hse⟩ := ENNReal.lt_iff_exists_rat_btwn.1 hlt

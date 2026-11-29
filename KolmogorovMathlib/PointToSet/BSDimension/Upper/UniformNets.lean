@@ -94,7 +94,11 @@ private lemma exists_ideal_cover_mass_le
     have hi' : dist (T^[k] (P.ι i)) (T^[k] y.val) < r := by
       simpa only [Set.mem_ofPred_eq, dist_comm] using hiball k hk
     exact (dist_triangle (T^[k] (P.ι i)) (T^[k] y.val) (T^[k] x)).trans_lt
-      (by simpa only [two_mul] using add_lt_add hi' (hx k hk))
+      (by
+        have h2 : dist (T^[k] (P.ι i)) (T^[k] y.val) + dist (T^[k] y.val) (T^[k] x) < r + r :=
+          add_lt_add hi' (hx k hk)
+        rw [← two_mul] at h2
+        exact h2)
   choose i hi hsub using hcenters
   refine ⟨Set.range i, ?_, ?_⟩
   · intro x hx
@@ -105,12 +109,13 @@ private lemma exists_ideal_cover_mass_le
   · calc
       (∑' j : Set.range i, (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u n (P.ι j))) ≤
           ∑' y : F, (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u n (P.ι (i y))) := by
-        exact ENNReal.tsum_le_tsum_comp_of_surjective
+        exact tsum_le_tsum_comp_of_surjective
           (f := fun y ↦ (⟨i y, Set.mem_range_self y⟩ : Set.range i))
           (by rintro ⟨j, y, rfl⟩; exact ⟨y, rfl⟩) _
       _ ≤ ∑' y : F, (2 : ℝ≥0∞) ^ s * bsBallWeight T u s n y.val r := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro y
+        dsimp only
         rw [lowerBSMass_weight T u s n y.val r (w y) (hw y),
           ← ENNReal.rpow_add _ _ (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num)]
         apply ENNReal.rpow_le_rpow_of_exponent_le (by norm_num)
@@ -356,7 +361,7 @@ private def complexityNet (P : Presentation X) (T : X → X) (u : X → ℝ)
 /-- Strict Birkhoff thresholds on oracle complexity define a relatively enumerable net. -/
 private lemma isREIn_complexityNet (P : Presentation X) (T : X → X) (u : X → ℝ)
     (A : Set ℕ) (hA : IsAdmissible P T (fun _ : Fin 1 ↦ u) A) (s : ℚ) :
-    IsREIn A (complexityNet P T u A s) := by
+    IsREIn A (fun w ↦ w ∈ complexityNet P T u A s) := by
   have h_dec : Computable (fun e : ℕ × ℕ × ℕ × ℕ ↦ decide (1 ≤ e.2.1)) :=
     Primrec.nat_le.decide.to_comp.comp (Computable.const 1) (Computable.fst.comp Computable.snd)
   have horder : IsREIn A (fun e : ℕ × ℕ × ℕ × ℕ ↦ 1 ≤ e.2.1) :=
@@ -387,8 +392,9 @@ private lemma tsum_rpow_neg_le_of_complexity_lt (A : Set ℕ) (v : ℕ → ℝ)
     (∑' i : J, (2 : ℝ≥0∞) ^ (-v i)) ≤ (2 : ℝ≥0∞) ^ k := by
   calc
     _ ≤ ∑' i : J, (2 : ℝ≥0∞) ^ k * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro i
+      dsimp only
       have hi := hJ i i.property
       calc
         _ ≤ (2 : ℝ≥0∞) ^ ((k : ℝ) - oracleNatComplexity A i) :=
@@ -398,7 +404,7 @@ private lemma tsum_rpow_neg_le_of_complexity_lt (A : Set ℕ) (v : ℕ → ℝ)
             ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.rpow_natCast,
             ENNReal.inv_pow]
     _ ≤ ∑' i : ℕ, (2 : ℝ≥0∞) ^ k * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i :=
-      ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+      tsum_comp_le_tsum_of_injective Subtype.val_injective
         (fun i : ℕ ↦ (2 : ℝ≥0∞) ^ k * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i)
     _ = (2 : ℝ≥0∞) ^ k * ∑' i : ℕ,
         (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i := ENNReal.tsum_mul_left

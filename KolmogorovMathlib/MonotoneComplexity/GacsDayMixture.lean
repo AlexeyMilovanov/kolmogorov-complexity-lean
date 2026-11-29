@@ -101,9 +101,10 @@ lemma gacsDayMixture_children_le (μ : ℕ → BitString → ℝ≥0∞)
     (h_child : ∀ c x, μ c (x ++ [false]) + μ c (x ++ [true]) ≤ μ c x) (x : BitString) :
     gacsDayMixture μ (x ++ [false]) + gacsDayMixture μ (x ++ [true]) ≤ gacsDayMixture μ x := by
   dsimp [gacsDayMixture]
-  rw [← ENNReal.tsum_add]
-  apply ENNReal.tsum_le_tsum
+  rw [← tsum_add]
+  apply tsum_le_tsum
   intro c
+  beta_reduce
   rw [← mul_add]
   gcongr
   exact h_child c x
@@ -116,8 +117,9 @@ lemma gacsDayMixture_root_le_one (μ : ℕ → BitString → ℝ≥0∞)
   dsimp [gacsDayMixture]
   calc
     ∑' c, gacsDayWeight c * μ c [] ≤ ∑' c, gacsDayWeight c * (2 : ℝ≥0∞)⁻¹ ^ c := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro c
+      beta_reduce
       gcongr
       exact h_root c
     _ ≤ 1 := tsum_gacsDayWeight_mul_invTwoPow_le_one
@@ -428,7 +430,7 @@ lemma gacsDay_gap_of_domination (D : BitStream → BitStream) (μ : ℕ → BitS
     universalContinuousSemimeasure_isLowerSemicomputableContinuousSemimeasure.1.ne_top x
   have hE : gacsDayWeight c * (2 : ℝ≥0∞)⁻¹ ^ (KMOf D x).toNat ≤
       Kc * universalContinuousSemimeasure x :=
-    le_trans (by gcongr) (le_trans (ENNReal.le_tsum c) (hdom x))
+    le_trans (by gcongr) (le_trans (le_tsum _ c) (hdom x))
   have hRtop : Kc * universalContinuousSemimeasure x ≠ ⊤ := ENNReal.mul_ne_top hKtop hU
   have hLtop : gacsDayWeight c * (2 : ℝ≥0∞)⁻¹ ^ (KMOf D x).toNat ≠ ⊤ :=
     ENNReal.mul_ne_top (gacsDayWeight_ne_top c) (by finiteness)

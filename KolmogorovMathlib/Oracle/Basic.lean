@@ -130,7 +130,7 @@ theorem relative_closure_subst (O O' : Set (ℕ →. ℕ)) (f : α →. β)
 /-! ### Closure properties of relatively enumerable predicates -/
 
 /-- The empty predicate is relatively enumerable. -/
-theorem isREIn_empty (A : Set ℕ) : IsREIn A (∅ : Set α) :=
+theorem isREIn_empty (A : Set ℕ) : IsREIn A (· ∈ (∅ : Set α)) :=
   ⟨fun _ ↦ Part.none, PartrecIn.none, fun _ ↦ iff_false_intro id⟩
 
 /-- A predicate with a relatively computable decision procedure is relatively enumerable. -/
@@ -179,7 +179,7 @@ end IsREIn
 
 /-- Every set is relatively enumerable for the characteristic oracle of the codes of its
 members. -/
-theorem isREIn_encode_image (E : Set α) : IsREIn (Encodable.encode '' E) E := by
+theorem isREIn_encode_image (E : Set α) : IsREIn (Encodable.encode '' E) (· ∈ E) := by
   let A : Set ℕ := Encodable.encode '' E
   let f : α →. ℕ := fun p ↦
     (charOracle A (Encodable.encode p)).bind fun a ↦ cond (a == 1) (Part.some 0) Part.none

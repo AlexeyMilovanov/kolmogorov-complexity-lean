@@ -409,7 +409,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_kraft
       exists_const_limsup_KP_eq_KP_jump_trim_mass ev n x ≤ 1 := by
   classical
   unfold exists_const_limsup_KP_eq_KP_jump_trim_mass
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   calc ∑' q : BitString, ∑' x : BitString,
         (if exists_const_limsup_KP_eq_KP_jump_trim_acc ev n q ∧
           exists_const_limsup_KP_eq_KP_jump_trim_out ev n q = some x
@@ -417,7 +417,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_kraft
       ≤ ∑' q : BitString,
         (if exists_const_limsup_KP_eq_KP_jump_trim_acc ev n q
           then ((2 : ℝ≥0∞)⁻¹) ^ q.length else 0) := by
-        refine ENNReal.tsum_le_tsum fun q => ?_
+        refine tsum_le_tsum fun q => ?_
         by_cases hacc :
           exists_const_limsup_KP_eq_KP_jump_trim_acc ev n q
         · by_cases hy : ∃ y,
@@ -433,7 +433,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_kraft
             simp [hy]
         · simp [hacc]
     _ ≤ 1 := by
-        rw [ENNReal.tsum_eq_iSup_sum]
+        rw [tsum_eq_iSup_sum]
         refine iSup_le fun F => ?_
         rw [← Finset.sum_filter]
         have := finset_kraft_progWeight_le_one
@@ -457,8 +457,8 @@ private theorem exists_const_limsup_KP_eq_KP_jump_sup
   classical
   unfold exists_const_limsup_KP_eq_KP_jump_trim_massAt
     exists_const_limsup_KP_eq_KP_jump_trim_mass
-  refine ⟨fun s => ENNReal.tsum_le_tsum fun q => ?_, le_antisymm (iSup_le fun s =>
-    ENNReal.tsum_le_tsum fun q => ?_) ?_⟩
+  refine ⟨fun s => tsum_le_tsum fun q => ?_, le_antisymm (iSup_le fun s =>
+    tsum_le_tsum fun q => ?_) ?_⟩
   · split_ifs with h1 h2
     · exact le_rfl
     · exact absurd ⟨h1.1.trans (Nat.le_succ s), h1.2⟩ h2
@@ -469,11 +469,11 @@ private theorem exists_const_limsup_KP_eq_KP_jump_sup
     · exact absurd h1.2 h2
     · exact bot_le
     · exact le_rfl
-  · rw [ENNReal.tsum_eq_iSup_sum]
+  · rw [tsum_eq_iSup_sum]
     refine iSup_le fun F => ?_
     refine le_trans ?_ (le_iSup _ (F.sup fun q =>
       exists_const_limsup_KP_eq_KP_jump_trim_key ev n q))
-    refine le_trans (Finset.sum_le_sum fun q hq => ?_) (ENNReal.sum_le_tsum F)
+    refine le_trans (Finset.sum_le_sum fun q hq => ?_) (sum_le_tsum F)
     split_ifs with h1 h2
     · exact le_rfl
     · exact absurd ⟨Finset.le_sup (f := fun q =>
@@ -1274,7 +1274,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_lower
     intro q hq hkT
     have hHk : exists_const_limsup_KP_eq_KP_jump_trim_H ev n
         (exists_const_limsup_KP_eq_KP_jump_trim_key ev n q) q :=
-      Nat.sInf_mem hq
+      Nat.sInf_mem (s := {s | exists_const_limsup_KP_eq_KP_jump_trim_H ev n s q}) hq
     obtain ⟨hlen, hsome⟩ := hHk
     have heq := hN n hn _ hkT q (hlen.trans hkT)
     rw [heq] at hsome
@@ -1309,7 +1309,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_lower
     · exact hqne (hpf _ q p c b hc hb h')
     · exact hqne (hpf _ p q b c hb hc h').symm
   unfold exists_const_limsup_KP_eq_KP_jump_trim_mass
-  refine le_trans (le_of_eq ?_) (ENNReal.le_tsum p)
+  refine le_trans (le_of_eq ?_) (le_tsum _ p)
   rw [ite_eq_left ⟨hacc, hbout⟩]
 
 /-- Step 2 of the proof of `exists_const_limsup_KP_eq_KP_jump_approx_semimeasure`:
@@ -2041,7 +2041,7 @@ private lemma exists_const_limsup_KP_eq_KP_jump_good_iff_aux_sum_le_tsum
         exists_const_limsup_KP_eq_KP_jump_good_iff_aux_canon
           i z hd⟩
   have hinj := Encodable.encode_injective (α := BitString)
-  calc ∑ i ∈ Finset.range K, g i ≤ ∑' i, g i := ENNReal.sum_le_tsum _
+  calc ∑ i ∈ Finset.range K, g i ≤ ∑' i, g i := sum_le_tsum _
     _ = ∑' z, g (Encodable.encode z) := (hinj.tsum_eq hsupp).symm
     _ = ∑' z, f z := by simp [hg, Encodable.encodek]
 
@@ -2116,11 +2116,11 @@ private theorem exists_const_limsup_KP_eq_KP_jump_good_iff
         _ ≤ ∑' z,
             exists_const_limsup_KP_eq_KP_jump_accepted_triples_mstar m
               L z (Nat.bits n) :=
-            ENNReal.tsum_le_tsum fun z => by rw [hWsup]; exact le_iSup (fun s => W n s z) s
+            tsum_le_tsum fun z => by rw [hWsup]; exact le_iSup (fun s => W n s z) s
         _ ≤ 1 := hgood n
     exact_mod_cast ENNReal.ofReal_le_one.1 h1
   · intro hall n
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le fun F => ?_
     simp_rw [hWsup n]
     rw [ENNReal.finsetSum_iSup_of_monotone fun z => hWmono n z]
@@ -2301,7 +2301,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_accepted_triples
             exists_const_limsup_KP_eq_KP_jump_accepted_triples_mstar m
               (exists_const_limsup_KP_eq_KP_jump_accepted_triples_seq
                 d K) z (Nat.bits n0) :=
-            ENNReal.sum_le_tsum s
+            sum_le_tsum s
         _ ≤ 1 := hgood K n0
     calc ∑ x ∈ s, max ((e x : ℝ)) 0
         = ∑ x ∈ s, (ENNReal.ofReal (e x : ℝ)).toReal :=
@@ -2439,7 +2439,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_jump_semimeasure {U : Map}
     ne_top_of_le_ne_top ENNReal.one_ne_top
       (Filter.liminf_le_of_frequently_le'
         (Filter.Eventually.of_forall fun n =>
-          (ENNReal.le_tsum x).trans (hsemi (Nat.bits n))).frequently)
+          (le_tsum _ x).trans (hsemi (Nat.bits n))).frequently)
   exact ENNReal.toReal_mono hne hle
 
 /-- Step 5 of the proof of `exists_const_limsup_KP_eq_KP_jump` (relativized coding
@@ -2500,7 +2500,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_jump_coding {V : Map}
   have hmass : (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w)) ≤ 1 := by
     calc (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w))
         ≤ ∑' w : Subtype F, ENNReal.ofReal (ν w.1) := by
-          refine ENNReal.tsum_le_tsum fun w => ?_
+          refine tsum_le_tsum fun w => ?_
           have h1 : (2 : ℝ≥0∞) ^ (-g w) = ENNReal.ofReal (((1 / 2 : ℝ)) ^ gn w.1) := by
             simp only [g]
             rw [ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.ofReal_pow (by norm_num),
@@ -2509,10 +2509,10 @@ private theorem exists_const_limsup_KP_eq_KP_jump_jump_coding {V : Map}
           rw [h1]
           exact ENNReal.ofReal_le_ofReal (hmem w.1 w.2).le
       _ ≤ ∑' x : BitString, ENNReal.ofReal (ν x) :=
-          ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+          tsum_comp_le_tsum_of_injective Subtype.val_injective
             (fun x => ENNReal.ofReal (ν x))
       _ ≤ 1 := by
-          rw [ENNReal.tsum_eq_iSup_sum]
+          rw [tsum_eq_iSup_sum]
           refine iSup_le fun s => ?_
           rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ => hν0 x)]
           calc ENNReal.ofReal (∑ x ∈ s, ν x) ≤ ENNReal.ofReal 1 :=
@@ -3069,7 +3069,7 @@ private theorem exists_const_iSup_KP_le_prefixStableSetCond_semimeasure
     ⟨a, hmono, fun _ _ => rfl, step1⟩
   refine ⟨fun x y => ⨆ s, dyadicValue (a s x y) s, ?_, hlsc, ?_⟩
   · intro y
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le fun F => ?_
     rw [ENNReal.finsetSum_iSup_of_monotone (f := fun x s => dyadicValue (a s x y) s)
       (fun x => monotone_nat_of_le_succ (fun s => hmono s x y))]

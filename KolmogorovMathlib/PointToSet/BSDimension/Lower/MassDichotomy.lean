@@ -115,7 +115,7 @@ private lemma isBowenCover_unionCoverFamily {T : X → X} {Z : ℕ → Set X} {r
 private lemma bsCoverCost_unionCoverFamily (T : X → X) (u : X → ℝ) (s r : ℝ)
     (C : ℕ → BowenCoverFamily X) :
     bsCoverCost T u s r (unionCoverFamily C) = ∑' j, bsCoverCost T u s r (C j) := by
-  rw [bsCoverCost, ← (unionCoverFamilyEquiv C).tsum_eq, ENNReal.tsum_sigma']
+  rw [bsCoverCost, ← (unionCoverFamilyEquiv C).tsum_eq, tsum_sigma']
   refine tsum_congr fun j ↦ tsum_congr fun k ↦ ?_
   obtain ⟨h_order, h_center⟩ := unionCoverFamily_pair C j k ((unionCoverFamilyEquiv C ⟨j, k⟩).2)
   exact congrArg₂ (bsBallWeight T u s · · r) h_order h_center
@@ -139,15 +139,15 @@ theorem lowerBSMassCountableSubadditive (T : X → X) (u : X → ℝ) (Z : ℕ �
   have hex (j : ℕ) : ∃ C, IsBowenCover T (Z j) r N C ∧
       bsCoverCost T u s r C < lowerBSMass T u (Z j) s r N + δ j :=
     exists_isBowenCover_bsCoverCost_lt <|
-      ENNReal.lt_add_right ((ENNReal.le_tsum j).trans_lt hsum).ne (by simpa using (hδ j).ne')
+      ENNReal.lt_add_right ((le_tsum _ j).trans_lt hsum).ne (by simpa using (hδ j).ne')
   choose C hCcov hCcost using hex
   calc lowerBSMass T u (⋃ j, Z j) s r N
       ≤ bsCoverCost T u s r (unionCoverFamily C) :=
         iInf₂_le _ (isBowenCover_unionCoverFamily hCcov)
     _ = ∑' j, bsCoverCost T u s r (C j) := bsCoverCost_unionCoverFamily T u s r C
     _ ≤ ∑' j, (lowerBSMass T u (Z j) s r N + δ j) :=
-        ENNReal.tsum_le_tsum fun j ↦ (hCcost j).le
-    _ = ∑' j, lowerBSMass T u (Z j) s r N + ∑' j, (δ j : ℝ≥0∞) := ENNReal.tsum_add
+        tsum_le_tsum fun j ↦ (hCcost j).le
+    _ = ∑' j, lowerBSMass T u (Z j) s r N + ∑' j, (δ j : ℝ≥0∞) := tsum_add
     _ ≤ ∑' j, lowerBSMass T u (Z j) s r N + ε := by gcongr
 
 /-- The order-limit masses are countably subadditive without exchanging a limit and sum.
@@ -157,7 +157,7 @@ theorem lowerBSMassCountableSubadditive_limit (T : X → X) (u : X → ℝ)
     lowerBSMassLimit T u (⋃ j, Z j) s r ≤ ∑' j, lowerBSMassLimit T u (Z j) s r := by
   refine iSup₂_le fun N hN ↦
     (lowerBSMassCountableSubadditive T u Z s r N).trans ?_
-  exact ENNReal.tsum_le_tsum fun j ↦ le_iSup₂_of_le N hN le_rfl
+  exact tsum_le_tsum fun j ↦ le_iSup₂_of_le N hN le_rfl
 
 /-! ### Dichotomy -/
 
@@ -221,11 +221,11 @@ private lemma bsCoverCost_restrictBowenCover_le (T : X → X) (u : X → ℝ) (r
   have hg : Function.Injective g := fun j₁ j₂ h ↦ Subtype.ext (Subtype.mk.inj h)
   calc bsCoverCost T u t r (restrictBowenCover T r S C)
       ≤ ∑' j, c * bsBallWeight T u s (C.order (g j)) (C.center (g j)) r :=
-        ENNReal.tsum_le_tsum fun j ↦ hS (g j) (by simpa using j.2.2)
+        tsum_le_tsum fun j ↦ hS (g j) (by simpa using j.2.2)
     _ = c * ∑' j, bsBallWeight T u s (C.order (g j)) (C.center (g j)) r :=
         ENNReal.tsum_mul_left
     _ ≤ c * bsCoverCost T u s r C :=
-        mul_le_mul' le_rfl (ENNReal.tsum_comp_le_tsum_of_injective hg
+        mul_le_mul' le_rfl (tsum_comp_le_tsum_of_injective hg
           fun i ↦ bsBallWeight T u s (C.order i) (C.center i) r)
 
 /-- Passing to the points whose Birkhoff sums grow linearly from time `N` and raising the

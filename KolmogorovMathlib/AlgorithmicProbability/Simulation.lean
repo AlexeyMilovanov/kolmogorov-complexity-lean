@@ -58,8 +58,8 @@ theorem aprioriMeasure_dominates_of_simulation
     (x y : BitString) :
     (2 : ℝ≥0∞)⁻¹ ^ c * aprioriMeasure N x y ≤ aprioriMeasure M x y := by
   rw [aprioriMeasure, aprioriMeasure, ← ENNReal.tsum_mul_left]
-  refine ENNReal.summable.tsum_le_tsum_of_inj t ht (fun _ _ => zero_le) (fun p => ?_)
-    ENNReal.summable
+  refine CompleteLattice.summable.tsum_le_tsum_of_inj t ht (fun _ _ => zero_le) (fun p => ?_)
+    CompleteLattice.summable
   by_cases hp : produces N p y x
   · rw [ite_eq_left hp, ite_eq_left (hsim p y x hp)]
     exact progWeight_translate_ge (hlen p)

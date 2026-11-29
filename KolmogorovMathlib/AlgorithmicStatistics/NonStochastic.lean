@@ -159,7 +159,7 @@ theorem exists_uncovered_nbit_string (U : Map) (n alpha max_k : ℕ)
   refine ⟨ x, ?_, ?_ ⟩
   · simp_all +decide only [levelSet, Finset.mem_biUnion, Finset.mem_range, Order.lt_add_one_iff,
       Finset.mem_filter, not_exists, not_and, not_le]
-    grind +suggestions
+    exact (mem_stringsOfLength n x).mp hx.1
   · simp_all +decide only [levelSet, Finset.mem_biUnion, Finset.mem_range, Order.lt_add_one_iff,
       Finset.mem_filter, not_exists, not_and, not_le]
     intro P hP hcomp k hk hxP
@@ -333,7 +333,7 @@ theorem stochastic_mem_levelSet_of_KPPlain_bound
       ENat.toNat_natCast] at hnat
     change (KP U x P.code).toNat + beta ≤ max_k
     omega
-  · contrapose! hdef;
+  · contrapose hdef;
     simp_all +decide only [CodedFiniteDistribution.DeficiencyLe, not_false_eq_true,
       CodedFiniteDistribution.mass_eq_zero_of_not_mem_support, mul_zero, nonpos_iff_eq_zero];
     cases h : KP U x P.code <;>

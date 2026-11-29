@@ -120,7 +120,7 @@ private lemma not_isNullPressureCover_zero_of_neg (P : Presentation X) (T : X �
           (mul_nonneg (neg_nonneg.2 hs.le) (Nat.cast_nonneg _))
   have htop : ⊤ ≤ nullPressureMass P T (fun _ ↦ 0) s E :=
     (ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero).symm.le.trans
-      (ENNReal.tsum_le_tsum hweight)
+      (tsum_le_tsum hweight)
   exact hmass.ne (top_le_iff.1 htop)
 
 /-- A zero-potential uniform net of a nonempty set has a nonnegative exponent: the slice
@@ -135,7 +135,7 @@ private lemma nonneg_of_isUniformPressureNet (P : Presentation X) (T : X → X) 
     obtain ⟨i, hi, -⟩ := hk n hn
     calc (1 : ℝ≥0∞) = 2 ^ birkhoffSum T (fun _ ↦ (0 : ℝ)) n (P.ι i) := by
           rw [birkhoffSum_fun_zero, ENNReal.rpow_zero]
-      _ ≤ _ := ENNReal.le_tsum (f := fun j : {j : ℕ | (j, n, 0, k) ∈ E} ↦
+      _ ≤ _ := le_tsum (fun j : {j : ℕ | (j, n, 0, k) ∈ E} ↦
           (2 : ℝ≥0∞) ^ birkhoffSum T (fun _ ↦ (0 : ℝ)) n (P.ι j.1)) ⟨i, hi⟩
   exact EReal.coe_nonneg.1 ((zero_le_limsup_pressureRate hsum).trans (hrate 0 le_rfl k))
 
@@ -145,8 +145,8 @@ theorem entropy_eq_zeroPotentialPressure_of_nonempty_effective (P : Presentation
     (T : X → X) (A : Set ℕ) (Z : Set X) (hZ : Z.Nonempty) :
     (effectiveLowerEntropy P T A Z : EReal) =
       effectiveLowerPressure P T (fun _ => 0) 0 A Z := by
-  refine (coe_iInf_ofReal_nonneg fun s E ↦
-    IsNullPressureCover P T (fun _ ↦ 0) 0 Z s E ∧ IsREIn A E).trans
+  refine (coe_iInf_ofReal_nonneg fun (s : ℝ) (E : Set (ℕ × ℕ × ℕ)) ↦
+    IsNullPressureCover P T (fun _ ↦ 0) 0 Z s E ∧ IsREIn A (· ∈ E)).trans
     (iInf_exponent_eq_iInf_nonneg _ fun _ E h ↦ ?_).symm
   exact le_of_not_gt fun hs ↦ not_isNullPressureCover_zero_of_neg P T hZ hs E h.1
 
@@ -156,8 +156,8 @@ theorem entropy_eq_zeroPotentialPressure_of_nonempty_effective_upper (P : Presen
     (T : X → X) (A : Set ℕ) (Z : Set X) (hZ : Z.Nonempty) :
     (effectiveUpperEntropy P T A Z : EReal) =
       effectiveUpperPressure P T (fun _ => 0) 0 A Z := by
-  refine (coe_iInf_ofReal_nonneg fun s E ↦
-    IsUniformPressureNet P T (fun _ ↦ 0) 0 Z s E ∧ IsREIn A E).trans
+  refine (coe_iInf_ofReal_nonneg fun (s : ℝ) (E : Set (ℕ × ℕ × ℕ × ℕ)) ↦
+    IsUniformPressureNet P T (fun _ ↦ 0) 0 Z s E ∧ IsREIn A (· ∈ E)).trans
     (iInf_exponent_eq_iInf_nonneg _ fun _ _ h ↦ ?_).symm
   exact nonneg_of_isUniformPressureNet P T hZ h.1
 
@@ -181,8 +181,7 @@ private lemma one_le_partitionSum_zero (T : X → X) {Y : Set X} (hY : Y.Nonempt
   calc (1 : ℝ≥0∞) = pressureBallWeight T (fun _ ↦ 0) .centered n z r := by
         rw [pressureBallWeight, birkhoffSum_fun_zero, ENNReal.rpow_zero]
     _ ≤ partitionCoverCost T (fun _ ↦ 0) .centered F n r :=
-        ENNReal.le_tsum (f := fun y : F ↦ pressureBallWeight T (fun _ ↦ 0) .centered n y r)
-          ⟨z, hz⟩
+        le_tsum (fun y : F ↦ pressureBallWeight T (fun _ ↦ 0) .centered n y r) ⟨z, hz⟩
 
 /-- The zero-potential upper capacity of a nonempty set is nonnegative. -/
 private lemma zero_le_upperCapacity_zero (T : X → X) {Y : Set X} (hY : Y.Nonempty) (r : ℝ) :

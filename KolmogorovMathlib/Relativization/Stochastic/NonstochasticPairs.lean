@@ -1458,7 +1458,8 @@ private theorem theorem6_expectedCount
           2 ^ a * leftCollisions ω i + 2 ^ b * rightCollisions ω i := by
       by_cases hL : theorem6_aux_random_family_leftCount a b k ω (ω i).val.1 ≤ 2 ^ (g - a)
       · by_cases hR : theorem6_aux_random_family_rightCount a b k ω (ω i).val.2 ≤ 2 ^ (g - b)
-        · simp? [theorem6_aux_random_family_suitable, hL, hR]
+        · simp only [theorem6_aux_random_family_suitable, hL, hR, and_self, not_true_eq_false,
+            ↓reduceIte, zero_le]
         · have hR' : 2 ^ (g - b) <
               theorem6_aux_random_family_rightCount a b k ω (ω i).val.2 := by omega
           have hcoll : 2 ^ (g - b) ≤ rightCollisions ω i := by
@@ -1468,7 +1469,8 @@ private theorem theorem6_expectedCount
             rw [← Nat.pow_add]
             congr 1
             omega
-          simp? [theorem6_aux_random_family_suitable, hL, hR]
+          simp only [theorem6_aux_random_family_suitable, hL, hR, and_false, not_false_eq_true,
+            ↓reduceIte, ge_iff_le]
           calc
             2 ^ g = 2 ^ b * 2 ^ (g - b) := hpow.symm
             _ ≤ 2 ^ b * rightCollisions ω i := Nat.mul_le_mul_left _ hcoll

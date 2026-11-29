@@ -310,7 +310,7 @@ private lemma exists_isMisesChurchRandom_zerosStrictlyDominate_ZerosStrictlyDomi
     change List.count true (false :: List.ofFn (fun i : Fin m => w i.val)) < List.count false
         (false :: List.ofFn (fun i : Fin m => w i.val))
     rw [List.count_cons, List.count_cons]
-    simp
+    simp only [beq_self_eq_true, Bool.false_beq, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     omega
 
 /-- **SUV p. 269, after Theorem 172.**  The strict version, obtained by starting with one more bit.

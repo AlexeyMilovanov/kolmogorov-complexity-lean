@@ -327,7 +327,7 @@ private lemma isKLRandom_iff_total_normalize_aux_fac_sum
       (isKLRandom_iff_total_normalize_fac q a v false).2 +
         (isKLRandom_iff_total_normalize_fac q a v true).2 = 2 := by
   refine ⟨?_, ?_⟩ <;> by_cases h1 : 2 * q < v <;> by_cases h2 : 0 < q <;> cases a <;>
-    simp [isKLRandom_iff_total_normalize_fac, h1, h2] <;> try ring
+    simp [isKLRandom_iff_total_normalize_fac, h1, h2] <;> ring
 
 private lemma isKLRandom_iff_total_normalize_aux_fac_bounds
     (q : ℚ) (a : Bool) (v : ℚ) (c : Bool) (hq : 0 ≤ q) (hv : 0 ≤ v) :

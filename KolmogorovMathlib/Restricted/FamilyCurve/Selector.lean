@@ -642,7 +642,7 @@ lemma exists_restrictedCoverValidBool_witness (𝒜 : DescriptionFamily)
       obtain ⟨s, hs⟩ : ∃ s : ℕ, (codedUniformOn B (by
         exact 𝒜.nonempty_of_mem (hcover_mem B hB |>.1))).code ∈
           𝒜.enumeration.enum s := by
-        all_goals generalize_proofs at *
+        generalize_proofs at *
         exact 𝒜.enumeration.complete B (by solve_by_elim) (hcover_mem B hB |>.1) |>
           fun ⟨s, hs⟩ => ⟨s, hs⟩
       generalize_proofs at *

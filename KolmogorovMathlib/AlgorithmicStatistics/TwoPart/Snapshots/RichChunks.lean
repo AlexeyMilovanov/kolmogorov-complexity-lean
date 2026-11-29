@@ -501,7 +501,7 @@ theorem emittedHalfRichChunks_step_primrec (c : Code) :
           Primrec.fst ) ) ) );
       · apply Primrec.pair;
         · have h_eraseDups_primrec : Primrec (fun (L : List BitString) => L.eraseDups) := by
-            grind +suggestions;
+            exact eraseDups_bitstring_primrec;
           convert h_eraseDups_primrec.comp _ using 1;
           convert snapshotRichElementsList_primrec c |> Primrec.comp <| _ using 1;
           rotate_left;

@@ -335,8 +335,8 @@ theorem exists_summable_slack_of_not_isMartinLofRandomReal_of_monotone
       exact le_of_lt (hspec (b n) (hbpos n)).2.1
     have hbound : (∑' i, ENNReal.ofReal ((G i : ℚ) : ℝ))
         ≤ ENNReal.ofReal (((1 : ℚ) : ℝ) / 2) := by
-      rw [tsum_congr hrow, ENNReal.tsum_comm, ← tsum_ofReal_ratPad (by norm_num : (0 : ℚ) < 1)]
-      exact ENNReal.tsum_le_tsum hcol
+      rw [tsum_congr hrow, tsum_comm, ← tsum_ofReal_ratPad (by norm_num : (0 : ℚ) < 1)]
+      exact tsum_le_tsum hcol
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hbound
   · intro hfin
     obtain ⟨B, hB⟩ := hfin.bddAbove
@@ -452,13 +452,11 @@ theorem not_isMartinLofRandomReal_of_exists_summable_slack
     lt_of_lt_of_le (ratPad_pos one_pos i) (by linarith [hH0 i])
   have hGmass : (∑' i, ENNReal.ofReal (((H i + ratPad 1 i : ℚ)) : ℝ))
       = (∑' i, ENNReal.ofReal ((H i : ℝ))) + ENNReal.ofReal (((1 : ℚ) : ℝ) / 2) := by
-    rw [← tsum_ofReal_ratPad (ε := (1 : ℚ)) one_pos, ← ENNReal.tsum_add]
+    rw [← tsum_ofReal_ratPad (ε := (1 : ℚ)) one_pos, ← tsum_add]
     refine tsum_congr (fun i => ?_)
     rw [← ENNReal.ofReal_add (by exact_mod_cast hH0 i)
       (by exact_mod_cast (ratPad_pos one_pos i).le)]
     congr 1
-    push_cast
-    ring
   have hmassne : (∑' i, ENNReal.ofReal (((H i + ratPad 1 i : ℚ)) : ℝ)) ≠ ⊤ := by
     rw [hGmass]
     exact ENNReal.add_ne_top.2 ⟨hHfin, ENNReal.ofReal_ne_top⟩
@@ -688,7 +686,7 @@ theorem not_isMartinLofRandomReal_of_lscTailCover_of_monotone
   rw [hshift]
   have hle : (∑' k, h ε (i₀ + k)) ≤ ∑' i, h ε i := by
     rw [← hshift]
-    refine ENNReal.tsum_le_tsum (fun i => ?_)
+    refine tsum_le_tsum (fun i => ?_)
     by_cases hc : i₀ ≤ i
     · rw [ite_eq_left hc]
     · rw [ite_eq_right hc]

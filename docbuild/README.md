@@ -12,8 +12,8 @@ lake build KolmogorovMathlib:docs KolmogorovCounterexamples:docs
 
 The generated HTML is written to `docbuild/.lake/build/doc`.
 
-**The `doc-gen4` revision is pinned** in `lakefile.toml` to the tag `v4.35.0`,
-whose `lean-toolchain` is `leanprover/lean4:v4.35.0`. Keep this tag, the root
+**The `doc-gen4` revision is pinned** in `lakefile.toml` to the tag `v4.36.0`,
+whose `lean-toolchain` is `leanprover/lean4:v4.36.0`. Keep this tag, the root
 Mathlib pin and both toolchain files synchronized. Do not use `rev = "main"`:
 a mismatched dependency can rewrite `docbuild/lean-toolchain` and move shared
 package checkouts away from the revisions required by the root project.

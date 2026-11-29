@@ -33,7 +33,7 @@ output-indexed sum, which equals `domainWeight M y`
 theorem aprioriMeasure_le_domainWeight (M : Map) (x y : BitString) :
     aprioriMeasure M x y ≤ domainWeight M y := by
   rw [← tsum_aprioriMeasure_eq_domainWeight]
-  exact ENNReal.le_tsum (f := fun x => aprioriMeasure M x y) x
+  exact le_tsum (fun x => aprioriMeasure M x y) x
 
 /-- **Pointwise bound by `1`.** For a prefix machine, every value of the a priori
 semimeasure is at most `1`. Combines the pointwise domain-weight bound with the

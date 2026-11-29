@@ -131,10 +131,8 @@ theorem strongLaw_bernoulli (p : NNReal) (hp : p ≤ 1) :
   have hsub :
       {w : CantorSeq | Tendsto (fun n => (freqOne w n : ℝ)) atTop (𝓝 (p : ℝ))}
         =ᵐ[bernoulliMeasure p hp] (Set.univ : Set CantorSeq) := by
-    change ∀ᵐ w ∂bernoulliMeasure p hp,
-      (Tendsto (fun n => (freqOne w n : ℝ)) atTop (𝓝 (p : ℝ)) : Prop) = True
+    rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hae] with w hw
-    apply propext
     constructor
     · intro _
       trivial

@@ -63,7 +63,7 @@ private theorem nonStochasticMass_upper_bound_weak (U : Map) (C_imp : ℕ) (c : 
   have h_mass_le : nonStochasticMass U n alpha beta ≤
       nonStochasticAprioriMass U n alpha (logSlack C_imp n) := by
     unfold nonStochasticMass nonStochasticAprioriMass
-    refine ENNReal.tsum_le_tsum (fun x => ?_)
+    refine tsum_le_tsum (fun x => ?_)
     by_cases hcond : x.length = n ∧ IsNonStochastic U x alpha beta
     · rw [ite_eq_left hcond]
       have hcond2 : x.length = n ∧ ¬ IsStochastic U x alpha (logSlack C_imp n) := by
@@ -200,7 +200,7 @@ theorem nonStochasticMass_bounds_weak (U : Map) (hU : IsOptimalPrefixConditional
       exact lt_irrefl n h_contra
     have h_mem_sum : (if x.length = n ∧ IsNonStochastic U x alpha beta
         then complexityWeight (KPPlain U x) else 0) ≤ nonStochasticMass U n alpha beta :=
-      ENNReal.le_tsum (f := fun x => if x.length = n ∧ IsNonStochastic U x alpha beta
+      le_tsum (fun x => if x.length = n ∧ IsNonStochastic U x alpha beta
         then complexityWeight (KPPlain U x) else 0) x
     rw [ite_eq_left ⟨hx_len, hnstoch⟩] at h_mem_sum
     have h_KPPlain_le_ENat : KPPlain U x ≤ ((alpha + logSlack c n : ℕ) : ENat) := by

@@ -144,7 +144,9 @@ theorem apriori_pos_of_universal {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemim
       (Primrec.nat_add.comp Primrec.id (Primrec.const 1)).to_comp
   have hsm : IsLowerSemicomputableSemimeasureNat
       (fun k : ℕ => ENNReal.ofReal (((((2 : ℚ)⁻¹) ^ (k + 1) : ℚ)) : ℝ)) := by
-    refine ⟨?_, isLSC_ofReal_of_computable hcomp⟩
+    have hlsc := isLSC_ofReal_of_computable
+      (r := fun k : ℕ => ((2 : ℚ)⁻¹) ^ (k + 1)) hcomp
+    refine ⟨?_, hlsc⟩
     change (∑' x : BitString,
       ENNReal.ofReal (((((2 : ℚ)⁻¹) ^ (bitStringToNat x + 1) : ℚ)) : ℝ)) ≤ 1
     rw [tsum_comp_bitStringToNat

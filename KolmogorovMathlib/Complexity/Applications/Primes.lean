@@ -271,7 +271,7 @@ private theorem frequently_logb_nth_prime_le_kraft_natBits
   have hk_ennreal : (∑' n : ℕ, complexityWeight (KPPlain U (natBits n))) ≤ 1 := by
     have h1 : (∑' n : ℕ, complexityWeight (KPPlain U (natBits n))) ≤ ∑' x : BitString,
         complexityWeight (KPPlain U x) :=
-      ENNReal.tsum_comp_le_tsum_of_injective h_inj (fun x => complexityWeight (KPPlain U x))
+      tsum_comp_le_tsum_of_injective h_inj (fun x => complexityWeight (KPPlain U x))
     have h2 := KPPlain_kraft_sum_le_one U hU.isPrefixDecompressor
     exact le_trans h1 h2
   have hk_ne_top : (∑' n : ℕ, complexityWeight (KPPlain U (natBits n))) ≠ ⊤ := by

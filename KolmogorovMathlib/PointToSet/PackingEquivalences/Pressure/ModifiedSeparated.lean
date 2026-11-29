@@ -101,7 +101,7 @@ private lemma packingPressureSum_eq_tsum_orders (T : X → X) (f : X → ℝ) (s
       left_inv := fun p ↦ rfl
       right_inv := fun a ↦ rfl }
   unfold packingPressureSum
-  rw [← e.tsum_eq, ENNReal.tsum_sigma']
+  rw [← e.tsum_eq, tsum_sigma']
   exact tsum_congr fun k ↦ ENNReal.tsum_mul_left (a := (2 : ℝ≥0∞) ^ (-s * (k : ℝ)))
     (f := fun x : {x | (x, k) ∈ F} ↦ pressureBallWeight T f .supremum k x r)
 
@@ -138,7 +138,7 @@ private lemma exists_order_lower_bound_separatedPressureSum (T : X → X) (f : X
           exact hF_sum.trans_eq (packingPressureSum_eq_tsum_orders T f s r F)
       _ = ∑' k : {k : ℕ // N ≤ k}, (2 : ℝ≥0∞) ^ (-s * (k.val : ℝ)) * b k.val :=
           (tsum_subtype_eq_of_support_subset h_support).symm
-      _ ≤ _ := ENNReal.tsum_le_tsum fun k ↦ by
+      _ ≤ _ := tsum_le_tsum fun k ↦ by
           rw [hpow, mul_assoc]
           gcongr
           exact hb_le k.val k.2

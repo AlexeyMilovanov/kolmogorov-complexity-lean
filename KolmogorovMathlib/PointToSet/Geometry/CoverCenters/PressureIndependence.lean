@@ -103,9 +103,9 @@ private lemma bowenCoverCost_relocatedBowenCover_le (C : BowenCoverFamily X) (t 
               (C.order ⟨j.val, Classical.choose j.property⟩ : ℝ)) * pressureBallWeight T f
               .supremum (C.order ⟨j.val, Classical.choose j.property⟩) (C.center ⟨j.val,
               Classical.choose j.property⟩) r) := by
-    apply ENNReal.tsum_le_tsum
+    apply tsum_le_tsum
     intro j
-    have hz : (Classical.choose (Classical.choose_spec j.property)) ∈ E ∩ bowenBall T (C.order
+    have hz :(Classical.choose (Classical.choose_spec j.property)) ∈ E ∩ bowenBall T (C.order
       ⟨j.val, Classical.choose j.property⟩) (C.center ⟨j.val, Classical.choose j.property⟩) r :=
       Classical.choose_spec (Classical.choose_spec j.property)
     have H := relocateCoverBall_pressure T f E (C.order ⟨j.val, Classical.choose j.property⟩)
@@ -145,7 +145,7 @@ private lemma bowenCoverCost_relocatedBowenCover_le (C : BowenCoverFamily X) (t 
     j) r) j) ≤
             ∑' (j : C.index), (2 : ℝ≥0∞) ^ (-(t - (potentialVariation f (2 * r)).toReal) *
               (C.order j : ℝ)) * pressureBallWeight T f .supremum (C.order j) (C.center j) r := by
-    apply ENNReal.tsum_le_tsum
+    apply tsum_le_tsum
     intro j
     by_cases hj : j ∈ I_set
     · rw [Set.indicator_of_mem hj]
@@ -240,9 +240,9 @@ theorem pressureIndependentOfCoverCenters_partition (r : ℝ)
         -- Passing from indexed choices to their range only decreases the cost.
         (∑' y : G, pressureBallWeight T f .supremum n y (2 * r)) ≤
             ∑' y : I, pressureBallWeight T f .supremum n (z y) (2 * r) :=
-          ENNReal.tsum_le_tsum_comp_of_surjective hg _
+          tsum_le_tsum_comp_of_surjective hg _
         _ ≤ ∑' y : I, c * pressureBallWeight T f .supremum n y.val r := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro y
           have h := relocateCoverBall_pressure T f E n y.val (z y) r (hz y) hvar 0
           simpa only [neg_zero, zero_mul, ENNReal.rpow_zero, one_mul, zero_sub,
@@ -251,7 +251,7 @@ theorem pressureIndependentOfCoverCenters_partition (r : ℝ)
           ENNReal.tsum_mul_left
         _ ≤ c * ∑' y : F, pressureBallWeight T f .supremum n y r := by
           gcongr
-          exact ENNReal.tsum_comp_le_tsum_of_injective
+          exact tsum_comp_le_tsum_of_injective
             (f := fun y : I => y.val) Subtype.val_injective
             (fun y : F => pressureBallWeight T f .supremum n y r)
     unfold partitionSumWithCenters
@@ -585,9 +585,9 @@ private lemma self_partitionSum_inter_le_mul
     calc
       (∑' y : G, pressureBallWeight T f .supremum n y (2 * r)) ≤
           ∑' y : I, pressureBallWeight T f .supremum n (z y) (2 * r) :=
-        ENNReal.tsum_le_tsum_comp_of_surjective hg _
+        tsum_le_tsum_comp_of_surjective hg _
       _ ≤ ∑' y : I, c * pressureBallWeight T f .supremum n y.val r := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro y
         have h := relocateCoverBall_pressure T f (Y ∩ E) n y.val (z y) r (hz y) hvar 0
         simpa only [neg_zero, zero_mul, ENNReal.rpow_zero, one_mul, zero_sub,
@@ -596,7 +596,7 @@ private lemma self_partitionSum_inter_le_mul
         ENNReal.tsum_mul_left
       _ ≤ c * ∑' y : F, pressureBallWeight T f .supremum n y r := by
         gcongr
-        exact ENNReal.tsum_comp_le_tsum_of_injective
+        exact tsum_comp_le_tsum_of_injective
           (f := fun y : I => y.val) Subtype.val_injective
           (fun y : F => pressureBallWeight T f .supremum n y r)
   exact iInf_le_of_le G (iInf_le_of_le ⟨hGcount, hG_subset, hGcover⟩ hcost)

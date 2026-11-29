@@ -95,7 +95,7 @@ theorem tsum_aprioriMeasure_eq_domainWeight (M : Map) (y : BitString) :
     (∑' x : BitString, aprioriMeasure M x y) = domainWeight M y := by
   classical
   simp only [aprioriMeasure]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   simp only [domainWeight]
   exact tsum_congr (fun p => tsum_produces_eq M p y)
 

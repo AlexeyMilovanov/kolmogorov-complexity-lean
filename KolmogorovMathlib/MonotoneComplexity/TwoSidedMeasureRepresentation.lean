@@ -274,7 +274,7 @@ lemma exists_approxClose (ha : IsContinuousTreeSemimeasure a)
 search. -/
 lemma approxClose_searchStage {x : BitString} {s : ℕ} (hex : ∃ t, approxClose L x s t = true) :
     approxClose L x s (searchStage L x s) = true :=
-  Nat.sInf_mem hex
+  Nat.sInf_mem (s := {t | approxClose L x s t = true}) hex
 
 /-- Comparison of dyadic values at different precisions, through the cross-multiplied numerators. -/
 lemma dyadicValue_le_cross {n m u v : ℕ} (h : n * 2 ^ v ≤ m * 2 ^ u) :

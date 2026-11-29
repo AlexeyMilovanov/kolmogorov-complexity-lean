@@ -392,7 +392,7 @@ theorem BPapriori_le_BPprime {m : ℕ → ℝ≥0∞} (_hm : IsUniversalSemimeas
   refine lt_of_le_of_lt ?_ hN
   calc m n = (if N < n then m n else 0) := by simp [hn]
     _ ≤ ∑' n', (if N < n' then m n' else 0) :=
-      ENNReal.le_tsum (f := fun n' => if N < n' then m n' else 0) n
+      le_tsum (fun n' => if N < n' then m n' else 0) n
 
 /-- **SUV p. 169.** The *modulus of convergence* of `aₙ → α`: the minimal `N` such
 that `|α - aₙ| < ε` for all `n > N` — the source's own quantifier (p. 169: "there
@@ -683,7 +683,7 @@ private theorem exists_pos_c₀_mul_apriori_le {m : ℕ → ℝ≥0∞} (hm : Is
   have hratle : ∀ q : ℚ, aprioriRat m q ≤ 1 := by
     intro q
     rw [aprioriRat_eq]
-    exact le_trans (ENNReal.le_tsum _) hm.tsum_le_one
+    exact le_trans (le_tsum _ _) hm.tsum_le_one
   have hc₀top : c₀ ≠ ⊤ := by
     intro htop
     have h0 := hdom 0
@@ -724,7 +724,7 @@ private theorem tsum_tail_apriori_lt_one {m : ℕ → ℝ≥0∞} (hm : IsUniver
     (N : ℕ) : (∑' n, if N < n then m n else 0) < 1 := by
   have hTtop : (∑' n, if N < n then m n else 0) ≠ ⊤ := by
     refine ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans ?_ hm.tsum_le_one)
-    exact ENNReal.tsum_le_tsum fun n => by by_cases hn : N < n <;> simp [hn]
+    exact tsum_le_tsum fun n => by by_cases hn : N < n <;> simp [hn]
   have hhead : 0 < ∑ n ∈ Finset.range (N + 1), m n :=
     lt_of_lt_of_le (apriori_pos_of_universal hm 0)
       (Finset.single_le_sum (f := m) (fun i _ => zero_le) (Finset.mem_range.2 (by omega)))
@@ -775,9 +775,9 @@ private theorem tsum_tail_mul_le_tsum_apriori_neighbourhood {m : ℕ → ℝ≥0
       exact zero_le
   calc c₀ * (∑' n, if N < n then m n else 0)
       = ∑' n : ℕ, (if N < n then c₀ * m n else 0) := h1
-    _ ≤ ∑' n : ℕ, f (a n) := ENNReal.tsum_le_tsum h2
+    _ ≤ ∑' n : ℕ, f (a n) := tsum_le_tsum h2
     _ = ∑' q : ℚ, f q := hmono.injective.tsum_eq hsupp
-    _ ≤ _ := ENNReal.tsum_le_tsum h3
+    _ ≤ _ := tsum_le_tsum h3
 
 /-- **SUV Theorem 115 (Section 5.7, p. 170), the transfer step — new C11b leaf.**
 Beyond the modulus of convergence at precision `2^{-k}` the *total* a priori

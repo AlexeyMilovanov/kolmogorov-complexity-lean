@@ -17,6 +17,8 @@ Part of `KolmogorovMathlib.RandomStrings.Construction`.
 
 namespace Kolmogorov.RandomStrings
 
+set_option linter.concreteInstances false
+
 variable [Family]
 
 /-! ### The evolution of `K*` and `F*` -/

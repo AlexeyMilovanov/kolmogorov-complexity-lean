@@ -147,10 +147,10 @@ theorem isEffectivelyNullReal_iUnion {X : ℕ → Set ℝ} (cover : ℕ → ℕ 
             (fun i => (unionCover cover k i).elim (0 : ℝ≥0∞) ratIntervalLength)]
           rfl
       _ = ∑' n : ℕ, ∑' j : ℕ, (unionCover cover k (Nat.pair n j)).elim 0 ratIntervalLength :=
-          ENNReal.tsum_prod
+          tsum_prod
             (f := fun n j => (unionCover cover k (Nat.pair n j)).elim 0 ratIntervalLength)
       _ ≤ ∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (k + n + 1) := by
-          refine ENNReal.tsum_le_tsum fun n => ?_
+          refine tsum_le_tsum fun n => ?_
           have heq : ∀ j : ℕ,
               (unionCover cover k (Nat.pair n j)).elim (0 : ℝ≥0∞) ratIntervalLength
                 = (cover n (k + n + 1) j).elim 0 ratIntervalLength := by

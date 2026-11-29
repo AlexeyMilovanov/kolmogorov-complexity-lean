@@ -378,9 +378,9 @@ private lemma exists_finite_family_balanced_identity_odd_types_succ
         Finset.mem_erase, Finset.mem_insert, ne_eq, not_true_eq_false, false_and,
         true_or, exists_finite_family_balanced_identity_cn_succ,
         ite_true]
-      simp only [hi, true_and, false_and, iff_true, iff_false]
       -- this closes the case `i ∉ T₀`; otherwise a parity statement about the count remains
-      all_goals omega
+      simp only [hi, true_and, false_and, iff_true, iff_false]
+      first | done | omega
     · simp [exists_finite_family_balanced_identity_cn_succ,
         hT, Ne.symm hT]
 

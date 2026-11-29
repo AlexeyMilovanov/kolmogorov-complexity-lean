@@ -595,7 +595,7 @@ theorem not_KP_le_length_add_log (U : Map) (hU : IsOptimalPrefixConditional U) :
           ∑ x ∈ (Finset.range M).biUnion T, complexityWeight (KPPlain U x) := by
       exact (Finset.sum_biUnion (h_disj_outer M)).symm
     rw [h_biunion]
-    exact le_trans (ENNReal.sum_le_tsum _) h_kraft
+    exact le_trans (sum_le_tsum _) h_kraft
   have h_M_bound : ∀ M : ℕ, (M : ℝ≥0∞) * (2:ℝ≥0∞)⁻¹ ^ c ≤ 1 := by
     intro M
     exact le_trans (h_range M) (h_S M)

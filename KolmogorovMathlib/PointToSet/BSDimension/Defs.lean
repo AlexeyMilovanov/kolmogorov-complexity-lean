@@ -183,14 +183,14 @@ Blueprint node `bs:effective`. -/
 noncomputable def effectiveLowerBSDimension (P : Presentation X) (T : X → X)
     (u : X → ℝ) (A : Set ℕ) (Z : Set X) : ℝ≥0∞ :=
   ⨅ s : ℝ, ⨅ (_ : 0 ≤ s), ⨅ E : Set (ℕ × ℕ × ℕ),
-    ⨅ (_ : IsNullBSCover P T u Z s E ∧ IsREIn A E), ENNReal.ofReal s
+    ⨅ (_ : IsNullBSCover P T u Z s E ∧ IsREIn A (fun w ↦ w ∈ E)), ENNReal.ofReal s
 
 /-- Effective upper BS dimension uses relatively enumerable uniform nets.
 Blueprint node `bs:effective`. -/
 noncomputable def effectiveUpperBSDimension (P : Presentation X) (T : X → X)
     (u : X → ℝ) (A : Set ℕ) (Z : Set X) : ℝ≥0∞ :=
   ⨅ s : ℝ, ⨅ (_ : 0 ≤ s), ⨅ E : Set (ℕ × ℕ × ℕ × ℕ),
-    ⨅ (_ : IsUniformBSNet P T u Z s E ∧ IsREIn A E), ENNReal.ofReal s
+    ⨅ (_ : IsUniformBSNet P T u Z s E ∧ IsREIn A (fun w ↦ w ∈ E)), ENNReal.ofReal s
 
 /-- The pair of effective lower and upper BS dimensions, total for every oracle.
 Blueprint node `bs:effective`. -/

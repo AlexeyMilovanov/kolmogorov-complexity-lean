@@ -64,7 +64,7 @@ theorem one_le_emergency_of_suffix (c : ℝ≥0∞) {F : Set (List Bool)} {x z :
           then c ^ (z.length - j) else 0) (fun _ _ => zero_le) hmem
     _ ≤ emergency c F x := by
         unfold emergency
-        exact ENNReal.le_tsum (f := fun z : F => ∑ j ∈ Finset.Icc 1 (min x.length z.1.length),
+        exact le_tsum (fun z : F => ∑ j ∈ Finset.Icc 1 (min x.length z.1.length),
           if z.1.take j = x.drop (x.length - j) then c ^ (z.1.length - j) else 0) ⟨z, hz⟩
 
 /-- The contribution of one string `z` to the emergency level, with overlap `i + 1`. -/
@@ -188,7 +188,7 @@ theorem emergency_append_add (c : ℝ≥0∞) {F : Set (List Bool)} {x : List Bo
     c * emergency c F (x ++ [false]) + c * emergency c F (x ++ [true]) =
       emergency c F x + ∑' z : F, c ^ z.1.length := by
   simp only [emergency_eq_tsum]
-  rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left, ← ENNReal.tsum_add, ← ENNReal.tsum_add]
+  rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left, ← tsum_add, ← tsum_add]
   refine tsum_congr fun z => ?_
   exact emergencyTerm_append_add c (fun h => hnil (h ▸ z.2)) (hx z.1 z.2)
 
@@ -247,7 +247,7 @@ private lemma tsum_pow_length_le {α : ℝ} {F : Set (List Bool)} (hF : IsAtMost
     ∑' z : ({z ∈ F | L ≤ z.length} : Set (List Bool)), ENNReal.ofReal r ^ z.1.length ≤
       ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) := by
   classical
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun s => ?_
   let g : ({z ∈ F | L ≤ z.length} : Set (List Bool)) → ℕ := fun z => z.1.length - L
   have hbound : ∀ k, ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.1.length ≤
@@ -292,7 +292,7 @@ private lemma tsum_pow_length_le {α : ℝ} {F : Set (List Bool)} (hF : IsAtMost
         (Finset.sum_fiberwise_of_maps_to (fun z hz => Finset.mem_image_of_mem g hz) _).symm
     _ ≤ ∑ k ∈ s.image g, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) :=
         Finset.sum_le_sum fun k _ => hbound k
-    _ ≤ ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) := ENNReal.sum_le_tsum _
+    _ ≤ ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) := sum_le_tsum _
 
 /-- **SUV Theorem 157, p. 241.**  Let `0 < α < 1`, with at most `2^{αn}` forbidden strings of each
 length `n`.  Then there are `c` and an infinite sequence with no forbidden substring of length `c`

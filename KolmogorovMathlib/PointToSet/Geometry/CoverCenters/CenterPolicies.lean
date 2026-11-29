@@ -368,7 +368,7 @@ private lemma bowenCoverCost_supremum_le_centered_shift (r : ℝ)
     bowenCoverCost T f .supremum s r C ≤
       bowenCoverCost T f .centered (s - (potentialVariation f r).toReal) r C := by
   unfold bowenCoverCost
-  refine ENNReal.tsum_le_tsum fun j ↦ ?_
+  refine tsum_le_tsum fun j ↦ ?_
   let n := C.order j
   let y := C.center j
   let c := (potentialVariation f r).toReal
@@ -508,8 +508,8 @@ theorem lowerContentLimit_self_le_shift (r : ℝ)
       (C.center (p j)) (z j) r (hz j) hvar t
   have hp : Function.Injective p := fun a b hab ↦
     Subtype.ext (congrArg (fun (x : C.index) ↦ x.val) hab)
-  exact (ENNReal.tsum_le_tsum hterm).trans
-    (ENNReal.tsum_comp_le_tsum_of_injective hp g)
+  exact (tsum_le_tsum hterm).trans
+    (tsum_comp_le_tsum_of_injective hp g)
 
 private lemma lowerPressureAt_le_self (r : ℝ) :
     lowerPressureAt T f .supremum E r ≤ lowerPressureAtWithCenters .self T f E r := by

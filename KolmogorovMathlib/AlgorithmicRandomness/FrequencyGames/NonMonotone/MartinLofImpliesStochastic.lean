@@ -1312,7 +1312,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_output_tail_gt {p
           {w : CantorSeq | ∃ t, (v : BitString) <+: ρ.outputChain w t} :=
         measure_biUnion_le _ hDc _
     _ ≤ ∑' v : D, bernoulliMeasure p hp (cantorCylinder (v : BitString)) :=
-        ENNReal.tsum_le_tsum (fun v =>
+        tsum_le_tsum (fun v =>
           isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_selection hp ρ v)
     _ = bernoulliMeasure p hp (⋃ v ∈ D, cantorCylinder v) :=
         (measure_biUnion hDc hdisj (fun v _ => measurableSet_cantorCylinder v)).symm
@@ -1366,7 +1366,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_output_tail_lt {p
           {w : CantorSeq | ∃ t, (v : BitString) <+: ρ.outputChain w t} :=
         measure_biUnion_le _ hDc _
     _ ≤ ∑' v : D, bernoulliMeasure p hp (cantorCylinder (v : BitString)) :=
-        ENNReal.tsum_le_tsum (fun v =>
+        tsum_le_tsum (fun v =>
           isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_selection hp ρ v)
     _ = bernoulliMeasure p hp (⋃ v ∈ D, cantorCylinder v) :=
         (measure_biUnion hDc hdisj (fun v _ => measurableSet_cantorCylinder v)).symm
@@ -1407,7 +1407,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_union_gt {p : NNR
     push_cast
     have := Real.exp_pos (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2)
     linarith
-  refine hle.trans ((ENNReal.tsum_le_tsum hterm).trans ?_)
+  refine hle.trans ((tsum_le_tsum hterm).trans ?_)
   have hnonneg : ∀ j : ℕ,
       (0 : ℝ) ≤ 2 * Real.exp (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2) := by
     intro j; positivity
@@ -1453,7 +1453,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_union_lt {p : NNR
     push_cast
     have := Real.exp_pos (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2)
     linarith
-  refine hle.trans ((ENNReal.tsum_le_tsum hterm).trans ?_)
+  refine hle.trans ((tsum_le_tsum hterm).trans ?_)
   have hnonneg : ∀ j : ℕ,
       (0 : ℝ) ≤ 2 * Real.exp (-(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2) := by
     intro j; positivity

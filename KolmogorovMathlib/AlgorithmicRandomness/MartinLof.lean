@@ -220,7 +220,7 @@ theorem solovay_test_of_not_isMartinLofRandom {μ : Measure CantorSeq}
       exact hU.2 m
     have hflat : (∑' i, (disjEnum (g (Nat.unpair i).1) (Nat.unpair i).2).elim 0 (cantorMass μ))
         = ∑' m, ∑' p, (disjEnum (g m) p).elim 0 (cantorMass μ) := by
-      rw [← ENNReal.tsum_prod, ← Equiv.tsum_eq Nat.pairEquiv
+      rw [← tsum_prod,← Equiv.tsum_eq Nat.pairEquiv
         (fun i => (disjEnum (g (Nat.unpair i).1) (Nat.unpair i).2).elim 0 (cantorMass μ))]
       refine tsum_congr fun c => ?_
       have hpc : (Nat.pairEquiv c) = Nat.pair c.1 c.2 := rfl
@@ -234,7 +234,7 @@ theorem solovay_test_of_not_isMartinLofRandom {μ : Measure CantorSeq}
       simp
     calc (∑' m, ∑' p, (disjEnum (g m) p).elim 0 (cantorMass μ))
         ≤ ∑' m : ℕ, (2 : ℝ≥0∞)⁻¹ ^ m := by
-          refine ENNReal.tsum_le_tsum fun m => ?_
+          refine tsum_le_tsum fun m => ?_
           simpa [dyadicValue_one_eq_inv_two_pow'] using hlevel m
       _ = 2 := hgeo
       _ < ∞ := by simp

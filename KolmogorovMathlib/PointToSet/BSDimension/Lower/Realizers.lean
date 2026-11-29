@@ -410,7 +410,7 @@ theorem lowerBSMass_antitone_radius (T : X → X) (u : X → ℝ) (Z : Set X)
   refine iInf_mono fun C ↦ iInf_mono' fun hC ↦ ⟨⟨hC.1, fun x hx ↦ ?_⟩, ?_⟩
   · obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hC.2 hx)
     exact Set.mem_iUnion.2 ⟨j, bowenBall_subset_of_le T _ _ hr hj⟩
-  · refine ENNReal.tsum_le_tsum fun j ↦ ?_
+  · refine tsum_le_tsum fun j ↦ ?_
     have h_sup : pressureBallWeight T u .supremum (C.order j) (C.center j) r₁ ≤
         pressureBallWeight T u .supremum (C.order j) (C.center j) r₂ := by
       unfold pressureBallWeight

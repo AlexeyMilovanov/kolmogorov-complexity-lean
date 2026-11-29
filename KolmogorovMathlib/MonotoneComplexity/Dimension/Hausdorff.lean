@@ -317,7 +317,7 @@ theorem liminf_le_of_isEffectiveAlphaNull_singleton (V : Map) (hV : isOptimalCon
       simpa using tsum_inv_two_pow_shift 0
     have hle : (∑' m, coverAlphaMass ((r : ℚ) : ℝ) (E m)) ≤ 1 := by
       rw [hsplit, ← hgeo]
-      exact ENNReal.tsum_le_tsum hlevel
+      exact tsum_le_tsum hlevel
     exact ne_top_of_le_ne_top ENNReal.one_ne_top hle
   obtain ⟨c, hc⟩ := exists_const_plainK_le_of_tsum_ne_top V hV r hr E hEcomp hEsum
   -- arbitrarily long prefixes of `ω` are cheap
@@ -345,7 +345,7 @@ theorem liminf_le_of_isEffectiveAlphaNull_singleton (V : Map) (hV : isOptimalCon
         · calc intervalAlphaMass ((r : ℚ) : ℝ) z
               = coverAlphaMass ((r : ℚ) : ℝ) (I (eps j) k) := by rw [hz]; rfl
             _ ≤ ∑' i, coverAlphaMass ((r : ℚ) : ℝ) (I (eps j) i) :=
-              ENNReal.le_tsum (f := fun i => coverAlphaMass ((r : ℚ) : ℝ) (I (eps j) i)) k
+              le_tsum (f := fun i => coverAlphaMass ((r : ℚ) : ℝ) (I (eps j) i)) k
         · rw [hepsdef, ofReal_pow_half_eq_dyadicValue, dyadicValue_one_eq_inv_two_pow']
       have hlen : ((j + 1 : ℕ) : ℝ) < (z.length : ℝ) * ((r : ℚ) : ℝ) :=
         lt_mul_length_of_intervalAlphaMass_lt hmass

@@ -52,7 +52,7 @@ private theorem not_isSchnorrRandom_iff_exists_growth_trigger {m : BitString →
       Rat.cast_le.symm
     rw [h]
     push_cast
-    try exact Iff.rfl
+    exact Iff.rfl
   have hT_iff : ∀ n x, T n x = true ↔
       ((max (g x.length) (c * 2 ^ n + 1) : ℕ) : ℝ) ≤ (q (x, 1) : ℝ) + 1 / 2 := by
     intro n x
@@ -403,7 +403,7 @@ private theorem not_isSchnorrRandom_iff_exists_growth_rtl_coverMass_sum_error
       ∑ i ∈ Finset.range L, coverMass π (F n i) +
         ∑' i, coverMass π (F n (i + L)) := by
     have := Summable.sum_add_tsum_nat_add' (f := fun i => coverMass π (F n i))
-      (k := L) ENNReal.summable
+      (k := L) CompleteLattice.summable
     exact this.symm
   have htail' : ∑' i, coverMass π (F n (i + L)) ≤ dyadicValue 1 (s + 1) := by
     have h := htail n s
@@ -866,15 +866,15 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_kraft
         {x // B (m + c_0) x = true}, (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) := by
       calc ∑' x : {x // B (m + c_0) x = true}, cantorMass μ x
         _ ≤ ∑' x : {x // B (m + c_0) x = true}, (2 : ENNReal)⁻¹ ^ m * (2 : ENNReal)⁻¹ ^
-            (k x.1 + c_0) := ENNReal.tsum_le_tsum h1
+            (k x.1 + c_0) := tsum_le_tsum h1
         _ = (2 : ENNReal)⁻¹ ^ m * ∑' x : {x // B (m + c_0) x = true}, (2 : ENNReal)⁻¹ ^
             (k x.1 + c_0) := ENNReal.tsum_mul_left
     have h3 : ∑' x : {x // B (m + c_0) x = true}, (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) ≤ 1 := by
       calc ∑' x : {x // B (m + c_0) x = true}, (2 : ENNReal)⁻¹ ^ (k x.1 + c_0)
         _ ≤ ∑' x : {x // B (m + c_0) x = true}, complexityWeight (KPPlain U x.1) :=
-            ENNReal.tsum_le_tsum (fun x => hk_weight_bound x.1)
+            tsum_le_tsum (fun x => hk_weight_bound x.1)
         _ ≤ ∑' x : BitString, complexityWeight (KPPlain U x) :=
-            ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective (fun x =>
+            tsum_comp_le_tsum_of_injective Subtype.val_injective (fun x =>
               complexityWeight (KPPlain U x))
         _ ≤ 1 := hkraft
     calc ∑' x : {x // B (m + c_0) x = true}, cantorMass μ x
@@ -905,7 +905,7 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_kraft
         N}, (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) := by
       calc ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, cantorMass μ x
         _ ≤ ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, (2 : ENNReal)⁻¹ ^
-            (m + h N) * (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) := ENNReal.tsum_le_tsum h1
+            (m + h N) * (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) := tsum_le_tsum h1
         _ = (2 : ENNReal)⁻¹ ^ (m + h N) * ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length
             ≥ N}, (2 : ENNReal)⁻¹ ^ (k x.1 + c_0) := ENNReal.tsum_mul_left
     have h3 : ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, (2 : ENNReal)⁻¹ ^
@@ -913,9 +913,9 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_kraft
       calc ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, (2 : ENNReal)⁻¹ ^
           (k x.1 + c_0)
         _ ≤ ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, complexityWeight
-            (KPPlain U x.1) := ENNReal.tsum_le_tsum (fun x => hk_weight_bound x.1)
+            (KPPlain U x.1) := tsum_le_tsum (fun x => hk_weight_bound x.1)
         _ ≤ ∑' x : BitString, complexityWeight (KPPlain U x) :=
-            ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective (fun x =>
+            tsum_comp_le_tsum_of_injective Subtype.val_injective (fun x =>
               complexityWeight (KPPlain U x))
         _ ≤ 1 := hkraft
     calc ∑' x : {x // B (m + c_0) x = true ∧ (x : BitString).length ≥ N}, cantorMass μ x
@@ -1248,7 +1248,7 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_tail_err
     have e2 : ∑' x : {x // B (n + c_0) x = true ∧ (x : BitString).length ≥ N s}, g x
         = ∑' x, {x | B (n + c_0) x = true ∧ x.length ≥ N s}.indicator g x :=
       tsum_subtype {x | B (n + c_0) x = true ∧ x.length ≥ N s} g
-    rw [hf_eq n, e1, e2, sum_eq_tsum_indicator, ← ENNReal.tsum_add]
+    rw [hf_eq n, e1, e2, sum_eq_tsum_indicator, ← tsum_add]
     congr 1
     funext x
     by_cases hb : B (n + c_0) x = true
@@ -1529,7 +1529,7 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_rtl_kraft
         exact (hsub _ _).trans (by
           simpa only [mul_comm] using mul_le_mul_left hmass ((2 : ℝ≥0∞) ^ g y.length))
       exact hweight.trans
-        ((ENNReal.le_tsum (f := fun j => F j y) (g y.length)).trans (le_add_left le_rfl))
+        ((le_tsum (f := fun j => F j y) (g y.length)).trans (le_add_left le_rfl))
     · simp only [ite_eq_right hy]
       exact le_add_right (le_refl (lengthWeight y))
   have hrow : ∀ j, ∑' y, F j y ≤ (2 : ℝ≥0∞)⁻¹ ^ j := by
@@ -1546,11 +1546,11 @@ private lemma isSchnorrRandom_iff_forall_computable_bound_rtl_kraft
       _ = (2 : ℝ≥0∞)⁻¹ ^ j := by
         rw [dyadicValue_one_eq_inv_two_pow', show 2 * j = j + j by omega, pow_add,
           ← mul_assoc, hcancel, one_mul]
-  calc _ ≤ ∑' y : BitString, (lengthWeight y + ∑' j, F j y) := ENNReal.tsum_le_tsum hpoint
+  calc _ ≤ ∑' y : BitString, (lengthWeight y + ∑' j, F j y) := tsum_le_tsum hpoint
     _ = (∑' y, lengthWeight y) + ∑' j, ∑' y, F j y := by
-      rw [ENNReal.tsum_add, ENNReal.tsum_comm]
+      rw [tsum_add, tsum_comm]
     _ ≤ 1 + ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ j :=
-      add_le_add tsum_lengthWeight (ENNReal.tsum_le_tsum hrow)
+      add_le_add tsum_lengthWeight (tsum_le_tsum hrow)
     _ = 3 := by
       rw [ENNReal.tsum_geometric]
       norm_num

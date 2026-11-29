@@ -58,7 +58,7 @@ theorem measure_le_of_multiplicity {J : ℕ → Set ℝ} (hJ : ∀ i, Measurable
         simp
       have h2 : (m : ℝ≥0∞) ≤ (F.card : ℝ≥0∞) := by exact_mod_cast hFcard
       refine le_trans h2 (le_trans (le_of_eq h1.symm) ?_)
-      exact ENNReal.sum_le_tsum F
+      exact sum_le_tsum F
     · rw [Set.indicator_of_notMem hx]
       exact zero_le
   calc (m : ℝ≥0∞) * volume A

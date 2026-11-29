@@ -245,13 +245,13 @@ private theorem isGale_iff_exists_measure_represent_additive
     have hν_fin : IsFiniteMeasure ν := by
       constructor
       change (ENNReal.ofReal (a []) • μ) Set.univ < ⊤
-      rw [Measure.smul_apply, smul_eq_mul]
+      rw [smul_apply, smul_eq_mul]
       rw [H1, hμ, ha'_cont.1, mul_one]
       exact ENNReal.ofReal_lt_top
     refine ⟨ν, hν_fin, fun x => ?_⟩
     dsimp [massR, cantorMass]
     change ((ENNReal.ofReal (a []) • μ) (cantorCylinder x)).toReal = a x
-    rw [Measure.smul_apply, smul_eq_mul]
+    rw [smul_apply, smul_eq_mul]
     have H2 : μ (cantorCylinder x) = a' x := hμ x
     rw [H2]
     dsimp [a']
@@ -469,7 +469,7 @@ private theorem isAlphaNull_iff_exists_martingale_isAlphaNull_wins_of_isGale
     calc (∑' n, coverAlphaMass α (I n))
         = ∑' x : F, intervalAlphaMass α (x : BitString) := hsum
       _ ≤ ∑' x : F, (ENNReal.ofReal k)⁻¹ * ν (cantorCylinder (x : BitString)) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
       _ = (ENNReal.ofReal k)⁻¹ * ∑' x : F, ν (cantorCylinder (x : BitString)) :=
         ENNReal.tsum_mul_left
       _ ≤ (ENNReal.ofReal k)⁻¹ * ν Set.univ := mul_le_mul' le_rfl hmass
@@ -675,7 +675,7 @@ private lemma isAlphaNull_iff_exists_martingale_init (α : ℝ) (I : ℕ → Opt
   simp_rw [hgk_init]
   rw [ENNReal.tsum_toReal_eq]
   intro a
-  exact ENNReal.ne_top_of_tsum_ne_top h_sum a
+  exact ne_top_of_tsum_ne_top h_sum a
 
 /-- Step 6 of the proof of
 `isAlphaNull_iff_exists_martingale_sum_gales`:
@@ -1145,7 +1145,7 @@ private lemma exists_isGale_wins_of_isAlphaNull_sum_gales (α : ℝ) (I : ℕ �
     simp_rw [hgk_init]
     rw [ENNReal.tsum_toReal_eq]
     intro a
-    exact ENNReal.ne_top_of_tsum_ne_top h_sum a
+    exact ne_top_of_tsum_ne_top h_sum a
   · intro w hw
     simp only [Set.mem_iUnion, Option.elim] at hw
     rcases hw with ⟨k, hk⟩

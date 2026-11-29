@@ -75,7 +75,7 @@ lemma continuous_F_of_A (A : Set (BitString × ℕ)) (hA : IsCompatibleGraph A) 
     · rintro ⟨x, h1, h2⟩; exact ⟨x, h1, h2⟩
   rw [h_eq]
   let instSeqE : TopologicalSpace SeqE := eTopology
-  refine isOpen_biUnion fun x _ => ?_
+  refine isOpen_iUnion (X := SeqE) fun x => isOpen_iUnion fun _ => ?_
   exact TopologicalSpace.GenerateOpen.basic _ ⟨x, rfl⟩
 
 /-- Reading a continuous function off a compatible graph and taking its graph again returns the

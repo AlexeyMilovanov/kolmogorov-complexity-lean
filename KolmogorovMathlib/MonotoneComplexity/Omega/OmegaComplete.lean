@@ -358,7 +358,7 @@ theorem exists_rat_isLowerSemicomputableReal_mul_omega_sub {m : ℕ → ℝ≥0�
     exact hCgt.le
   obtain ⟨c, hc, hdom⟩ := hm.dominates (isLowerSemicomputableSemimeasureNat_ofRat hqqc hqqsum)
   have hmtop : ∀ n, m n ≠ ⊤ := fun n =>
-    ne_top_of_le_ne_top one_ne_top (le_trans (ENNReal.le_tsum n) hm.tsum_le_one)
+    ne_top_of_le_ne_top one_ne_top (le_trans (le_tsum _ n) hm.tsum_le_one)
   obtain ⟨K, hKpos, hKle⟩ := exists_rat_mul_ge_of_dominates hmtop hv0 hCpos hc hdom
   obtain ⟨A, Amono, Asup, Acomp⟩ := hm.isLowerSemicomputableSemimeasureNat.2
   set g : ℕ → ℕ → ℕ := fun s n => A s (natToBitString n) [] with hgdef

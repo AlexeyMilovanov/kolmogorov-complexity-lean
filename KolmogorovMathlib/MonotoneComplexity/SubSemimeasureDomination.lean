@@ -184,7 +184,7 @@ lemma iSup_dyadicValue_weightedStage {b : ℕ → BitString → ℝ≥0∞} {wt 
           refine Finset.sum_le_sum (fun m _ => mul_le_mul_right ?_ _)
           rw [← hsup m x]
           exact le_iSup (fun t => dyadicValue (A m t x) t) s
-      _ ≤ ∑' m, (wt m : ℝ≥0∞) * b m x := ENNReal.sum_le_tsum (Finset.range s)
+      _ ≤ ∑' m, (wt m : ℝ≥0∞) * b m x := sum_le_tsum (Finset.range s)
   · rw [ENNReal.tsum_eq_iSup_nat]
     refine iSup_le (fun N => ?_)
     have hswap : ∑ m ∈ Finset.range N, (wt m : ℝ≥0∞) * b m x

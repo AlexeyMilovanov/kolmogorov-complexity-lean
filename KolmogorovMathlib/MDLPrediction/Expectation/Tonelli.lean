@@ -51,7 +51,7 @@ theorem exp_tonelli_sum_reindex (g : BitString → ℝ≥0∞) :
     (∑' x : BitString, g x) = ∑' n : ℕ, ∑ x ∈ levelFinset n, g x := by
   have H := Equiv.tsum_eq bitStringEquivLengthSigma.symm g
   rw [← H]
-  rw [ENNReal.tsum_sigma']
+  rw [tsum_sigma']
   congr 1
   ext n
   have : (fun (b : ↥(levelFinset n)) =>

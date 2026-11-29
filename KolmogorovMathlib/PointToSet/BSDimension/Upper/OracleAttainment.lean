@@ -82,12 +82,12 @@ private lemma tsum_rpow_truncated_lt_top
     · calc
         (∑' i : {i : ℕ // D n i}, (2 : ℝ≥0∞) ^ (-t * v n i)) ≤
             ∑' i : {i : ℕ // D n i}, q ^ n * (2 : ℝ≥0∞) ^ (-s * v n i) :=
-          ENNReal.tsum_le_tsum fun i ↦ hpoint n i i.property
+          tsum_le_tsum fun i ↦ hpoint n i i.property
         _ = q ^ n * ∑' i : {i : ℕ // D n i}, (2 : ℝ≥0∞) ^ (-s * v n i) := by
           rw [ENNReal.tsum_mul_left]
         _ ≤ q ^ n * ∑' i : F n, (2 : ℝ≥0∞) ^ (-s * v n i) := by
           gcongr
-          exact ENNReal.tsum_comp_le_tsum_of_injective
+          exact tsum_comp_le_tsum_of_injective
             (f := fun i : {i : ℕ // D n i} ↦ (⟨i.val, i.property.2.1⟩ : F n))
             (fun a b h ↦ Subtype.ext (congrArg (fun z : F n ↦ z.val) h))
             (fun i : F n ↦ (2 : ℝ≥0∞) ^ (-s * v n i))
@@ -97,13 +97,13 @@ private lemma tsum_rpow_truncated_lt_top
   have heq :
       (∑' z : {ni : ℕ × ℕ // D ni.1 ni.2}, (2 : ℝ≥0∞) ^ (-t * v z.val.1 z.val.2)) =
         ∑' n, ∑' i : {i : ℕ // D n i}, (2 : ℝ≥0∞) ^ (-t * v n i) := by
-    rw [← ENNReal.tsum_sigma]
+    rw [← tsum_sigma]
     exact (Equiv.subtypeProdEquivSigmaSubtype D).tsum_eq
       (fun z : Σ n, {i : ℕ // D n i} ↦ (2 : ℝ≥0∞) ^ (-t * v z.1 z.2))
   change (∑' z : {ni : ℕ × ℕ // D ni.1 ni.2},
     (2 : ℝ≥0∞) ^ (-t * v z.val.1 z.val.2)) < ⊤
   rw [heq]
-  apply lt_of_le_of_lt (ENNReal.tsum_le_tsum hinner)
+  apply lt_of_le_of_lt (tsum_le_tsum hinner)
   rw [ENNReal.tsum_mul_right]
   exact ENNReal.mul_lt_top (tsum_geometric_lt_top.mpr hq) hM
 
@@ -179,7 +179,7 @@ private lemma exists_oracleComplexity_le_of_tsum_lt_top
       simpa [dec, ← haw, ← hbz, hleft a, hleft b] using hd
     exact Subtype.ext (haw.symm.trans ((congrArg code hab).trans hbz))
   have hgmass : (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w)) < ⊤ :=
-    lt_of_le_of_lt (ENNReal.tsum_comp_le_tsum_of_injective hdecinj
+    lt_of_le_of_lt (tsum_comp_le_tsum_of_injective hdecinj
       (fun a : Subtype D ↦ (2 : ℝ≥0∞) ^ (-v a.val))) hmass
   obtain ⟨c, hc⟩ := oracle_coding_finite_mass A F g hg _ le_rfl hgmass
   refine ⟨c, fun a ha ↦ ?_⟩
@@ -192,7 +192,7 @@ plus a constant independent of the index and the order. -/
 private lemma exists_oracleNatComplexity_le_of_truncated_mass
     (P : Presentation X) (T : X → X) (u : X → ℝ) (A : Set ℕ)
     (hA : IsAdmissible P T (fun _ : Fin 1 => u) A)
-    (E : Set (ℕ × ℕ × ℕ × ℕ)) (hRE : IsREIn A E) (p k N₀ : ℕ)
+    (E : Set (ℕ × ℕ × ℕ × ℕ)) (hRE : IsREIn A (· ∈ E)) (p k N₀ : ℕ)
     (t δ : ℚ) (ht : 0 < t)
     (hmass : (∑' z : {ni : ℕ × ℕ // N₀ ≤ ni.1 ∧ (ni.2, ni.1, p, k) ∈ E ∧
         (δ : ℝ) * ni.1 / 2 < birkhoffSum T u ni.1 (P.ι ni.2)},
@@ -338,7 +338,7 @@ Blueprint node `bs:effective-upper-lower`. -/
 theorem pointwiseUpperBSLeEffective (P : Presentation X) (T : X → X) (u : X → ℝ)
     (hu : UniformContinuous u) (A : Set ℕ) (hA : IsAdmissible P T (fun _ : Fin 1 => u) A)
     (Z : Set X) (s : ℝ) (hs : 0 ≤ s) (E : Set (ℕ × ℕ × ℕ × ℕ)) (hE : IsUniformBSNet P T u Z s E)
-    (hRE : IsREIn A E)
+    (hRE : IsREIn A (· ∈ E))
     (x : X) (hx : x ∈ Z) (hpos : 0 < lowerBirkhoffAverage T u x) :
     (pointwiseBSDimension P T u A x).2 ≤ ENNReal.ofReal s := by
   apply le_ofReal_of_forall_rat_lt
@@ -410,7 +410,7 @@ theorem effectiveUpperBSEqSup (P : Presentation X) (T : X → X) (hT : Continuou
 /-- A set is enumerable relative to the join of the set of its codes with any oracle. -/
 private lemma isREIn_oracleJoin_encode_image {α : Type*} [Primcodable α] (E : Set α)
     (C : Set ℕ) :
-    IsREIn (oracleJoin (Encodable.encode '' E) C) E :=
+    IsREIn (oracleJoin (Encodable.encode '' E) C) (· ∈ E) :=
   (isREIn_encode_image E).mono_oracle (oracle_joins (Encodable.encode '' E) C)
 
 /-- Effective lower BS dimension is antitone with respect to oracle strengthening. -/

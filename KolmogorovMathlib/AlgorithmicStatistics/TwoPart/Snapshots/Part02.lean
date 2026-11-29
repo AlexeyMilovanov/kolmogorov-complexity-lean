@@ -282,8 +282,10 @@ theorem runOut_mono {c : Code} {t t' : ℕ} (h : t ≤ t') {p w : BitString}
 -/
 theorem snapshotCodes_mem_of_le {c : Code} {alpha t t' : ℕ} (h : t ≤ t') {w : BitString}
     (hw : w ∈ snapshotCodes c alpha t) : w ∈ snapshotCodes c alpha t' := by
-  unfold snapshotCodes at hw ⊢;
-  grind +suggestions
+  unfold snapshotCodes at hw ⊢
+  rw [List.mem_filterMap] at hw ⊢
+  obtain ⟨p, hp, hpw⟩ := hw
+  exact ⟨p, hp, runOut_mono h hpw⟩
 
 /-
 `snapshotDescriptions` only grows with the step budget.

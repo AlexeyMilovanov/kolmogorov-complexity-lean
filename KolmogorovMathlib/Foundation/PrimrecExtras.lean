@@ -74,8 +74,10 @@ macro "primrec_auto" : tactic =>
       Primrec.list_drop, Primrec.list_take, Primrec.list_replicate,
       Primrec.to_comp, Primrec.to₂])
 
-/-- `List.all` with a primitive recursive predicate is primitive recursive. -/
-theorem _root_.Primrec.list_all {α : Type*} [Primcodable α] {p : α → Bool} (hp : Primrec p) :
+/-- `List.all` with a primitive recursive predicate is primitive recursive.  This is the
+one-argument form of Mathlib's `Primrec.list_all` (a computed list and a two-argument
+predicate), which took over the unprimed name in Mathlib v4.36.0. -/
+theorem _root_.Primrec.list_all' {α : Type*} [Primcodable α] {p : α → Bool} (hp : Primrec p) :
     Primrec (fun l : List α => l.all p) := by
   have hid : ∀ l : List α, l.all p = l.foldr (fun a acc => p a && acc) true := by
     intro l

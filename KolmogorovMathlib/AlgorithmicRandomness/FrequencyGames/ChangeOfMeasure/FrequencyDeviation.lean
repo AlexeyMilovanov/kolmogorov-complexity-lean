@@ -393,7 +393,7 @@ private lemma ae_tendsto_ones_sub_condSum_limsup (μ : Measure CantorSeq) [IsPro
           norm_num
     · exact h1 n hn
   refine measure_limsup_atTop_eq_zero ?_
-  exact ne_top_of_le_ne_top H (ENNReal.tsum_le_tsum h2)
+  exact ne_top_of_le_ne_top H (tsum_le_tsum h2)
 
 /-- Step 3 of the proof of `ae_tendsto_ones_sub_condSum`: almost everywhere eventually
 bounded. -/

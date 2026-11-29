@@ -39,7 +39,8 @@ private theorem natToCode_div_of_isPrefix (L1 L2 a1 a2 : ℕ) (hL1L2 : L1 ≤ L2
     have h_eq : ∀ i < L1, (a2.testBit (L2 - 1 - i)) = (a1.testBit (L1 - 1 - i)) := by
       intro i hi
       have h_eq : (natToCode L1 a1)[i]? = (natToCode L2 a2)[i]? := by
-        grind +suggestions;
+        obtain ⟨t, ht⟩ := hprefix
+        rw [← ht, List.getElem?_append_left (by rw [natToCode_length]; exact hi)]
       unfold natToCode at h_eq; simp_all only [List.map_reverse] ;
       grind +revert
     refine Nat.eq_of_testBit_eq fun i => ?_;
@@ -207,7 +208,7 @@ theorem exists_prefixFree_code_of_kraft_le_one (L : List ℕ)
       have := ha.2 i j hij;
       exact absurd h_div ( Nat.ne_of_gt <| Nat.le_div_iff_mul_le (
           by positivity ) |>.2 <| by linarith! );
-    · intro i j hij; contrapose! hij; have := ha.2 i j; have := ha.2 j i;
+    · intro i j; rw [not_imp_not]; intro hij; have := ha.2 i j; have := ha.2 j i;
       -- Since the codewords are equal, their lengths must be equal.
       have h_len_eq : L[↑(σ i)] = L[↑(σ j)] := by
         replace hij := congr_arg List.length hij ; simp_all only [natToCode_length]; exact hij

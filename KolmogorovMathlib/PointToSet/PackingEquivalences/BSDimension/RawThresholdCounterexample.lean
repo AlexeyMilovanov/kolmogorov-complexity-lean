@@ -259,7 +259,7 @@ private lemma sum_fin_two_rpow_le {a : ℝ} (n : ℕ) :
   have h := Finset.sum_range_reflect (fun k : ℕ ↦ (2 : ℝ≥0∞) ^ (-a * (k : ℝ))) (n + 1)
   simp only [Nat.add_sub_cancel] at h
   rw [h]
-  exact ENNReal.sum_le_tsum _
+  exact sum_le_tsum _
 
 /-! ### The covering and the separated sums stay bounded -/
 
@@ -274,7 +274,7 @@ private lemma bsPartitionSum_le_sum_fin_cover {X : Type*} [MetricSpace X] (T : X
     exact subset_biUnion_of_mem (u := fun y ↦ bowenBall T n y r) (mem_range_self i)
   · have h : ∑' y : range c, bsBallWeight T u s n y r ≤
         ∑' i : Fin k, bsBallWeight T u s n (rangeFactorization c i) r :=
-      ENNReal.tsum_le_tsum_comp_of_surjective (f := rangeFactorization c)
+      tsum_le_tsum_comp_of_surjective (f := rangeFactorization c)
         rangeFactorization_surjective (fun y : range c ↦ bsBallWeight T u s n y r)
     exact h.trans_eq (tsum_fintype _)
 
@@ -328,9 +328,10 @@ private lemma bsPartitionCoverCost_le_of_separated {a : ℝ} (ha : 0 < a) {n : �
     · simpa [g, hx] using h
     · simpa [g, hx, show n - J x = 0 by omega] using h
   calc bsPartitionCoverCost T₀ u₀ a r₀ n F
-      ≤ ∑' x : F, g (if J x ≤ n then n - J x + 1 else 0) := ENNReal.tsum_le_tsum hweight
-    _ ≤ ∑' k : ℕ, g k := ENNReal.tsum_comp_le_tsum_of_injective hcode g
-    _ = 1 + ∑' k : ℕ, (2 : ℝ≥0∞) ^ (-a * (k : ℝ)) := tsum_eq_zero_add' ENNReal.summable
+      ≤ ∑' x : F, g (if J x ≤ n then n - J x + 1 else 0) := tsum_le_tsum hweight
+    _ ≤ ∑' k : ℕ, g k := tsum_comp_le_tsum_of_injective hcode g
+    _ = 1 + ∑' k : ℕ, (2 : ℝ≥0∞) ^ (-a * (k : ℝ)) :=
+      tsum_eq_zero_add' CompleteLattice.summable
 
 /-- The separated BS sums of `Z` have finite upper limit at every exponent `a > 0`. -/
 private lemma limsup_separatedBSSum_lt_top {a : ℝ} (ha : 0 < a) :
@@ -354,7 +355,7 @@ private lemma one_le_bsPartitionSum {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
   refine le_iInf₂ fun F hF ↦ ?_
   obtain ⟨y, hyF, hxy⟩ := mem_iUnion₂.mp (hF.2 (mem_range_self (n + 1) : z₀ (n + 1) ∈ Z₀))
   exact (one_le_bsBallWeight_of_mem_bowenBall ha hxy).trans
-    (ENNReal.le_tsum (f := fun w : F ↦ bsBallWeight T₀ u₀ a n w.val r₀) ⟨y, hyF⟩)
+    (le_tsum (f := fun w : F ↦ bsBallWeight T₀ u₀ a n w.val r₀) ⟨y, hyF⟩)
 
 /-- The singleton `{0ⁿ⁺¹1^∞}` is a Bowen-separated subset of `Z` of weight at least one. -/
 private lemma one_le_separatedBSSum {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :

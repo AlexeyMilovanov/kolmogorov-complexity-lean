@@ -145,7 +145,7 @@ private lemma dyadicCrossings_finite_card_lt (m : BitString → ℝ≥0∞)
       rw [← Finset.sum_mul, ← Nat.cast_sum, ← Finset.card_eq_sum_card_image]
     have hmass : (E.card : ℝ≥0∞) * ((2 : ℝ≥0∞)⁻¹ ^ L) < 1 := by
       rw [← hsum]
-      exact h_sum1.trans_le ((ENNReal.sum_le_tsum _).trans hm)
+      exact h_sum1.trans_le ((sum_le_tsum _).trans hm)
     have hpow0 : (2 : ℝ≥0∞) ^ L ≠ 0 := by positivity
     have hpowTop : (2 : ℝ≥0∞) ^ L ≠ ⊤ := ENNReal.pow_ne_top (by norm_num)
     rw [← ENNReal.inv_pow, ← div_eq_mul_inv,

@@ -432,7 +432,7 @@ private theorem incidence_pairs_card_sq_le_card_lines (F : Type) [Field F] [Fint
     have hdir : ∀ (M M' : AffLine F) (w : M.1.direction) (w' : M'.1.direction),
         (w : Fin 3 → F) = w' → w ≠ 0 → M.1.direction ≤ M'.1.direction := by
       intro M M' w w' hww hw0 x hx
-      have h1 := (finrank_eq_one_iff_of_nonzero' w hw0).1 M.2 ⟨x, hx⟩
+      have h1 := (finrank_eq_one_iff_of_ne_zero' w hw0).1 M.2 ⟨x, hx⟩
       obtain ⟨c, hc⟩ := h1
       have hx' : x = c • (w : Fin 3 → F) := by
         have := congrArg Subtype.val hc

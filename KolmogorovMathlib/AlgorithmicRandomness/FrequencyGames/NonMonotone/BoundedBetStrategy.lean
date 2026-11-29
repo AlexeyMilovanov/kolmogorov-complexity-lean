@@ -515,13 +515,13 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_kraft (A : Set ℕ)
       PointToSet.oraclePrefixComplexity_coe]
     rfl
   have hsum : (∑' x : BitString, complexityWeight (KP U x [])) ≤ 1 :=
-    (ENNReal.tsum_le_tsum (fun x => complexityWeight_KP_le_aprioriMeasure U x [])).trans
+    (tsum_le_tsum (fun x => complexityWeight_KP_le_aprioriMeasure U x [])).trans
       (tsum_aprioriMeasure_le_one U [] (PointToSet.exists_optimalOraclePrefix_spec A).2.1)
   have hfinite : ∀ x ∈ Z, complexityWeight (KP U x []) ≠ ⊤ := by
     intro x hx
     rw [hterm]
     exact ENNReal.pow_ne_top (by norm_num)
-  have hreal := ENNReal.toReal_mono ENNReal.one_ne_top ((ENNReal.sum_le_tsum Z).trans hsum)
+  have hreal := ENNReal.toReal_mono ENNReal.one_ne_top ((sum_le_tsum Z).trans hsum)
   rw [ENNReal.toReal_sum hfinite, ENNReal.toReal_one] at hreal
   simpa only [hterm, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_ofNat] using hreal
 
@@ -602,7 +602,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_tsum_weight_lt_top :
             ENNReal.inv_pow]
       _ ≤ ENNReal.ofReal (1 / ((m : ℝ) + 1) ^ 2) := ENNReal.ofReal_le_ofReal h2
   calc (∑' m : ℕ, ((2 : ENNReal)⁻¹) ^ (2 * (natBits m).length))
-      ≤ ∑' m : ℕ, ENNReal.ofReal (1 / ((m : ℝ) + 1) ^ 2) := ENNReal.tsum_le_tsum hle
+      ≤ ∑' m : ℕ, ENNReal.ofReal (1 / ((m : ℝ) + 1) ^ 2) := tsum_le_tsum hle
     _ = ENNReal.ofReal (∑' m : ℕ, 1 / ((m : ℝ) + 1) ^ 2) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun m => by positivity) hsum).symm
     _ < ⊤ := ENNReal.ofReal_lt_top
@@ -645,7 +645,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_mass (A : Set ℕ) :
       (∑' x : {x : BitString // not_isMisesKLRandom_of_plainK_lt_xside_dom A md x},
         (2 : ENNReal) ^ md.2 * ((2 : ENNReal)⁻¹) ^ md.1) ≤ 1 := by
     intro md
-    rw [ENNReal.tsum_eq_iSup_sum]
+    rw [tsum_eq_iSup_sum]
     refine iSup_le (fun s => ?_)
     rw [Finset.sum_const, nsmul_eq_mul]
     classical
@@ -669,7 +669,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_mass (A : Set ℕ) :
       ∑' md : ℕ × ℕ, ∑' x : {x : BitString //
           not_isMisesKLRandom_of_plainK_lt_xside_dom A md x},
         (2 : ENNReal) ^ (-(not_isMisesKLRandom_of_plainK_lt_xside_cost md)) := by
-    rw [← ENNReal.tsum_sigma]
+    rw [← tsum_sigma]
     exact (Equiv.subtypeProdEquivSigmaSubtype
       (fun (md : ℕ × ℕ) (x : BitString) =>
         not_isMisesKLRandom_of_plainK_lt_xside_dom A md x)).tsum_eq
@@ -684,12 +684,12 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_mass (A : Set ℕ) :
         refine tsum_congr (fun md => ?_)
         rw [← ENNReal.tsum_mul_right]
         exact tsum_congr (fun x => hpt md)
-    _ ≤ ∑' md : ℕ × ℕ, 1 * W md := ENNReal.tsum_le_tsum (fun md => by
+    _ ≤ ∑' md : ℕ × ℕ, 1 * W md := tsum_le_tsum (fun md => by
         gcongr
         exact hfiber md)
     _ = (∑' m, u m) * ((∑' d, u d) * c) := by
         simp only [one_mul, W]
-        refine (ENNReal.tsum_prod (f := fun m d => u m * (u d * c))).trans ?_
+        refine (tsum_prod (f := fun m d => u m * (u d * c))).trans ?_
         simp only [ENNReal.tsum_mul_left]
         simp only [ENNReal.tsum_mul_right]
     _ < ⊤ := by
@@ -968,7 +968,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_xside_coding
       simpa [dec, ← haw, ← hbz, hleft a, hleft b] using hd
     exact Subtype.ext (haw.symm.trans ((congrArg code hab).trans hbz))
   have hgmass : (∑' w : Subtype F, (2 : ENNReal) ^ (-g w)) < ⊤ :=
-    lt_of_le_of_lt (ENNReal.tsum_comp_le_tsum_of_injective hdecinj
+    lt_of_le_of_lt (tsum_comp_le_tsum_of_injective hdecinj
       (fun a : Subtype D ↦ (2 : ENNReal) ^ (-v a.val))) hmass
   obtain ⟨c, hc⟩ := PointToSet.oracle_coding_finite_mass A F g hg _ le_rfl hgmass
   refine ⟨c, fun a ha ↦ ?_⟩

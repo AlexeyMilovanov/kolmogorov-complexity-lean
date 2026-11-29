@@ -18,6 +18,8 @@ Part of `KolmogorovMathlib.RandomStrings.Construction`.
 
 namespace Kolmogorov.RandomStrings
 
+set_option linter.concreteInstances false
+
 variable [Family]
 
 /-- The invariant of the live games at the beginning of stage `s`. -/

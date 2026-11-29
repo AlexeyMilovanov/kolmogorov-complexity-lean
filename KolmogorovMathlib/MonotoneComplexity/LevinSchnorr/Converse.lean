@@ -69,7 +69,7 @@ lemma two_pow_mul_cantorMass_le_testRequestWeight (μ : Measure CantorSeq)
     (hx : disjEnum (g (2 * c + 2)) i = some x) (ctx : BitString) :
     (2 : ℝ≥0∞) ^ c * cantorMass μ x ≤ testRequestWeight μ g x ctx := by
   rw [testRequestWeight_eq_tsum_prod]
-  refine le_trans (le_of_eq ?_) (ENNReal.le_tsum (c, i))
+  refine le_trans (le_of_eq ?_) (le_tsum _ (c, i))
   simp [hx]
 
 /-- Summing an `Option`-indicator over all strings collapses to the `Option.elim`. -/
@@ -98,7 +98,7 @@ theorem tsum_testRequestWeight_le_one {μ : Measure CantorSeq}
       = ∑' p : ℕ × ℕ, (2 : ℝ≥0∞) ^ p.1
           * (disjEnum (g (2 * p.1 + 2)) p.2).elim 0 (cantorMass μ) := by
     simp only [testRequestWeight_eq_tsum_prod]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     refine tsum_congr fun p => ?_
     rw [ENNReal.tsum_mul_left, tsum_ite_option_eq]
     congr 1
@@ -108,7 +108,7 @@ theorem tsum_testRequestWeight_le_one {μ : Measure CantorSeq}
         * (disjEnum (g (2 * p.1 + 2)) p.2).elim 0 (cantorMass μ))
       = ∑' (c : ℕ) (i : ℕ), (2 : ℝ≥0∞) ^ c
         * (disjEnum (g (2 * c + 2)) i).elim 0 (cantorMass μ) :=
-    ENNReal.tsum_prod (f := fun c i => (2 : ℝ≥0∞) ^ c
+    tsum_prod (f := fun c i => (2 : ℝ≥0∞) ^ c
       * (disjEnum (g (2 * c + 2)) i).elim 0 (cantorMass μ))
   rw [hswap, hprod]
   have hlevel : ∀ c : ℕ,
@@ -125,7 +125,7 @@ theorem tsum_testRequestWeight_le_one {μ : Measure CantorSeq}
           congr 2
           omega
       _ = (2 : ℝ≥0∞)⁻¹ ^ (c + 2) := by rw [← mul_assoc, hcancel, one_mul]
-  refine le_trans (ENNReal.tsum_le_tsum hlevel) ?_
+  refine le_trans (tsum_le_tsum hlevel) ?_
   have hgeo : (∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (c + 2))
       = (2 : ℝ≥0∞)⁻¹ ^ 2 * ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ c := by
     rw [← ENNReal.tsum_mul_left]

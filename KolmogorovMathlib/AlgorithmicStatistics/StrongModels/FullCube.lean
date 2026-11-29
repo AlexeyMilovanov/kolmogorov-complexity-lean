@@ -65,7 +65,7 @@ theorem fullCube_isStrongSetModel_const
     have hp :=
       cylinderModelDecompressor_produces x.length [] x (by simp) hx
     convert hp using 1
-    all_goals simp [cylinder]
+    simp [cylinder]
   unfold IsStrongSetModel
   calc
     totalCondK T (codedUniformOn (stringsOfLength x.length)

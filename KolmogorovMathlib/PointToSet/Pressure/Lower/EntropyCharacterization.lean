@@ -79,7 +79,7 @@ private lemma antitone_residenceContentLimit (T : X → X) (Z : Set X) (r : ℝ)
   refine iSup_mono fun δ => iSup_mono fun _ => ?_
   unfold residenceContent
   refine iInf_mono fun J => iInf_mono fun U => iInf_mono fun _ => ?_
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro j
   simp only [ite_exponent_zero_eq_rpow]
   exact ENNReal.rpow_le_rpow_of_exponent_ge (residenceSize_le_one T r (U j)) hst
@@ -93,7 +93,7 @@ private lemma antitone_lowerContentLimit_zero_potential (T : X → X) (Z : Set X
   unfold lowerContent
   refine iInf_mono fun C => iInf_mono fun _ => ?_
   unfold bowenCoverCost
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro j
   apply mul_le_mul_left
   exact ENNReal.rpow_le_rpow_of_exponent_le (by norm_num)
@@ -184,7 +184,7 @@ private lemma residenceContent_le_lowerContent
       iInf_le_of_le C.index (iInf_le_of_le U (iInf_le_of_le hU le_rfl))
     _ ≤ bowenCoverCost T (fun _ => 0) .centered s (r / 2) C := by
       unfold bowenCoverCost
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro j
       simp only [ite_exponent_zero_eq_rpow,
         pressureBallWeight, birkhoffSum, Finset.sum_const_zero, ENNReal.rpow_zero, mul_one]
@@ -272,7 +272,7 @@ private lemma lowerContent_le_residenceContent_add
   have hbudget : ∑' j : J, ε j ≤ η := by
     calc
       ∑' j : J, ε j ≤ ∑' k : ℕ, η * (2⁻¹ : ℝ≥0∞) ^ (k + 1) :=
-        ENNReal.tsum_comp_le_tsum_of_injective
+        tsum_comp_le_tsum_of_injective
           (f := fun j : J => (j : ℕ)) Subtype.val_injective
           (fun k : ℕ => η * (2⁻¹ : ℝ≥0∞) ^ (k + 1))
       _ = η := by
@@ -287,9 +287,9 @@ private lemma lowerContent_le_residenceContent_add
       unfold bowenCoverCost
       simp only [pressureBallWeight, birkhoffSum, Finset.sum_const_zero,
         ENNReal.rpow_zero, mul_one]
-      exact ENNReal.tsum_le_tsum hc
+      exact tsum_le_tsum hc
     _ = (∑' j : J, if s = 0 then 1 else residenceSize T r (U j) ^ s) + ∑' j : J, ε j := by
-      simp only [ite_exponent_zero_eq_rpow, ENNReal.tsum_add]
+      simp only [ite_exponent_zero_eq_rpow, tsum_add]
     _ ≤ (∑' j : J, if s = 0 then 1 else residenceSize T r (U j) ^ s) + η :=
       add_le_add le_rfl hbudget
 
@@ -423,7 +423,7 @@ private lemma oracleNatComplexity_le_of_finiteMass_cover
     (P : Presentation X) (T : X → X) (A : Set ℕ) (a : ℝ)
     (E : Set (ℕ × ℕ × ℕ))
     (hmass : nullPressureMass P T (fun _ => 0) a E < ⊤)
-    (hRE : IsREIn A E) (t : ℚ) (ht : a ≤ (t : ℝ)) :
+    (hRE : IsREIn A (· ∈ E)) (t : ℚ) (ht : a ≤ (t : ℝ)) :
     ∃ c : ℕ, ∀ z ∈ E,
       (oracleNatComplexity A z.1 : ℝ) ≤ (t : ℝ) * z.2.1 + c := by
   classical
@@ -456,9 +456,9 @@ private lemma oracleNatComplexity_le_of_finiteMass_cover
     calc
       (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w.val)) ≤
           ∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-a * (f w).val.2.1) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
       _ ≤ ∑' z : E, (2 : ℝ≥0∞) ^ (-a * z.val.2.1) :=
-        ENNReal.tsum_comp_le_tsum_of_injective hf
+        tsum_comp_le_tsum_of_injective hf
           (fun z : E => (2 : ℝ≥0∞) ^ (-a * z.val.2.1))
       _ = nullPressureMass P T (fun _ => 0) a E := by
         simp only [nullPressureMass, birkhoffSum, Finset.sum_const_zero, add_zero]
@@ -543,7 +543,7 @@ private theorem orbitComplexities_fst_le_of_isNullPressureCover
     (A : Set ℕ) (Z : Set X) (a : ℝ) (ha : 0 ≤ a)
     (E : Set (ℕ × ℕ × ℕ))
     (hE : IsNullPressureCover P T (fun _ => 0) 0 Z a E)
-    (hRE : IsREIn A E) (x : X) (hx : x ∈ Z) :
+    (hRE : IsREIn A (· ∈ E)) (x : X) (hx : x ∈ Z) :
     (orbitComplexities P T A x).1 ≤ ENNReal.ofReal a := by
   apply ENNReal.le_of_forall_pos_le_add
   intro ε hε _
@@ -571,7 +571,7 @@ relative to every oracle, using only rational arithmetic and the enumerable stri
 complexity cut. -/
 private lemma isREIn_lowerPressureThreshold_zero_potential
     (P : Presentation X) (T : X → X) (A : Set ℕ) (s : ℚ) :
-    IsREIn A (lowerPressureThreshold P T (fun _ => 0) 0 A s) := by
+    IsREIn A (· ∈ lowerPressureThreshold P T (fun _ => 0) 0 A s) := by
   have hE : lowerPressureThreshold P T (fun _ => 0) 0 A s =
       {t : ℕ × ℕ × ℕ | 1 ≤ t.2.1 ∧
         (oracleComplexity A (pairCode (natBits t.1)
@@ -627,7 +627,7 @@ private lemma nullPressureMass_lowerPressureThreshold_le_one
     let U := optimalOraclePrefix A
     have hU := exists_optimalOraclePrefix_spec A
     have hk : (∑' w : BitString, complexityWeight (KP U w [])) ≤ 1 :=
-      (ENNReal.tsum_le_tsum fun w => complexityWeight_KP_le_aprioriMeasure U w []).trans
+      (tsum_le_tsum fun w => complexityWeight_KP_le_aprioriMeasure U w []).trans
         (tsum_aprioriMeasure_le_one U [] hU.2.1)
     have hw (w : BitString) :
         ((2 : ℝ≥0∞)⁻¹) ^ (oracleComplexity A w : ℝ) =
@@ -643,15 +643,16 @@ private lemma nullPressureMass_lowerPressureThreshold_le_one
         (2 : ℝ≥0∞) ^ (-(s : ℝ) * t.val.2.1)) ≤
         ∑' t : lowerPressureThreshold P T (fun _ => 0) 0 A s,
           ((2 : ℝ≥0∞)⁻¹) ^ (oracleComplexity A (e t.val) : ℝ) := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro t
+      dsimp only
       have ht : (oracleComplexity A (e t.val) : ℝ) < (s : ℝ) * t.val.2.1 := by
         simpa only [lowerPressureThreshold, Set.mem_ofPred_eq, birkhoffSum,
           Finset.sum_const_zero, sub_zero] using t.property.2.2
       rw [ENNReal.inv_rpow, ← ENNReal.rpow_neg]
       exact ENNReal.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
     _ ≤ ∑' w : BitString, ((2 : ℝ≥0∞)⁻¹) ^ (oracleComplexity A w : ℝ) :=
-      ENNReal.tsum_comp_le_tsum_of_injective
+      tsum_comp_le_tsum_of_injective
         (f := fun t : lowerPressureThreshold P T (fun _ => 0) 0 A s => e t.val)
         (he.comp Subtype.val_injective)
         (fun w => ((2 : ℝ≥0∞)⁻¹) ^ (oracleComplexity A w : ℝ))
@@ -703,7 +704,7 @@ private theorem exists_isREIn_isNullPressureCover_of_lt
       ENNReal.ofReal (s : ℝ)) :
     ∃ E : Set (ℕ × ℕ × ℕ),
       IsNullPressureCover P T (fun _ => 0) 0 Z (s : ℝ) E ∧
-      IsREIn A E := by
+      IsREIn A (· ∈ E) := by
   refine ⟨lowerPressureThreshold P T (fun _ => 0) 0 A s, ⟨?_, ?_, ?_⟩,
     isREIn_lowerPressureThreshold_zero_potential P T A s⟩
   · intro t ht

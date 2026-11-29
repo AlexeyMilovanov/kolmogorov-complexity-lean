@@ -522,7 +522,7 @@ lemma tsum_wemit_le {α : ℝ} (hα : 0 ≤ α) {a : ℕ → ℕ}
     (∑' j, (wemit a E N m j).elim 0 (fun x => uniformMeasure (cantorCylinder x) ^ α))
       ≤ (2 : ℝ≥0∞)⁻¹ ^ N m := by
   classical
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun S => ?_
   set f : BitString → ℝ≥0∞ := fun x => uniformMeasure (cantorCylinder x) ^ α with hf
   set T := S.sup (fun j => (Nat.unpair j).2) with hT
@@ -691,7 +691,7 @@ lemma exists_wtest_true {α : ℝ} (hα : 0 < α) {a : ℕ → ℕ}
         rw [Finset.mul_sum]
     _ ≤ 4 * ∑' k, ((E m k).elim 0 (fun x => uniformMeasure (cantorCylinder x) ^ α)) := by
         gcongr
-        exact ENNReal.sum_le_tsum _
+        exact sum_le_tsum _
     _ ≤ 4 * ((2 : ℝ≥0∞)⁻¹ ^ (N m + 3)) := by
         gcongr
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ N m := hfinal
@@ -824,12 +824,12 @@ theorem exists_universal_alphaTest_real_raw (α : ℝ) (hα : 0 < α)
             (Nat.unpair (Nat.pairEquiv p)).2).elim 0
               (fun x => uniformMeasure (cantorCylinder x) ^ α) = _
         rw [h]
-    rw [hre, ENNReal.tsum_prod (f := fun c k => (T (Nat.pair (ratCode ε) c) k).elim 0
+    rw [hre, tsum_prod (f := fun c k => (T (Nat.pair (ratCode ε) c) k).elim 0
       (fun x => uniformMeasure (cantorCylinder x) ^ α))]
     calc (∑' (c : ℕ) (k : ℕ), (T (Nat.pair (ratCode ε) c) k).elim 0
             (fun x => uniformMeasure (cantorCylinder x) ^ α))
         ≤ ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (ε.den + c + 1) := by
-          refine ENNReal.tsum_le_tsum fun c => ?_
+          refine tsum_le_tsum fun c => ?_
           have h1 := hTweight (Nat.pair (ratCode ε) c)
           rwa [uaLevel_pair] at h1
       _ = (2 : ℝ≥0∞)⁻¹ ^ ε.den := tsum_inv_two_pow_shift ε.den

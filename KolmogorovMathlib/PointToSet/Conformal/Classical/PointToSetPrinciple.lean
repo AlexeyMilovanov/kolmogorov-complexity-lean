@@ -212,7 +212,7 @@ private lemma tsum_inv_pow_oraclePairComplexity_le_one (A : Set ℕ) :
   let U := optimalOraclePrefix A
   have hprefix : IsPrefixMachine U := (exists_optimalOraclePrefix_spec A).2.1
   have hstr : (∑' w : BitString, complexityWeight (KP U w [])) ≤ 1 :=
-    (ENNReal.tsum_le_tsum (fun w ↦ complexityWeight_KP_le_aprioriMeasure U w [])).trans
+    (tsum_le_tsum (fun w ↦ complexityWeight_KP_le_aprioriMeasure U w [])).trans
       (tsum_aprioriMeasure_le_one U [] hprefix)
   have hinj : Function.Injective (fun p : ℕ × ℕ ↦ pairCode (natBits p.1) (natBits p.2)) := by
     intro p q hpq
@@ -226,7 +226,7 @@ private lemma tsum_inv_pow_oraclePairComplexity_le_one (A : Set ℕ) :
     rw [← complexityWeight_coe, oraclePrefixComplexity_coe]
     rfl
   simp_rw [heq]
-  exact (ENNReal.tsum_comp_le_tsum_of_injective hinj
+  exact (tsum_comp_le_tsum_of_injective hinj
     (fun w ↦ complexityWeight (KP U w []))).trans hstr
 
 /-- The `M` indices below `M` fit into a block of `log₂ M + 1` bits whose total Kraft mass is at
@@ -275,9 +275,9 @@ private lemma exists_oracle_natComplexity_le_header_add_log (F : ℕ → ℕ →
     unfold oracleRequestMass
     rw [← e.tsum_eq]
     simp only [req, Equiv.symm_apply_apply]
-    rw [ENNReal.tsum_prod']
+    rw [tsum_prod']
     refine le_trans ?_ (tsum_inv_pow_oraclePairComplexity_le_one ∅)
-    refine ENNReal.tsum_le_tsum fun p ↦ ?_
+    refine tsum_le_tsum fun p ↦ ?_
     have hrow : (∑' x : ℕ, (R (p, x)).elim 0 (fun r ↦ (2 : ℝ≥0∞)⁻¹ ^ r.2)) =
         (F p.1 p.2).card * (2 : ℝ≥0∞)⁻¹ ^
           (oraclePairComplexity ∅ p.1 p.2 + (Nat.log2 (F p.1 p.2).card + 1)) := by

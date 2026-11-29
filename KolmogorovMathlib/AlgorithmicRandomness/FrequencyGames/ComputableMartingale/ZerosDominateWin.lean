@@ -707,7 +707,8 @@ private lemma exists_computable_wins_zerosDominate_wins_caseB (w : CantorSeq)
     have h3 := hw i
     omega
   have hT : {i | t ≤ i ∧ zerosCount w i - onesCount w i = l}.Infinite :=
-    (hinf.sdiff (Set.finite_Iio t)).mono (fun i hi => ⟨by simpa using hi.2, hi.1⟩)
+    Set.Infinite.mono (s := {i | zerosCount w i - onesCount w i = l} \ Set.Iio t)
+      (fun i hi => ⟨by simpa using hi.2, hi.1⟩) (hinf.sdiff (Set.finite_Iio t))
   obtain ⟨K, hK⟩ := exists_nat_gt (C * 2 ^ (t + l + 3))
   obtain ⟨s, hs, hcard⟩ := hT.exists_subset_card_eq K
   obtain ⟨n0, hn0⟩ := Finset.exists_nat_subset_range s

@@ -18,6 +18,10 @@ have no real zero. The `InfiniteEntropy` module exports this counterexample toge
 the finite-alphabet calculations.
 -/
 
+-- The statements quantify over an arbitrary metric space structure on `ℕ → ℕ`
+-- (a concrete type), which is exactly what the counterexample needs.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.PointToSet
 open scoped ENNReal
 open Filter Topology MeasureTheory
@@ -715,11 +719,11 @@ private lemma upperPressure_baire_shift_eq_top
           Real.tendsto_logb_atTop (by norm_num)
       have h2 : Filter.Tendsto (fun (x : ℝ) ↦ x - s) Filter.atTop Filter.atTop :=
           Filter.tendsto_atTop_add_const_right Filter.atTop (-s) Filter.tendsto_id
-      exact Filter.Tendsto.comp h2 h1
+      exact (Filter.Tendsto.comp h2 h1 :)
     have h_nat : Filter.Tendsto (fun m : ℕ ↦ (m : ℝ)) Filter.atTop Filter.atTop :=
         tendsto_natCast_atTop_atTop
     have h_comp : Filter.Tendsto (fun m : ℕ ↦ Real.logb 2 (m : ℝ) - s) Filter.atTop Filter.atTop
-        := Filter.Tendsto.comp h_logb h_nat
+        := (Filter.Tendsto.comp h_logb h_nat :)
     have h_ev := Filter.Tendsto.eventually h_comp (Filter.eventually_gt_atTop M)
     have h_ev_ge := Filter.Eventually.and h_ev (Filter.eventually_ge_atTop 2)
     have h_f : Filter.Frequently (fun m : ℕ ↦ M < Real.logb 2 m - s ∧ 2 ≤ m) Filter.atTop :=

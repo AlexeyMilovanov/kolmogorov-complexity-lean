@@ -115,7 +115,7 @@ private lemma tsum_ite_oracleNatComplexity_lt_le (A : Set ℕ) {a : ℝ} (ha : 0
         _ ≤ _ := by gcongr
     · exact bot_le
   calc
-    _ ≤ ∑' i, 2 ^ a * 2⁻¹ ^ oracleNatComplexity A i := ENNReal.tsum_le_tsum hterm
+    _ ≤ ∑' i, 2 ^ a * 2⁻¹ ^ oracleNatComplexity A i := tsum_le_tsum hterm
     _ = 2 ^ a * ∑' i, 2⁻¹ ^ oracleNatComplexity A i := ENNReal.tsum_mul_left
     _ ≤ 2 ^ a * 1 := by gcongr; exact oracle_kraft A
     _ = 2 ^ a := mul_one _
@@ -128,8 +128,8 @@ private lemma idealDyadicCoverCost_oracleNatComplexity_lt_le (A : Set ℕ) {s : 
         {a : ℕ × ℕ | M ≤ a.2 ∧ (oracleNatComplexity A a.1 : ℝ) < s * a.2} ≤
       ∑' r : ℕ, if M ≤ r then ((2 : ℝ≥0∞) ^ (s - t)) ^ r else 0 := by
   rw [idealDyadicCoverCost, tsum_subtype _ (fun a : ℕ × ℕ ↦ (2 : ℝ≥0∞) ^ (-t * (a.2 : ℝ))),
-    ENNReal.tsum_prod', ENNReal.tsum_comm]
-  refine ENNReal.tsum_le_tsum fun r ↦ ?_
+    tsum_prod', tsum_comm]
+  refine tsum_le_tsum fun r ↦ ?_
   by_cases hM : M ≤ r
   · have hterm : ∀ i : ℕ, Set.indicator
         {a : ℕ × ℕ | M ≤ a.2 ∧ (oracleNatComplexity A a.1 : ℝ) < s * a.2}
@@ -273,7 +273,7 @@ private lemma exists_idealDyadicCovers_with_summable_cost (P : Presentation X) (
   calc
     (∑' M : ℕ, idealDyadicCoverCost s (E M)) ≤
         ∑' M : ℕ, ENNReal.ofReal ((2 : ℝ)⁻¹ ^ (M + 1)) :=
-      ENNReal.tsum_le_tsum fun M ↦ (hE M).2.le
+      tsum_le_tsum fun M ↦ (hE M).2.le
     _ = ∑' M : ℕ, (2⁻¹ : ℝ≥0∞) ^ (M + 1) := by
       congr 1
       ext M
@@ -302,13 +302,11 @@ private lemma exists_oracle_bounding_cover_complexity
     unfold oracleRequestMass
     rw [← e.tsum_eq]
     simp only [req, Equiv.symm_apply_apply]
-    rw [ENNReal.tsum_prod']
-    apply ENNReal.tsum_le_tsum
-    intro M
+    rw [tsum_prod']
+    refine tsum_le_tsum fun M ↦ ?_
     unfold idealDyadicCoverCost
     rw [tsum_subtype (E M) (fun a : ℕ × ℕ ↦ (2 : ℝ≥0∞) ^ (-s * (a.2 : ℝ)))]
-    apply ENNReal.tsum_le_tsum
-    intro a
+    refine tsum_le_tsum fun a ↦ ?_
     by_cases ha : a ∈ E M
     · simp only [R, ha, ↓reduceIte, Option.elim_some, Set.indicator_of_mem ha]
       calc

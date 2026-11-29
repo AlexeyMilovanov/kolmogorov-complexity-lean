@@ -161,7 +161,7 @@ lemma grayCharged_filter_index_card {n b : Nat}
           fun j : Fin slots.length => roots.get j = i).card := by
             rw [hfilters]
     _ = roots.toList.count i :=
-      Fin.card_filter_univ_eq_vector_get_eq_count i roots
+      (List.Vector.count_toList i roots).symm
     _ = (slots.filter fun s => decide (s.1 = i)).length := by
       dsimp [roots]
       rw [List.count_eq_countP, List.countP_eq_length_filter,

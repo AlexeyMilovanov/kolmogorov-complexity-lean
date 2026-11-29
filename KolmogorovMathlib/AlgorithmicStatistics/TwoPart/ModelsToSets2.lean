@@ -110,7 +110,7 @@ theorem bitString_mem_primrec :
     Primrec₂ (fun (a : BitString) (l : List BitString) => decide (a ∈ l)) := by
   have h_eq : Primrec₂ (fun (a b : BitString) => decide (a = b)) := by
     convert Primrec.eq
-    any_goals exact BitString
+    on_goal 2 => exact BitString
     · convert Iff.rfl
       exact primrecRel_iff_primrec_decide
   refine (list_any_primrec (f := fun q : BitString × List BitString => q.2)

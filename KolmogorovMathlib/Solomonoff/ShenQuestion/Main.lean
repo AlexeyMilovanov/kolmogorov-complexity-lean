@@ -92,7 +92,7 @@ theorem shen_negative (Q : BitString → BitString → ℝ≥0∞)
 /-- Values of a semimeasure are finite (each value is bounded by the total mass `≤ 1`). -/
 theorem shenF_semimeasure_ne_top {m : BitString → ℝ≥0∞} (hm : IsSemimeasure m)
     (x : BitString) : m x ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (ENNReal.le_tsum x) hm)
+  ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (le_tsum m x) hm)
 
 /-- Corollary: no finite constant `C` bounds `f` by `C · m`: for every `C ≠ ⊤` there is `x`
 with `C · m(x) < f(x)`. -/

@@ -131,7 +131,7 @@ lemma tsum_eq_top_of_infinite_ge {f : ℕ → ℝ≥0∞} {c : ℝ≥0∞} (hc :
   have h1 : (N * m : ℕ) • c ≤ ∑ k ∈ t, f k := by
     rw [← htcard]
     exact Finset.card_nsmul_le_sum t f c (fun k hk => hge k (htsub hk))
-  have h2 : (∑ k ∈ t, f k) ≤ ∑' k, f k := ENNReal.sum_le_tsum t
+  have h2 : (∑ k ∈ t, f k) ≤ ∑' k, f k := sum_le_tsum t
   have h3 : (N : ℝ≥0∞) ≤ (N * m : ℕ) • c := by
     rw [nsmul_eq_mul]
     push_cast
@@ -190,7 +190,7 @@ theorem isInfinitelyCoveredCover_of_isEffectiveAlphaNull {α : ℝ} (hα : 0 < �
       have hgeo : (∑' j : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ (j + 1)) = 1 := by
         simpa using tsum_inv_two_pow_shift 0
       rw [hsplit, ← hgeo]
-      exact ENNReal.tsum_le_tsum hlevel
+      exact tsum_le_tsum hlevel
     have hq : (((2 : ℝ≥0∞)⁻¹) ^ α) < 1 := ENNReal.rpow_lt_one (by norm_num) hα
     have hpadsum : (∑' m, intervalAlphaMass α (pad m)) ≠ ⊤ := by
       have hval : ∀ m, intervalAlphaMass α (pad m) = (((2 : ℝ≥0∞)⁻¹) ^ α) ^ m := by
@@ -202,8 +202,8 @@ theorem isInfinitelyCoveredCover_of_isEffectiveAlphaNull {α : ℝ} (hα : 0 < �
       refine ENNReal.inv_ne_top.2 ?_
       intro hzero
       exact absurd (tsub_eq_zero_iff_le.1 hzero) (not_le.2 hq)
-    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hbound)
-    rw [ENNReal.tsum_add]
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hbound)
+    rw [tsum_add]
     exact ENNReal.add_ne_top.2 ⟨ne_top_of_le_ne_top ENNReal.one_ne_top hEsum, hpadsum⟩
   · -- every point of `A` is covered infinitely often
     intro w hw
@@ -240,7 +240,7 @@ theorem isEffectiveAlphaNull_of_isInfinitelyCoveredCover {r : ℝ} (hr : 0 < r) 
   have hspos : (0 : ℝ) < (s : ℝ) := lt_trans hr hs1
   have hsposQ : (0 : ℚ) < s := by exact_mod_cast hspos
   have hsum_s : (∑' k, intervalAlphaMass ((s : ℚ) : ℝ) (I k)) ≠ ⊤ :=
-    ne_top_of_le_ne_top hsum (ENNReal.tsum_le_tsum (fun k => intervalAlphaMass_mono hs1.le (I k)))
+    ne_top_of_le_ne_top hsum (tsum_le_tsum (fun k => intervalAlphaMass_mono hs1.le (I k)))
   obtain ⟨B, hB⟩ : ∃ B : ℕ, (∑' k, intervalAlphaMass ((s : ℚ) : ℝ) (I k)) ≤ (2 : ℝ≥0∞) ^ B := by
     obtain ⟨N, hN⟩ := ENNReal.exists_nat_gt hsum_s
     refine ⟨N, le_of_lt (lt_of_lt_of_le hN ?_)⟩
@@ -353,7 +353,7 @@ theorem isEffectiveAlphaNull_of_isInfinitelyCoveredCover {r : ℝ} (hr : 0 < r) 
       calc (∑' k, coverAlphaMass ((r' : ℚ) : ℝ)
               (bif decide (L ε ≤ (I k).length) then some (I k) else none))
           ≤ ∑' k, intervalAlphaMass ((s : ℚ) : ℝ) (I k)
-              * ((2 : ℝ≥0∞)⁻¹) ^ (alphaFloor (r' - s) (L ε)) := ENNReal.tsum_le_tsum hterm
+              * ((2 : ℝ≥0∞)⁻¹) ^ (alphaFloor (r' - s) (L ε)) := tsum_le_tsum hterm
         _ = (∑' k, intervalAlphaMass ((s : ℚ) : ℝ) (I k))
               * ((2 : ℝ≥0∞)⁻¹) ^ (alphaFloor (r' - s) (L ε)) := ENNReal.tsum_mul_right
         _ ≤ (2 : ℝ≥0∞) ^ B * ((2 : ℝ≥0∞)⁻¹) ^ (ε.den + B + 1) :=

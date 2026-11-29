@@ -169,12 +169,12 @@ private lemma exists_slice_of_countable_covers (D : PressureData X) (p q k : ℕ
     rw [hslice n hn]
     calc
       _ ≤ ∑' y : F n, (2 : ℝ≥0∞) ^ birkhoffSum D.T D.φ n (D.presentation.ι (g n hn y)) :=
-        ENNReal.tsum_le_tsum_comp_of_surjective
+        tsum_le_tsum_comp_of_surjective
           (Set.rangeFactorization_surjective (f := g n hn))
           (fun i : Set.range (g n hn) ↦
             (2 : ℝ≥0∞) ^ birkhoffSum D.T D.φ n (D.presentation.ι i))
       _ ≤ ∑' y : F n, (2 : ℝ≥0∞) ^ ((n : ℝ) * D.ω q) *
-          (2 : ℝ≥0∞) ^ birkhoffSum D.T D.φ n y := ENNReal.tsum_le_tsum hweight
+          (2 : ℝ≥0∞) ^ birkhoffSum D.T D.φ n y := tsum_le_tsum hweight
       _ = _ := ENNReal.tsum_mul_left
 
 /-- A set `Y` whose centered upper capacity at radius `r_q` is below `a` is covered, at every
@@ -281,7 +281,7 @@ private lemma partitionSum_netSlice_le (D : PressureData X) (E : Set (ℕ × ℕ
     obtain ⟨i, hi, hx⟩ := hx n hn
     exact Set.mem_iUnion₂.mpr ⟨D.presentation.ι i, ⟨i, hi, rfl⟩, hx⟩
   · dsimp [partitionCoverCost, pressureBallWeight]
-    exact ENNReal.tsum_le_tsum_comp_of_surjective Set.imageFactorization_surjective
+    exact tsum_le_tsum_comp_of_surjective Set.imageFactorization_surjective
       (fun y : F ↦ (2 : ℝ≥0∞) ^ birkhoffSum D.T D.φ n y)
 
 /-- A net slice has centered upper capacity at most the exponent of the net. -/
@@ -369,7 +369,7 @@ Blueprint node `pressure:effective-upper`. -/
 theorem effectiveUpperPressure_exists_net (D : PressureData X) (A : Set ℕ) (Z : Set X)
     (s : ℝ)
     (hs : effectiveUpperPressure D.presentation D.T D.φ D.p₀ A Z < (s : EReal)) :
-    ∃ E, IsUniformPressureNet D.presentation D.T D.φ D.p₀ Z s E ∧ IsREIn A E := by
+    ∃ E, IsUniformPressureNet D.presentation D.T D.φ D.p₀ Z s E ∧ IsREIn A (· ∈ E) := by
   unfold effectiveUpperPressure at hs
   obtain ⟨s', hs'⟩ := iInf_lt_iff.mp hs
   obtain ⟨E, hE⟩ := iInf_lt_iff.mp hs'
@@ -400,12 +400,12 @@ private lemma uniformPressureSum_upperPressureThreshold_le (D : PressureData X) 
           div_eq_mul_inv, ENNReal.inv_pow]
   calc
     _ ≤ ∑' i : S, (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * (2⁻¹ : ℝ≥0∞) ^ oracleNatComplexity A i :=
-      ENNReal.tsum_le_tsum hweight
+      tsum_le_tsum hweight
     _ = (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * ∑' i : S, (2⁻¹ : ℝ≥0∞) ^ oracleNatComplexity A i :=
       ENNReal.tsum_mul_left
     _ ≤ (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * 1 := by
       gcongr
-      exact (ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+      exact (tsum_comp_le_tsum_of_injective Subtype.val_injective
         fun i ↦ (2⁻¹ : ℝ≥0∞) ^ oracleNatComplexity A i).trans (oracle_kraft A)
     _ = _ := mul_one _
 

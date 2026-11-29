@@ -54,9 +54,9 @@ theorem tsum_pairMarginal_le_one (M : Map) (z : BitString) (hM : IsPrefixMachine
   calc
     (∑' x : BitString, pairMarginal M x z)
         = ∑' p : BitString × BitString, aprioriMeasure M (pairCode p.1 p.2) z :=
-      (ENNReal.tsum_prod (f := fun x y => aprioriMeasure M (pairCode x y) z)).symm
+      (tsum_prod (f := fun x y => aprioriMeasure M (pairCode x y) z)).symm
     _ ≤ ∑' out : BitString, aprioriMeasure M out z :=
-      ENNReal.tsum_comp_le_tsum_of_injective pairCode_injective
+      tsum_comp_le_tsum_of_injective pairCode_injective
         (fun out => aprioriMeasure M out z)
     _ ≤ 1 := tsum_aprioriMeasure_le_one M z hM
 
@@ -65,7 +65,7 @@ summation, hence termwise bounded by the total). -/
 theorem pairMarginal_ne_top (M : Map) (x z : BitString) (hM : IsPrefixMachine M) :
     pairMarginal M x z ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top
-    (le_trans (ENNReal.le_tsum (f := fun x => pairMarginal M x z) x)
+    (le_trans (le_tsum (fun x => pairMarginal M x z) x)
       (tsum_pairMarginal_le_one M z hM))
 
 /-! ### The scaled section semimeasure

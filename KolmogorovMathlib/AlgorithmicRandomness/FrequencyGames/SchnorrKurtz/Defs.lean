@@ -334,9 +334,9 @@ lemma not_isSchnorrRandom_iff_exists_series_totalize {π : Measure CantorSeq}
           simp [g, hfi, coverMass]
     calc
       ∑' i, cantorMass π (g n i) ≤ ∑' i, (coverMass π (f n i) + 2 * dyadicValue 1 (n + i)) := by
-        exact ENNReal.tsum_le_tsum hterm
+        exact tsum_le_tsum hterm
       _ = ∑' i, coverMass π (f n i) + ∑' i, 2 * dyadicValue 1 (n + i) := by
-        apply ENNReal.tsum_add
+        apply tsum_add
       _ ≤ dyadicValue 1 n + ∑' i, 2 * dyadicValue 1 (n + i) := by
         have H1 := hf_bound n
         exact add_le_add H1 le_rfl
@@ -435,11 +435,11 @@ private lemma not_isSchnorrRandom_iff_exists_series_tail_bound
   
   have h_sum : ∑' i, cantorMass π (g n (m + i)) ≤ ∑' i, (coverMass π (f n (m + i)) + 2 * dyadicValue
       1 (n + m + i)) := by
-    exact ENNReal.tsum_le_tsum h_bound
+    exact tsum_le_tsum h_bound
   
   have h_sum_split : ∑' i, (coverMass π (f n (m + i)) + 2 * dyadicValue 1 (n + m + i)) =
       (∑' i, coverMass π (f n (m + i))) + (∑' i, 2 * dyadicValue 1 (n + m + i)) := by
-    exact ENNReal.tsum_add
+    exact tsum_add
   rw [h_sum_split] at h_sum
   
   have h_sum2 : ∑' i, cantorMass π (g n (m + i)) ≤ dyadicValue 1 (k + 2) + ∑' i, 2 * dyadicValue 1
@@ -617,13 +617,13 @@ private lemma not_isSchnorrRandom_iff_exists_series_sound
       (∑' i, coverMass π (f n (m + i))) = ∑' i, coverMass π (f n i) := by
     simpa only [Nat.add_comm] using
       (Summable.sum_add_tsum_nat_add' (f := fun i => coverMass π (f n i))
-        (k := m) ENNReal.summable)
+        (k := m) CompleteLattice.summable)
   have hprefix : (∑ i ∈ Finset.range m, coverMass π (f n i)) ≠ ⊤ :=
     ne_top_of_le_ne_top htotal (by rw [← hsplit]; exact le_self_add)
   have htail : (∑' i, coverMass π (f n (m + i))) ≠ ⊤ :=
     ne_top_of_le_ne_top htotal (by rw [← hsplit]; exact le_add_self)
   have hterm : ∀ i, coverMass π (f n i) ≠ ⊤ :=
-    fun i => ne_top_of_le_ne_top htotal (ENNReal.le_tsum (f := fun j => coverMass π (f n j)) i)
+    fun i => ne_top_of_le_ne_top htotal (le_tsum (f :=fun j => coverMass π (f n j)) i)
   have hreal := congrArg ENNReal.toReal hsplit
   rw [ENNReal.toReal_add hprefix htail, ENNReal.toReal_sum (fun i _ => hterm i)] at hreal
   -- At precision R, the accumulated prefix error is at most 2^(-(k + 6)).
@@ -692,7 +692,7 @@ private lemma not_isSchnorrRandom_iff_exists_series_complete_tail_bound
     have H : ∑' i, coverMass π (f n (m + i)) ≠ ∞ :=
         ne_top_of_le_ne_top (by dsimp [dyadicValue]; exact ENNReal.div_ne_top
                                   (ENNReal.natCast_ne_top 1) (by norm_num)) h_tail
-    exact ENNReal.ne_top_of_tsum_ne_top H a
+    exact ne_top_of_tsum_ne_top H a
   rw [← h_toReal_tsum]
   rw [h_dyad] at ht
   exact ht
@@ -736,7 +736,7 @@ private lemma not_isSchnorrRandom_iff_exists_series_complete
     have hdy : dyadicValue 1 n ≠ ⊤ := by
       dsimp [dyadicValue]
       exact ENNReal.div_ne_top (ENNReal.natCast_ne_top 1) (by norm_num)
-    exact ENNReal.ne_top_of_tsum_ne_top (ne_top_of_le_ne_top hdy (hf_bound n)) x
+    exact ne_top_of_tsum_ne_top (ne_top_of_le_ne_top hdy (hf_bound n)) x
   have H_final : (q (n, k + 6) : ℝ) <
       ((not_isSchnorrRandom_iff_exists_series_A a f n m
       (k + 6 + m) : ℝ) / (2 ^ (k + 6 + m))) + 2 ^ (m + 3) / (2 ^ (k + 6 + m) : ℝ) := by

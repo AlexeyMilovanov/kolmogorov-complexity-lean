@@ -60,7 +60,7 @@ private lemma partitionSum_supremum_le_mul_centered (D : PressureData X) (Y : Se
   refine iInf_mono fun _ => ?_
   unfold partitionCoverCost
   rw [← ENNReal.tsum_mul_right]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro y
   dsimp [pressureBallWeight]
   apply iSup₂_le
@@ -246,7 +246,7 @@ theorem exists_partitionSum_approximation_pos (D : PressureData X) (w : Pressure
   refine le_iInf fun F => le_iInf fun hF => ?_
   obtain ⟨y, hyF, hxy⟩ : ∃ y ∈ F, x ∈ bowenBall D.T n y (dyadicRadius p) := by
     simpa only [Set.mem_iUnion, exists_prop] using hF.2 hx
-  refine le_trans ?_ (ENNReal.le_tsum
+  refine le_trans ?_ (le_tsum
     (f := fun z : F => pressureBallWeight D.T D.φ w n z (dyadicRadius p)) ⟨y, hyF⟩)
   have hdist := recenter_bowen_cover_distortion D p hp n y x hxy
   have hωn : 0 ≤ (n : ℝ) * D.ω p := mul_nonneg (Nat.cast_nonneg n) (D.ω_pos p hp).le

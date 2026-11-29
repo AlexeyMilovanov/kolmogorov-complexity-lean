@@ -23,6 +23,10 @@ The finite covers with controlled diameter cost and the Bernoulli measure are al
 `NoBowenRoot` to compute Hausdorff dimension and construct the infinite-entropy counterexample.
 -/
 
+-- The statements quantify over an arbitrary metric space structure on `ℕ → ℕ`
+-- (a concrete type), which is exactly what the counterexample needs.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.PointToSet
 
 open scoped ENNReal
@@ -182,7 +186,7 @@ private lemma lowerContentLimit_finiteAlphabetSubsystem_pos [MetricSpace (ℕ �
       _ ≤ bowenCoverCost (fun y j ↦ y (j + 1)) (fun _ ↦ -s) .centered
           t (dyadicRadius k) C := by
         unfold bowenCoverCost
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro j
         have hmass :=
           outerMeasure_bowenBall_inter_le
@@ -428,7 +432,7 @@ private lemma outerMeasure_mul_le_partitionSum
     _ ≤ partitionCoverCost (fun y j ↦ y (j + 1)) (fun _ ↦ -s) .centered F n
         (dyadicRadius p) := by
       unfold partitionCoverCost
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro y
       have hbound : μ (B y.val) ≤ ((m : ℝ≥0∞) ^ (n + p))⁻¹ := by
         dsimp only [B]
@@ -472,7 +476,7 @@ private lemma partitionSum_finiteAlphabetSubsystem_le
       (⟨c w, Set.mem_range_self w⟩ : Set.range c)) := by
     rintro ⟨y, w, rfl⟩
     exact ⟨w, rfl⟩
-  apply (ENNReal.tsum_le_tsum_comp_of_surjective hsurj _).trans
+  apply (tsum_le_tsum_comp_of_surjective hsurj _).trans
   simp [pressureBallWeight, birkhoffSum, tsum_fintype, mul_comm]
 
 /-- A set of positive mass inside the subsystem has upper capacity at least

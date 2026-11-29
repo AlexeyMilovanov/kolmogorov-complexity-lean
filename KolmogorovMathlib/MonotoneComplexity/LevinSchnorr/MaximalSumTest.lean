@@ -54,7 +54,7 @@ theorem tsum_eq_tsum_sum_levelFinset (g : BitString → ℝ≥0∞) :
       g ((Equiv.sigmaFiberEquiv (fun x : BitString => x.length)) c) = g (c.2 : BitString) :=
     fun _ => rfl
   rw [← hfib, tsum_congr hsimp,
-    ENNReal.tsum_sigma (fun (n : ℕ) (x : {x : BitString // x.length = n}) => g (x : BitString))]
+    tsum_sigma (fun (n : ℕ) (x : {x : BitString // x.length = n}) => g (x : BitString))]
   refine tsum_congr fun n => ?_
   have hsub : (∑' x : {x : BitString // x.length = n}, g (x : BitString))
       = ∑' x : {x : BitString // x ∈ levelFinset n}, g (x : BitString) :=
@@ -294,6 +294,6 @@ theorem maximal_prefixSumRatio {μ : Measure CantorSeq} [IsFiniteMeasure μ]
     push_cast
     ring
   rw [hcast, hv_u w, prefixSumRatio, ← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun s => hbound _
+  exact tsum_le_tsum fun s => hbound _
 
 end Kolmogorov

@@ -28,6 +28,10 @@ is not in the family.
   `Family.ofClock`: the family given by a property within a time bound and a clock.
 -/
 
+-- The declarations below are parametrised by an arbitrary `[Family]` (a class with no variables);
+-- the assumption is deliberately local, since several families (`turing`, `turingE`, ...) coexist.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.RandomStrings
 
 /-- A family of clocked oracle machines, given by a clock function and a decidable property on

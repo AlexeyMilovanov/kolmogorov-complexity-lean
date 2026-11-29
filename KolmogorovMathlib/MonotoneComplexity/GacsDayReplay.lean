@@ -86,7 +86,7 @@ lemma selfPlay_ofFn (σ : ClientStrategy) (sms : ℕ → ServerMove) (t : ℕ) :
 lemma playClient_replayStrategy (σ : ClientStrategy) (sms : ℕ → ServerMove) (t : ℕ) :
     playClient (replayStrategy σ) sms t = playClient σ sms t := by
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | ind t ih =>
     cases t with
     | zero =>
       simp [playClient, replayStrategy, selfPlay, selfPlayAux]

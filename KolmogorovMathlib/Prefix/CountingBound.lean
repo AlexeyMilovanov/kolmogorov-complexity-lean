@@ -121,7 +121,7 @@ theorem tsum_finset_sum_comm (s : Finset BitString)
   induction s using Finset.induction with
   | empty => simp
   | insert a s ha ih =>
-      rw [Finset.sum_insert ha, ih, ← ENNReal.tsum_add]
+      rw [Finset.sum_insert ha, ih, ← tsum_add]
       simp [Finset.sum_insert ha]
 
 /-- **The length marginal is bounded by the length-projection machine's a priori
@@ -135,7 +135,7 @@ theorem lengthMarginal_le_aprioriMeasure_lenMap (U : Map) (n : ℕ) :
   rw [lengthMarginal]
   simp only [aprioriMeasure]
   rw [tsum_finset_sum_comm]
-  refine ENNReal.tsum_le_tsum (fun p => ?_)
+  refine tsum_le_tsum (fun p => ?_)
   by_cases hp : ∃ x ∈ stringsOfLength n, produces U p [] x
   · obtain ⟨x₀, hx₀mem, hx₀⟩ := hp
     have hx₀len : x₀.length = n := (mem_stringsOfLength n x₀).mp hx₀mem

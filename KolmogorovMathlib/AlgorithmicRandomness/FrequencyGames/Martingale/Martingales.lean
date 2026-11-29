@@ -429,7 +429,7 @@ private lemma exists_isMartingale_ge_of_isOpen_step1 {U : Set CantorSeq} {ε : �
     rw [ENNReal.div_le_iff h0 hT, one_mul]; exact hμ
   constructor
   show ν Set.univ = 1
-  simp only [ν, ν₁, ν₂, Measure.add_apply, Measure.smul_apply, Measure.restrict_apply_univ,
+  simp only [ν, ν₁, ν₂, add_apply, smul_apply, Measure.restrict_apply_univ,
     smul_eq_mul, measure_univ, mul_one]
   rw [one_div, mul_comm, ← div_eq_mul_inv]
   exact add_tsub_cancel_of_le hle
@@ -455,7 +455,7 @@ private lemma exists_isMartingale_ge_of_isOpen_step2 {U : Set CantorSeq} {ε : �
       (1 - μ U / ε') * μ (cantorCylinder x) := by
     have hr : (μ.restrict U) (cantorCylinder x) = μ (cantorCylinder x) := by
       rw [Measure.restrict_apply hmeas, Set.inter_eq_left.mpr hx]
-    simp only [ν, ν₁, ν₂, Measure.add_apply, Measure.smul_apply, smul_eq_mul, hr, one_div]
+    simp only [ν, ν₁, ν₂, add_apply, smul_apply, smul_eq_mul, hr, one_div]
   have hfin : μ (cantorCylinder x) ≠ ∞ := by
     change uniformMeasure (cantorCylinder x) ≠ ∞
     exact measure_ne_top _ _
@@ -528,7 +528,7 @@ theorem exists_isMartingale_ge_of_isOpen' {π : Measure CantorSeq} [IsProbabilit
     have hne_top : π U ≠ ∞ := measure_ne_top π U
     have h1 : ν Set.univ = 1 := by
       change ((π U)⁻¹ • (π.restrict U)) Set.univ = 1
-      rw [Measure.coe_smul, Pi.smul_apply, smul_eq_mul]
+      rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
       rw [Measure.restrict_apply MeasurableSet.univ]
       rw [Set.univ_inter]
       exact ENNReal.inv_mul_cancel hpos.ne' hne_top
@@ -555,8 +555,7 @@ theorem exists_isMartingale_ge_of_isOpen' {π : Measure CantorSeq} [IsProbabilit
       have h_int_zero : π (cantorCylinder x ∩ U) = 0 := le_antisymm h_le (zero_le)
       have h_ν_zero : massR ν x = 0 := by
         dsimp [massR, cantorMass, ν]
-        change (((π U)⁻¹ • (π.restrict U)) (cantorCylinder x)).toReal = 0
-        rw [Measure.coe_smul, Pi.smul_apply, smul_eq_mul]
+        rw [FunLike.coe_smul,Pi.smul_apply, smul_eq_mul]
         rw [Measure.restrict_apply (isOpen_cantorCylinder x).measurableSet]
         rw [h_int_zero, mul_zero]
         rfl
@@ -579,8 +578,7 @@ theorem exists_isMartingale_ge_of_isOpen' {π : Measure CantorSeq} [IsProbabilit
   · have h_ν : massR ν (cantorPrefix w l) = ((π U)⁻¹ * π (cantorCylinder (cantorPrefix w l) ∩
       U)).toReal := by
       dsimp [massR, cantorMass, ν]
-      change (((π U)⁻¹ • (π.restrict U)) (cantorCylinder (cantorPrefix w l))).toReal = _
-      rw [Measure.coe_smul, Pi.smul_apply, smul_eq_mul]
+      rw [FunLike.coe_smul,Pi.smul_apply, smul_eq_mul]
       rw [Measure.restrict_apply (isOpen_cantorCylinder _).measurableSet]
     rw [h_ν]
     have h_sub : cantorCylinder (cantorPrefix w l) ⊆ U := by

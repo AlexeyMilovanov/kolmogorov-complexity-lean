@@ -156,7 +156,7 @@ theorem class_expected_sq_polynomial (U : Map) (hU : IsOptimalPrefixConditional 
       _ = (classBudgetLayer P d).indicator (fun _ => c d) w :=
           (Set.indicator_of_mem hd (fun _ => c d)).symm
       _ ≤ ∑' d, (classBudgetLayer P d).indicator (fun _ => c d) w :=
-          ENNReal.le_tsum (f := fun d => (classBudgetLayer P d).indicator (fun _ => c d) w) d
+          le_tsum (fun d => (classBudgetLayer P d).indicator (fun _ => c d) w) d
   have hPL : ∀ d, P (classBudgetLayer P d) ≤ 2 * (2 : ℝ≥0∞)⁻¹ ^ d := by
     intro d
     rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -179,7 +179,7 @@ theorem class_expected_sq_polynomial (U : Map) (hU : IsOptimalPrefixConditional 
           congr 1
           ext d
           exact lintegral_indicator_const (measurableSet_classBudgetLayer P d) _
-      _ ≤ ∑' d, c d * (2 * (2 : ℝ≥0∞)⁻¹ ^ d) := ENNReal.tsum_le_tsum fun d => by
+      _ ≤ ∑' d, c d * (2 * (2 : ℝ≥0∞)⁻¹ ^ d) := tsum_le_tsum fun d => by
           gcongr
           exact hPL d
   have hser : ∑' d, c d * (2 * (2 : ℝ≥0∞)⁻¹ ^ d) ≤

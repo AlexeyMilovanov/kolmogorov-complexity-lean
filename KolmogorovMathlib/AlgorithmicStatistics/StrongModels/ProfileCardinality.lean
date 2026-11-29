@@ -444,7 +444,7 @@ noncomputable def profileHeight (P : Set (Nat × Nat)) (i : Nat) : Nat :=
 /-- If the fibre of `P` over `i` is nonempty then the point at the fibre's height belongs to `P`. -/
 theorem profileHeight_mem_of_fibre_nonempty {P : Set (Nat × Nat)} {i : Nat}
     (h : ∃ j, (i, j) ∈ P) : (i, profileHeight P i) ∈ P :=
-  Nat.sInf_mem h
+  Nat.sInf_mem (s := {j | (i, j) ∈ P}) h
 
 /-- The height of `P` over `i` is a lower bound for every `j` with `(i, j) ∈ P`. -/
 theorem profileHeight_le {P : Set (Nat × Nat)} {i j : Nat}

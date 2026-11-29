@@ -534,7 +534,7 @@ theorem not_program_KP_le_condKP (U : Map) (hU : IsOptimalPrefixConditional U) :
         ∑' x : BitString, complexityWeight (KPPlain U x) := by
     rw [← Finset.sum_image (f := fun x => complexityWeight (KPPlain U x)) (g := natBits)
       (by intro a _ b _ hab; exact h_inj_bits hab)]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
   have h_kraft := KPPlain_kraft_sum_le_one U hU.isPrefixDecompressor
   have h_total_bound :
       ((M + 2 : ℕ) : ENNReal) / 2 ≤ (2 : ENNReal) ^ C * 1 := by
@@ -779,9 +779,9 @@ theorem exists_extension_KP_pair_ge (U : Map) (hU : IsOptimalPrefixConditional U
       · have h_sum_le : ∑ y ∈ stringsOfLength n, complexityWeight (KP U y ctx) ≤ 1 := by
           calc ∑ y ∈ stringsOfLength n, complexityWeight (KP U y ctx)
             _ ≤ ∑' y : BitString, complexityWeight (KP U y ctx) :=
-                ENNReal.sum_le_tsum _
+                sum_le_tsum _
             _ ≤ ∑' y : BitString, aprioriMeasure U y ctx :=
-                ENNReal.tsum_le_tsum (fun y => complexityWeight_KP_le_aprioriMeasure U y ctx)
+                tsum_le_tsum (fun y => complexityWeight_KP_le_aprioriMeasure U y ctx)
             _ ≤ 1 := tsum_aprioriMeasure_le_one U ctx hU.isPrefixMachine
         have h_elem : ∀ y ∈ stringsOfLength n,
             (2 : ℝ≥0∞)⁻¹ ^ (n - 1) ≤ complexityWeight (KP U y ctx) := by

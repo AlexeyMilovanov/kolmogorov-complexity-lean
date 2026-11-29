@@ -43,22 +43,22 @@ def t1MarkEventEquiv :
     T1MarkEvent ≃
       Sum BitString (Sum (List BitString) (Sum BitString BitString)) where
   toFun
-    | .bSet code => .inl code
+    | .bSet s => .inl s
     | .cDoublePrimeBatch batch => .inr (.inl batch)
-    | .cPrimeModel code => .inr (.inr (.inl code))
+    | .cPrimeModel s => .inr (.inr (.inl s))
     | .dString w => .inr (.inr (.inr w))
   invFun
-    | .inl code => .bSet code
+    | .inl s => .bSet s
     | .inr (.inl batch) => .cDoublePrimeBatch batch
-    | .inr (.inr (.inl code)) => .cPrimeModel code
+    | .inr (.inr (.inl s)) => .cPrimeModel s
     | .inr (.inr (.inr w)) => .dString w
   left_inv event := by cases event <;> rfl
-  right_inv code := by
-    rcases code with code | batchOrCode
+  right_inv s := by
+    rcases s with s | batchOrCode
     · rfl
     · rcases batchOrCode with batch | codeOrString
       · rfl
-      · rcases codeOrString with code | w <;> rfl
+      · rcases codeOrString with s | w <;> rfl
 
 instance : Primcodable T1MarkEvent :=
   Primcodable.ofEquiv _ t1MarkEventEquiv
@@ -272,24 +272,24 @@ private theorem t1DStage_primrec_uniform :
 private theorem t1MarkEvent_bSet_primrec :
     Primrec T1MarkEvent.bSet :=
   (Primrec.of_equiv_iff t1MarkEventEquiv).mp
-    Primrec.sumInl
+    (Primrec.sumInl.of_eq fun _ => rfl)
 
 private theorem t1MarkEvent_cDoublePrimeBatch_primrec :
     Primrec T1MarkEvent.cDoublePrimeBatch :=
   (Primrec.of_equiv_iff t1MarkEventEquiv).mp
-    (Primrec.sumInr.comp Primrec.sumInl)
+    ((Primrec.sumInr.comp Primrec.sumInl).of_eq fun _ => rfl)
 
 private theorem t1MarkEvent_cPrimeModel_primrec :
     Primrec T1MarkEvent.cPrimeModel :=
   (Primrec.of_equiv_iff t1MarkEventEquiv).mp
-    (Primrec.sumInr.comp
-      (Primrec.sumInr.comp Primrec.sumInl))
+    ((Primrec.sumInr.comp
+      (Primrec.sumInr.comp Primrec.sumInl)).of_eq fun _ => rfl)
 
 private theorem t1MarkEvent_dString_primrec :
     Primrec T1MarkEvent.dString :=
   (Primrec.of_equiv_iff t1MarkEventEquiv).mp
-    (Primrec.sumInr.comp
-      (Primrec.sumInr.comp Primrec.sumInr))
+    ((Primrec.sumInr.comp
+      (Primrec.sumInr.comp Primrec.sumInr)).of_eq fun _ => rfl)
 
 private theorem t1MarkEvent_mapB_primrec :
     Primrec (fun l : List BitString =>

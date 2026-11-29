@@ -16,6 +16,10 @@ stages are computable (towards `Flim_re`).
 Part of `KolmogorovMathlib.RandomStrings.Construction`.
 -/
 
+-- `Family` is a parameterless class: the construction is parametrised by an arbitrary family,
+-- which is exactly what the instance assumption `[Family]` expresses.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.RandomStrings
 
 variable [Family]

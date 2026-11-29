@@ -415,7 +415,7 @@ theorem isShannonType_of_holdsForEntropies_three (f : LinearForm 3) (h : HoldsFo
     · exact (Finset.not_nonempty_empty hI).elim
     all_goals
       simp +decide [Fin.sum_univ_succ, basicInequality, monotonicityForm]
-      try linarith
+      linarith
 
 
 /-! ### Problems 292–293 -/
@@ -837,8 +837,9 @@ theorem isShannonType_of_holdsForEntropies_two (f : LinearForm 2) (h : HoldsForE
   · intro I hI
     rcases cases4 I with rfl | rfl | rfl | rfl
     · exact (Finset.not_nonempty_empty hI).elim
+    · simp +decide [Fin.sum_univ_succ, basicInequality, monotonicityForm]
     all_goals
       simp +decide [Fin.sum_univ_succ, basicInequality, monotonicityForm]
-      try ring
+      ring
 
 end Kolmogorov

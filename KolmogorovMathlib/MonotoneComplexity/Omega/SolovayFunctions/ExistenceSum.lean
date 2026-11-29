@@ -157,7 +157,7 @@ theorem exists_const_apriori_le_aprioriPair_zero {m : ℕ → ℝ≥0∞}
         simp [Nat.unpair_pair] :
         ∀ p : ℕ × ℕ, (if (Nat.pairEquiv p).unpair.2 = 0 then m (Nat.pairEquiv p).unpair.1 else 0)
           = (if p.2 = 0 then m p.1 else 0))]
-      rw [ENNReal.tsum_prod (f := fun i j : ℕ => if j = 0 then m i else 0)]
+      rw [tsum_prod (f := fun i j : ℕ => if j = 0 then m i else 0)]
       have hrow : ∀ i : ℕ, (∑' j : ℕ, (if j = 0 then m i else 0)) = m i := by
         intro i
         simp
@@ -235,7 +235,7 @@ theorem exists_const_tsum_aprioriPair_le {m : ℕ → ℝ≥0∞} (hm : IsUniver
     constructor
     · change (∑' x : BitString, ∑' j, m (Nat.pair (bitStringToNat x) j)) ≤ 1
       rw [tsum_comp_bitStringToNat (fun n => ∑' j, m (Nat.pair n j)),
-        ← ENNReal.tsum_prod (f := fun n j => m (Nat.pair n j))]
+        ← tsum_prod (f := fun n j => m (Nat.pair n j))]
       have hbij : (∑' p : ℕ × ℕ, m (Nat.pair p.1 p.2)) = ∑' k : ℕ, m k := by
         have h_eq : (∑' (p : ℕ × ℕ), m (Nat.pair p.1 p.2)) =
             ∑' (c : ℕ × ℕ), m (Nat.pairEquiv c) := rfl
@@ -301,7 +301,7 @@ theorem exists_const_apriori_pair_marginal {m : ℕ → ℝ≥0∞} (hm : IsUniv
   refine ⟨min c₁ (min c₂⁻¹ 1), lt_min hc₁ (lt_min hinvpos (by norm_num)),
     ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (min_le_right _ _) (min_le_right _ _)),
     fun i => ⟨?_, ?_⟩⟩
-  · exact le_trans (le_trans (mul_le_mul_left (min_le_left _ _) _) (h₁ i)) (ENNReal.le_tsum 0)
+  · exact le_trans (le_trans (mul_le_mul_left (min_le_left _ _) _) (h₁ i)) (le_tsum _ 0)
   · refine le_trans (h₂ i) (mul_le_mul_left ?_ _)
     have hle : min c₁ (min c₂⁻¹ 1) ≤ c₂⁻¹ := le_trans (min_le_right _ _) (min_le_left _ _)
     have := ENNReal.inv_le_inv.2 hle
@@ -348,7 +348,7 @@ theorem ratioTendstoZero_group_of_pair {m : ℕ → ℝ≥0∞} (hm : IsUniversa
       have hle : (∑' j, aprioriPair m i j) ≤ 0 := by
         have hmi := (hmarg i).2
         rwa [hi, mul_zero] at hmi
-      exact fun j => le_antisymm (le_trans (ENNReal.le_tsum j) hle) (zero_le)
+      exact fun j => le_antisymm (le_trans (le_tsum _ j) hle) (zero_le)
     have hsub : (Set.range (fun j : ℕ => ((i, j) : ℕ × ℕ))) ⊆
         {p : ℕ × ℕ | δ * aprioriPair m p.1 p.2 ≤ ENNReal.ofReal ((a p.1 p.2 : ℝ))} := by
       rintro _ ⟨j, rfl⟩
@@ -367,7 +367,7 @@ theorem ratioTendstoZero_group_of_pair {m : ℕ → ℝ≥0∞} (hm : IsUniversa
     exact hni ⟨(i, j), hcon, rfl⟩
   have hsum : (∑' j, ENNReal.ofReal ((a i j : ℝ))) ≤ δ * c⁻¹ * m i := by
     calc (∑' j, ENNReal.ofReal ((a i j : ℝ))) ≤ ∑' j, δ * aprioriPair m i j :=
-          ENNReal.tsum_le_tsum (fun j => (hall j).le)
+          tsum_le_tsum (fun j => (hall j).le)
       _ = δ * ∑' j, aprioriPair m i j := ENNReal.tsum_mul_left
       _ ≤ δ * (c⁻¹ * m i) := mul_le_mul_right (hmarg i).2 δ
       _ = δ * c⁻¹ * m i := by ring

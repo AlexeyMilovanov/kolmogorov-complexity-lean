@@ -115,9 +115,9 @@ private lemma bsPartitionCoverCost_le_of_injective
     (hweight : ∀ x : F,
       bsBallWeight T u a n x.1 (2 * r) ≤ bsBallWeight T u a n (π x).1 r) :
     bsPartitionCoverCost T u a (2 * r) n F ≤ bsPartitionCoverCost T u a r n C :=
-  (ENNReal.tsum_le_tsum hweight).trans
-    (ENNReal.summable.tsum_le_tsum_of_inj (g := fun c : C ↦ bsBallWeight T u a n c.val r) π
-      hπ (fun _ _ ↦ bot_le) (fun _ ↦ le_rfl) ENNReal.summable)
+  (tsum_le_tsum hweight).trans
+    (CompleteLattice.summable.tsum_le_tsum_of_inj (g := fun c : C ↦ bsBallWeight T u a n c.val r) π
+      hπ (fun _ _ ↦ bot_le) (fun _ ↦ le_rfl) CompleteLattice.summable)
 
 /-- Separated BS sums at twice the radius are bounded by covering BS sums.
 Blueprint node `pack:bs-span-sep`. -/
@@ -252,7 +252,8 @@ private lemma exists_refinement_separatedBSZeroCapacityAt_le
   obtain ⟨e, he, hcov⟩ := exists_cover_inter_positiveAveragePiece T u Z hZ Y hY_cov
   refine ⟨fun j ↦ Y (e j).1 ∩ positiveAveragePiece T u Z (e j).2.1 (e j).2.2,
     ⟨fun j ↦ Set.inter_subset_left.trans (hY_sub (e j).1), hcov⟩, iSup_le fun j ↦ ?_⟩
-  rw [← bsFiniteZeroUniformPiece_separated_threshold T u _ (e j).2.1
+  rw [← bsFiniteZeroUniformPiece_separated_threshold T u
+    (Y (e j).1 ∩ positiveAveragePiece T u Z (e j).2.1 (e j).2.2) (e j).2.1
     ((e j).2.2 : ℝ) (Rat.cast_pos.mpr (he j).2) (fun x hx n hn ↦ hx.2.2 n hn) r hr]
   exact (monotone_separatedBSFiniteCapacityAt T u r Set.inter_subset_left).trans
     (le_iSup (fun k ↦ separatedBSFiniteCapacityAt T u (Y k) r) (e j).1)
@@ -341,12 +342,12 @@ private lemma separatedBSSum_le_bsPackingContent [SeparableSpace X]
   calc
     bsPartitionCoverCost T u a (2 * r) n F ≤
         ∑' x : F, bsBallWeight T u a n x.val r := by
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro x
       exact bsBallWeight_le_of_radius_le T u a ha n x.val
         (by linarith : r ≤ 2 * r)
     _ ≤ bsPackingSum T u a r G :=
-      ENNReal.tsum_comp_le_tsum_of_injective hf
+      tsum_comp_le_tsum_of_injective hf
         (fun p : G ↦ bsBallWeight T u a p.val.2 p.val.1 r)
     _ ≤ bsPackingContent T u Z a r N :=
       le_iSup_of_le G (le_iSup_of_le hG le_rfl)
@@ -379,7 +380,7 @@ private lemma modifiedSeparatedBSDimension_le_of_bsPackingOuterEnvelope_lt_top [
   rw [bsSpanSepModified_refinement T u Z hZ (2 * r) (mul_pos zero_lt_two hr)]
   refine iInf_le_of_le Y (iInf_le_of_le hY (iSup_le fun j ↦ ?_))
   have hpiece : bsPackingPrecontent T u (Y j) a r < ⊤ :=
-    (ENNReal.le_tsum j).trans_lt hsum
+    (le_tsum _ j).trans_lt hsum
   have hlim := limsup_separatedBSSum_lt_top_of_bsPackingPrecontent_lt_top T hT u (Y j) a r ha hr
     hpiece
   unfold separatedBSFiniteCapacityAt
@@ -448,7 +449,7 @@ private lemma bsPackingSum_eq_tsum_slices (T : X → X) (u : X → ℝ)
         ∑' p : (Σ k : {k : ℕ // L ≤ k}, {x : X // (x, k.val) ∈ F}),
           bsBallWeight T u a p.1.val p.2.val r :=
       e.tsum_eq (fun p ↦ bsBallWeight T u a p.1.val p.2.val r)
-    _ = _ := ENNReal.tsum_sigma' _
+    _ = _ := tsum_sigma' _
 
 /-- A uniform lower Birkhoff bound `ρ * n` supplies an exponential factor when the BS exponent
 increases from `t` to `s`. This includes the case of an infinite potential supremum. -/
@@ -496,20 +497,21 @@ private lemma bsPackingSum_le_tsum_two_rpow_mul_separatedBSSum (T : X → X) (u 
         separatedBSSum T u C t r k.val := by
   rw [bsPackingSum_eq_tsum_slices T u s r L F
     (fun p hp ↦ (le_max_right 1 L).trans (hF.2.1 p hp).2)]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro k
   calc
     bsPartitionCoverCost T u s r k.val {x | (x, k.val) ∈ F} ≤
         ∑' x : {x | (x, k.val) ∈ F},
           (2 : ℝ≥0∞) ^ (-((s - t) * ρ) * (k.val : ℝ)) *
             bsBallWeight T u t k.val x.val r := by
-      exact ENNReal.tsum_le_tsum fun x ↦ bsBallWeight_le_two_rpow_mul_of_le_birkhoffSum
+      exact tsum_le_tsum fun x ↦ bsBallWeight_le_two_rpow_mul_of_le_birkhoffSum
         T u C N ρ hC t s r ht hts hr k.val (hL.trans k.property) x.val
         (hF.2.1 (x.val, k.val) x.property).1
     _ = (2 : ℝ≥0∞) ^ (-((s - t) * ρ) * (k.val : ℝ)) *
         bsPartitionCoverCost T u t r k.val {x | (x, k.val) ∈ F} :=
       ENNReal.tsum_mul_left
     _ ≤ _ := by
+      beta_reduce
       gcongr
       exact bsPartitionCoverCost_slice_le_separatedBSSum T u C r hr L k.val F hF t
 
@@ -592,7 +594,7 @@ private lemma packingBSDimensionAt_le_modifiedSeparatedBSDimension (T : X → X)
     unfold bsPackingOuterEnvelope
     refine iInf_le_of_le (fun j ↦ Y (e j).1 ∩ positiveAveragePiece T u Z (e j).2.1 (e j).2.2)
       (iInf_le_of_le ⟨fun j ↦ Set.inter_subset_left.trans (hY.1 (e j).1), hcov⟩ ?_)
-    exact (ENNReal.tsum_eq_zero.mpr fun j ↦ hpieces _ _ (he j).1 _ (he j).2).le
+    exact (tsum_eq_zero_iff.mpr fun j ↦ hpieces _ _ (he j).1 _ (he j).2).le
   have hbound : packingBSDimensionAt T u Z r ≤ ENNReal.ofReal s :=
     iInf_le_of_le s (iInf_le_of_le hs (iInf_le_of_le hzero le_rfl))
   exact not_lt_of_ge hbound habove

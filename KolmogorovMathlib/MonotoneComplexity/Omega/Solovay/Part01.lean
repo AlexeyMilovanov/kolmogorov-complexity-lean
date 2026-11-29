@@ -687,8 +687,6 @@ theorem completenessDeficiency_equiv_of_isSolovayComplete {α α' : ℝ}
           = ENNReal.ofReal (((k : ℕ) : ℝ)) * ENNReal.ofReal ((q : ℚ) : ℝ) := by
         rw [← ENNReal.ofReal_mul hkR.le]
         congr 1
-        push_cast
-        ring
       rw [← hsplit]
       exact sInf_le hmem
     have hkey : ∀ z ∈ {c : ℝ≥0∞ | ∃ q : ℚ, 0 < q ∧ c = ENNReal.ofReal (q : ℝ) ∧
@@ -902,8 +900,8 @@ theorem isMartinLofRandomReal_of_solovayDominates {α β : ℝ}
             (fun n => (nc ε n).elim (0 : ℝ≥0∞) ratIntervalLength)]
           rfl
       _ = ∑' k : ℕ, ∑' s : ℕ, (nc ε (Nat.pair k s)).elim 0 ratIntervalLength :=
-          ENNReal.tsum_prod (f := fun k s => (nc ε (Nat.pair k s)).elim 0 ratIntervalLength)
-      _ ≤ ∑' k : ℕ, (cover ε k).elim 0 ratIntervalLength := ENNReal.tsum_le_tsum hstep
+          tsum_prod (f := fun k s => (nc ε (Nat.pair k s)).elim 0 ratIntervalLength)
+      _ ≤ ∑' k : ℕ, (cover ε k).elim 0 ratIntervalLength := tsum_le_tsum hstep
       _ ≤ ENNReal.ofReal (ε : ℝ) := hlen
 
 /-- **SUV Section 5.7.2 (pp. 160–161).** Randomness is upward closed for Solovay

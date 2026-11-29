@@ -217,13 +217,13 @@ private lemma tsum_factorial_mass_ne_top
       (ENNReal.prod_ne_top (fun j _ ↦ ENNReal.natCast_ne_top _))
       (ENNReal.rpow_ne_top_of_nonneg hs.le ENNReal.ofReal_ne_top)
   have hsplit : ∑' n, f n = (∑ n ∈ Finset.range N, f n) + ∑' k, f (k + N) :=
-    (Summable.sum_add_tsum_nat_add' (k := N) ENNReal.summable).symm
+    (Summable.sum_add_tsum_nat_add' (k := N) CompleteLattice.summable).symm
   have h1 : ∑ n ∈ Finset.range N, f n ≠ ⊤ :=
     (ENNReal.sum_lt_top.2 fun n _ ↦ (hfin n).lt_top).ne
   have h2 : ∑' k, f (k + N) ≤ ∑' k, g (k + N) :=
-    ENNReal.tsum_le_tsum fun k ↦ hN _ (Nat.le_add_left N k)
+    tsum_le_tsum fun k ↦ hN _ (Nat.le_add_left N k)
   have h3 : ∑' k, g (k + N) ≤ ∑' n, g n :=
-    ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective N) g
+    tsum_comp_le_tsum_of_injective (add_left_injective N) g
   change ∑' n, f n ≠ ⊤
   rw [hsplit]
   exact ENNReal.add_ne_top.2 ⟨h1, (lt_of_le_of_lt (h2.trans h3) h_geom.lt_top).ne⟩
@@ -261,7 +261,9 @@ private lemma factorial_mass_tail_tendsto_zero
     exact tsum_ite_le_eq_tsum_add (fun n ↦ (Finset.prod (Finset.range n) (fun j ↦
         (factorialBranching j : ENNReal))) * (ENNReal.ofReal (factorialScale n) ^ s)) M
   simp_rw [h_tail]
-  exact ENNReal.tendsto_sum_nat_add _ (tsum_factorial_mass_ne_top s hs)
+  exact ENNReal.tendsto_sum_nat_add (fun n ↦ (Finset.prod (Finset.range n) (fun j ↦
+    (factorialBranching j : ENNReal))) * (ENNReal.ofReal (factorialScale n) ^ s))
+    (tsum_factorial_mass_ne_top s hs)
 
 /-- A set of zero actual-diameter packing premeasure has zero packing outer measure. -/
 private lemma actualDiameterPackingOuterMeasure_eq_zero_of_premeasure

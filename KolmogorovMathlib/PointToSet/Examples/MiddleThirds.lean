@@ -50,7 +50,7 @@ private lemma tsum_inv_two_pow_oracleComplexity_le_one (A : Set ℕ) :
   let U := optimalOraclePrefix A
   have hU_prefix : IsPrefixMachine U := (exists_optimalOraclePrefix_spec A).2.1
   have h_str : (∑' x : BitString, complexityWeight (KP U x [])) ≤ 1 :=
-    (ENNReal.tsum_le_tsum fun x ↦ complexityWeight_KP_le_aprioriMeasure U x []).trans
+    (tsum_le_tsum fun x ↦ complexityWeight_KP_le_aprioriMeasure U x []).trans
       (tsum_aprioriMeasure_le_one U [] hU_prefix)
   have h_eq : ∀ x, (2 : ℝ≥0∞)⁻¹ ^ oracleComplexity A x = complexityWeight (KP U x []) := by
     intro x
@@ -84,7 +84,7 @@ private lemma uniformMeasure_prefix_deficiency_le (A : Set ℕ) (c : ℕ) :
     ∑' x : ↑(minimalPrefixElements S), (2 : ℝ≥0∞)⁻¹ ^ (x : BitString).length
         ≤ ∑' x : ↑(minimalPrefixElements S),
           (2 : ℝ≥0∞)⁻¹ ^ oracleComplexity A x * (2 : ℝ≥0∞)⁻¹ ^ c := by
-      refine ENNReal.tsum_le_tsum fun x ↦ ?_
+      refine tsum_le_tsum fun x ↦ ?_
       rw [← pow_add]
       exact pow_le_pow_of_le_one (by norm_num) (by norm_num)
         (minimalPrefixElements_subset S x.property).le
@@ -93,7 +93,7 @@ private lemma uniformMeasure_prefix_deficiency_le (A : Set ℕ) (c : ℕ) :
       ENNReal.tsum_mul_right
     _ ≤ 1 * (2 : ℝ≥0∞)⁻¹ ^ c := by
       gcongr
-      exact (ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+      exact (tsum_comp_le_tsum_of_injective Subtype.val_injective
         fun x : BitString ↦ (2 : ℝ≥0∞)⁻¹ ^ oracleComplexity A x).trans
           (tsum_inv_two_pow_oracleComplexity_le_one A)
     _ = (2 : ℝ≥0∞)⁻¹ ^ c := one_mul _

@@ -395,8 +395,8 @@ theorem tsum_covLen_covEnum_le {ε : ℚ} (hε : 0 < ε) :
     obtain ⟨a, b⟩ := q
     have hq : (Nat.pairEquiv (a, b)) = Nat.pair a b := rfl
     simp only [hq, covEnum, Nat.unpair_pair]
-  rw [h1, ENNReal.tsum_prod']
-  refine ENNReal.tsum_le_tsum (fun e => ?_)
+  rw [h1, tsum_prod']
+  refine tsum_le_tsum (fun e => ?_)
   exact tsum_covLen_covEmit_le (e, ε) (covBudget_nonneg hε.le e)
 
 /-- The budgets sum to `ε / 2`, so the universal cover fits in the global budget. -/
@@ -548,7 +548,7 @@ private theorem sum_range_covLen_covCand_le {q : ℕ × ℚ} {B : ℚ} (hBpos : 
   have hle : ENNReal.ofReal (((∑ m ∈ Finset.range M, covLen (covCand q m) : ℚ)) : ℝ)
       ≤ ENNReal.ofReal ((B : ℚ) : ℝ) := by
     rw [hcast, ENNReal.ofReal_sum_of_nonneg hnn]
-    exact le_trans (ENNReal.sum_le_tsum _) hcandle
+    exact le_trans (sum_le_tsum _) hcandle
   have hBR : (0 : ℝ) ≤ ((B : ℚ) : ℝ) := by exact_mod_cast hBpos.le
   have hq2 := (ENNReal.ofReal_le_ofReal_iff hBR).mp hle
   exact_mod_cast hq2

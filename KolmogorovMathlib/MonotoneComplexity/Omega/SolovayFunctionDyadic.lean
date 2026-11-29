@@ -63,7 +63,7 @@ theorem ofReal_rat_inv_two_pow (k : ℕ) :
 mass, which is at most `1`. -/
 theorem apriori_ne_top {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemimeasureNat m) (n : ℕ) :
     m n ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (ENNReal.le_tsum n) hm.tsum_le_one)
+  ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (le_tsum m n) hm.tsum_le_one)
 
 /-- **SUV p. 157.** The a priori probability of a natural number is strictly positive:
 by the coding theorem it dominates `2^{-K(n)}`, and `K(n)` is finite. -/

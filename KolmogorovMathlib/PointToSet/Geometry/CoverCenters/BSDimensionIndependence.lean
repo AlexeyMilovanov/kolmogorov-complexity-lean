@@ -245,9 +245,9 @@ private lemma bsCoverCost_relocatedBowenCoverFamily_le (T : X → X) (u : X → 
     apply Subtype.ext
     have h1 : (f x).val = (f y).val := by rw [hxy]
     exact h1
-  apply le_trans _ (ENNReal.tsum_comp_le_tsum_of_injective hf (fun j => bsBallWeight T u a
+  apply le_trans _ (tsum_comp_le_tsum_of_injective hf (fun j => bsBallWeight T u a
     (C.order j) (C.center j) r))
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro j
   dsimp [f, relocatedBowenCoverFamily, bsBallWeight]
   apply ENNReal.antitone_rpow_of_nonpos (-a) (neg_nonpos.mpr ha)
@@ -339,9 +339,9 @@ theorem bsDimensionIndependentOfCoverCenters_partition (a : ℝ) (ha : 0 ≤ a)
         -- Passing to the range deletes repeated centers without increasing the sum.
         (∑' y : G, bsBallWeight T u a n y (2 * r)) ≤
             ∑' y : I, bsBallWeight T u a n (z y) (2 * r) :=
-          ENNReal.tsum_le_tsum_comp_of_surjective hg _
+          tsum_le_tsum_comp_of_surjective hg _
         _ ≤ ∑' y : I, bsBallWeight T u a n y.val r := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro y
           unfold bsBallWeight
           apply ENNReal.antitone_rpow_of_nonpos (-a) (neg_nonpos.mpr ha)
@@ -351,7 +351,7 @@ theorem bsDimensionIndependentOfCoverCenters_partition (a : ℝ) (ha : 0 ≤ a)
           exact le_iSup₂_of_le w
             (relocateCoverBall T E n y.val (z y) r (hz y) hw) le_rfl
         _ ≤ ∑' y : F, bsBallWeight T u a n y r :=
-          ENNReal.tsum_comp_le_tsum_of_injective
+          tsum_comp_le_tsum_of_injective
             (f := fun y : I => y.val) Subtype.val_injective
             (fun y : F => bsBallWeight T u a n y r)
     unfold bsPartitionSumWithCenters
@@ -599,9 +599,9 @@ private lemma bsPartitionSumWithCenters_self_inter_le
     calc
       (∑' y : G, bsBallWeight T u a n y (2 * r)) ≤
           ∑' y : I, bsBallWeight T u a n (z y) (2 * r) :=
-        ENNReal.tsum_le_tsum_comp_of_surjective hg _
+        tsum_le_tsum_comp_of_surjective hg _
       _ ≤ ∑' y : I, bsBallWeight T u a n y.val r := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro y
         dsimp only [bsBallWeight]
         apply ENNReal.antitone_rpow_of_nonpos (-a) (neg_nonpos.mpr ha)
@@ -612,7 +612,7 @@ private lemma bsPartitionSumWithCenters_self_inter_le
         intro hw
         use relocateCoverBall T (Y ∩ E) n y.val (z y) r (hz y) hw
       _ ≤ ∑' y : F, bsBallWeight T u a n y r :=
-        ENNReal.tsum_comp_le_tsum_of_injective
+        tsum_comp_le_tsum_of_injective
           (f := fun y : I => y.val) Subtype.val_injective
           (fun y : F => bsBallWeight T u a n y r)
   exact iInf_le_of_le G (iInf_le_of_le ⟨hGcount, hGE, hGcover⟩ hcost)

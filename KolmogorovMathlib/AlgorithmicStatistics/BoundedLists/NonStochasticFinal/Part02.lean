@@ -194,8 +194,9 @@ theorem prop_information_rare
             if KP U x u + (d : ENat) ≤ KPPlain U x
             then complexityWeight (KPPlain U x)
             else 0 := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro x
+          dsimp only
           split_ifs
           · exact hC x []
           · simp
@@ -203,8 +204,9 @@ theorem prop_information_rare
           ∑' x : BitString,
             (2 : ℝ≥0∞)⁻¹ ^ d *
               complexityWeight (KP U x u) := by
-          apply ENNReal.tsum_le_tsum
+          apply tsum_le_tsum
           intro x
+          dsimp only
           split_ifs with hx
           · calc
               complexityWeight (KPPlain U x)
@@ -289,7 +291,7 @@ theorem prop_nonstochastic_counting_improved
   · -- Small `alpha`: the mass is at most `1` (Kraft), and `2⁻¹^S ≤ 2⁻¹^alpha`.
     have hμ1 : μ ≤ 1 := by
       rw [hμdef]; unfold nonStochasticAprioriMass
-      refine le_trans (ENNReal.tsum_le_tsum (fun x => ?_))
+      refine le_trans (tsum_le_tsum (fun x => ?_))
         (tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine)
       split_ifs
       · exact le_rfl
@@ -305,7 +307,7 @@ theorem prop_nonstochastic_counting_improved
       -- non-stochastic mass is zero.
       have hμ0 : μ = 0 := by
         rw [hμdef]; unfold nonStochasticAprioriMass
-        refine ENNReal.tsum_eq_zero.mpr (fun x => ?_)
+        refine tsum_eq_zero_iff.mpr (fun x => ?_)
         by_cases hcond : x.length = n ∧ ¬ IsStochastic U x alpha S
         · exfalso
           obtain ⟨hxn, hnstoch⟩ := hcond
@@ -326,7 +328,7 @@ theorem prop_nonstochastic_counting_improved
       have hμν : μ ≤ ν := by
         rw [hμdef]; unfold nonStochasticAprioriMass
         rw [hνdef]
-        refine ENNReal.tsum_le_tsum (fun x => ?_)
+        refine tsum_le_tsum (fun x => ?_)
         by_cases hc1 : x.length = n ∧ ¬ IsStochastic U x alpha S
         · rw [ite_eq_left hc1]
           have hcondB :

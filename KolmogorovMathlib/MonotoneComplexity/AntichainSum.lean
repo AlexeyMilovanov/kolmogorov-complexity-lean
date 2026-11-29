@@ -107,7 +107,7 @@ theorem IsContinuousTreeSemimeasure.tsum_antichain_le {a : BitString → ℝ≥0
     (ha : IsContinuousTreeSemimeasure a) (S : Set BitString)
     (hanti : ∀ y ∈ S, ∀ z ∈ S, y <+: z → y = z) :
     ∑' y : S, a y ≤ 1 := by
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun s => ?_
   have hinj : Set.InjOn (fun i : S => (i : BitString)) s := fun x _ y _ h => Subtype.ext h
   rw [← Finset.sum_image (f := a) (g := fun i : S => (i : BitString))

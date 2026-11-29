@@ -340,7 +340,7 @@ theorem headerLog_eventually (lam cpt : ℕ) :
     rw [Nat.clog_pow 2 _ one_lt_two] at h1
     exact h1
   have hpred : 2 ^ (headerLog M - 1) < M + 2 := by
-    have := Nat.pow_pred_clog_lt_self one_lt_two (show 1 < M + 2 by omega)
+    have := Nat.pow_pred_clog_lt_self 2 (show 1 < M + 2 by omega)
     exact this
   have hkey := two_pow_pred_ge_sq (headerLog M) (by omega)
   refine ⟨?_, by omega, ?_⟩
@@ -464,17 +464,26 @@ theorem mergerBudget_ge_sqrt :
         rw [Real.sqrt_le_left (by norm_num)]
         norm_num
       have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+      have h4 : Real.sqrt (2 * M * ε) ≤ 12 * s := by
+        have := mul_le_mul_of_nonneg_right h3 hs0
+        linarith
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
+      linarith
     · have h1 : Real.sqrt (2 * M * ε) ≤ 2 * M := by
         rw [Real.sqrt_le_left (by positivity)]
-        nlinarith
+        have := mul_le_mul_of_nonneg_left hεM (by positivity : (0 : ℝ) ≤ 2 * M)
+        rw [sq]
+        exact this
       have h2 : (M : ℝ) / 2 ^ 51 ≤ s := by
         rw [hs, Real.le_sqrt (by positivity) (by positivity)]
-        have : (M : ℝ) * M ≤ 2 ^ 101 * (M * E) := by nlinarith
-        nlinarith
+        have h5 : (M : ℝ) * M ≤ 2 ^ 101 * (M * E) := by
+          have := mul_le_mul_of_nonneg_left h hM0
+          linarith
+        have h6 : (0 : ℝ) ≤ M * E := by positivity
+        rw [div_pow, div_le_iff₀ (by positivity)]
+        linarith
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
+      linarith
   linarith
 
 /-- **The two cases of the rounded tolerance** (L38): for `ε ≥ 64` and `M ≥ 2¹⁰⁰`, the integer

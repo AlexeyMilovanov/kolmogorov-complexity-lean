@@ -64,7 +64,7 @@ theorem tsum_antichain_complexityWeight_KMOf_le_one {D : BitStream → BitStream
     (hD : IsComputableStreamMap D) (S : Set BitString)
     (hanti : ∀ y ∈ S, ∀ z ∈ S, y <+: z → y = z) :
     ∑' x : S, complexityWeight (KMOf D (x : BitString)) ≤ 1 :=
-  le_trans (ENNReal.tsum_le_tsum fun x => complexityWeight_KMOf_le_generatedTreeSemimeasure hD x)
+  le_trans (tsum_le_tsum fun x => complexityWeight_KMOf_le_generatedTreeSemimeasure hD x)
     ((generatedTreeSemimeasure_isContinuousTreeSemimeasure _).tsum_antichain_le S hanti)
 
 /-- **Kraft inequality for a priori complexity** (SUV p. 148, Lemma 1 of Theorem 91):

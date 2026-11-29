@@ -469,7 +469,7 @@ lemma measure_devUnionP_le {p : NNReal} (hp : p ≤ 1) {approx : ℚ → ℚ}
     intro j
     have h := measure_devSetP_le hp happrox k (devThreshP k m + j)
     rwa [Nat.cast_add] at h
-  refine hle.trans ((ENNReal.tsum_le_tsum hterm).trans ?_)
+  refine hle.trans ((tsum_le_tsum hterm).trans ?_)
   have hnonneg : ∀ j : ℕ, (0 : ℝ) ≤ 2 * Real.exp (-(2 * (((devThreshP k m : ℕ) : ℝ) + j))
       / (((3 * k + 2 : ℕ) : ℝ) + 1) ^ 2) := by
     intro j; positivity

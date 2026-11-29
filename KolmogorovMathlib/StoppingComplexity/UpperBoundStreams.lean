@@ -88,7 +88,7 @@ theorem univStopProb_eq_iSup_univStopProbNum (z : BitString) :
   rw [univStopProb, stopProb_eq_tsum]
   simp_rw [ofReal_univStopProbNum_div]
   apply le_antisymm
-  · rw [ENNReal.tsum_eq_iSup_sum]
+  · rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     choose tW htW using fun p : {p : BitString // Witness univStopping z p} =>
       (univWitness_iff_exists_univWitnessWithin z p.1).1 p.2
@@ -109,7 +109,7 @@ theorem univStopProb_eq_iSup_univStopProbNum (z : BitString) :
       rw [List.mem_toFinset, List.mem_filter] at hp
       exact (univWitness_iff_exists_univWitnessWithin z p).2 ⟨t, hp.2⟩
     rw [← Finset.sum_subtype_of_mem (fun p : BitString => (2 : ℝ≥0∞)⁻¹ ^ p.length) hW]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 /-- A strict dyadic threshold is detected at a finite stage: `2^{-n} < M_stop(z)` iff some stage
 `t` has `2^t < univStopProbNum t z · 2^n`, a decidable test in natural numbers.

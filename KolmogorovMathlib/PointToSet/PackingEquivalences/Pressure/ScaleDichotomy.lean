@@ -37,7 +37,7 @@ lemma pressureOuterEnvelope_antitone_exponent (T : X → X) (f : X → ℝ)
   dsimp [pressureOuterEnvelope]
   refine iInf_mono (fun Y ↦ ?_)
   refine iInf_mono (fun H ↦ ?_)
-  refine ENNReal.tsum_le_tsum (fun j ↦ ?_)
+  refine tsum_le_tsum (fun j ↦ ?_)
   dsimp [packingPressurePrecontent]
   refine iInf_mono (fun N ↦ ?_)
   refine iInf_mono (fun hN ↦ ?_)
@@ -45,7 +45,7 @@ lemma pressureOuterEnvelope_antitone_exponent (T : X → X) (f : X → ℝ)
   refine iSup_mono (fun F ↦ ?_)
   refine iSup_mono (fun hF ↦ ?_)
   dsimp [packingPressureSum]
-  refine ENNReal.tsum_le_tsum (fun a ↦ ?_)
+  refine tsum_le_tsum (fun a ↦ ?_)
   gcongr ?_ * _
   exact ENNReal.rpow_le_rpow_of_exponent_le (by simp)
     (by nlinarith [Nat.cast_nonneg (α := ℝ) a.val.2])
@@ -130,7 +130,7 @@ private lemma packingPressureSum_shift_le (T : X → X) (f : X → ℝ) (s : ℝ
     packingPressureSum T f (s + (potentialVariation f r).toReal) r F ≤
       packingPressureSum T f s r' F := by
   dsimp [packingPressureSum]
-  refine ENNReal.tsum_le_tsum fun a ↦ ?_
+  refine tsum_le_tsum fun a ↦ ?_
   have hexp : -(s + (potentialVariation f r).toReal) * a.val.2 =
       -s * a.val.2 + -(a.val.2 : ℝ) * (potentialVariation f r).toReal := by ring
   rw [hexp, ENNReal.rpow_add (x := 2) _ _ (by norm_num) (by norm_num), mul_assoc]
@@ -163,7 +163,7 @@ private lemma pressureOuterEnvelope_shift_le (T : X → X) (f : X → ℝ) (Z : 
     pressureOuterEnvelope T f Z (s + (potentialVariation f r).toReal) r ≤
       pressureOuterEnvelope T f Z s r' := by
   dsimp [pressureOuterEnvelope]
-  exact iInf_mono fun Y ↦ iInf_mono fun _ ↦ ENNReal.tsum_le_tsum fun j ↦
+  exact iInf_mono fun Y ↦ iInf_mono fun _ ↦ tsum_le_tsum fun j ↦
     packingPressurePrecontent_shift_le T f (Y j) s hrr hr' hω
 
 /-- Taking the infimum over the exponents satisfying a predicate `P` and shifting by a real
@@ -275,7 +275,7 @@ theorem extractOrder (s t a : ℝ) (hts : t < s) (ha : 0 < a) (b : ℕ → ℝ�
         intro k
         rw [Nat.sub_add_cancel (hN.trans k.property)]
       _ ≤ ∑' n : ℕ, Q ^ (n + 1) := by
-        refine ENNReal.tsum_comp_le_tsum_of_injective
+        refine tsum_comp_le_tsum_of_injective
           (f := fun k : {k : ℕ // N ≤ k} ↦ k.val - 1) ?_ (fun n : ℕ ↦ Q ^ (n + 1))
         intro j k hjk
         change j.val - 1 = k.val - 1 at hjk
@@ -292,7 +292,7 @@ theorem extractOrder (s t a : ℝ) (hts : t < s) (ha : 0 < a) (b : ℕ → ℝ�
     calc
       (∑' k : {k : ℕ // N ≤ k}, Q ^ k.val * b k.val) ≤
           ∑' k : {k : ℕ // N ≤ k}, Q ^ k.val * ENNReal.ofReal ((1 - q) * a) := by
-        apply ENNReal.tsum_le_tsum
+        apply tsum_le_tsum
         intro k
         exact mul_le_mul_right (hnone k.val k.property).le _
       _ = (∑' k : {k : ℕ // N ≤ k}, Q ^ k.val) * ENNReal.ofReal ((1 - q) * a) :=
@@ -327,7 +327,7 @@ private lemma partitionCoverCost_le_mul_packingPressureContent (T : X → X) (f 
     congr 1
     ring
   unfold partitionCoverCost
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   apply iSup_le
   intro s
   -- Decorate each center in the finite subset with the common order n.
@@ -417,7 +417,7 @@ private lemma modifiedSeparatedPressureAt_le_of_pressureOuterEnvelope_lt_one (T 
   unfold modifiedSeparatedPressureAt
   refine iInf_le_of_le Y (iInf_le_of_le hcover (iSup_le fun j ↦ ?_))
   have hj : packingPressurePrecontent T f (Y j) a r < 1 :=
-    (ENNReal.le_tsum (f := fun j ↦ packingPressurePrecontent T f (Y j) a r) j).trans_lt hsum
+    (le_tsum (f := fun j ↦ packingPressurePrecontent T f (Y j) a r) j).trans_lt hsum
   obtain ⟨N, hN⟩ := iInf_lt_iff.mp hj
   obtain ⟨hNpos, hNval⟩ := iInf_lt_iff.mp hN
   exact separatedUpperPressureAt_le_of_packingPressureContent_lt_one T f (Y j) r a hr N

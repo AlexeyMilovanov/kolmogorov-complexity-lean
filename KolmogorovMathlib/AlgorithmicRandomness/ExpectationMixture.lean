@@ -349,7 +349,7 @@ lemma mixVal_eq_iSup (a : BitString → ℕ → ℕ) (w : CantorSeq) :
     rw [dyadicValue_mixTable]
     refine le_trans (Finset.sum_le_sum (fun e _ =>
       le_iSup (fun j => F e j) (s - e - 2))) ?_
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 /-- The mixture is measurable. -/
 lemma measurable_mixVal (a : BitString → ℕ → ℕ) : Measurable (mixVal a) := by
@@ -370,7 +370,7 @@ lemma lintegral_mixVal_le_one
     intro e
     rw [lintegral_const_mul _ (measurable_compVal a e)]
     exact mul_le_mul_right (lintegral_compVal_le ha e) _
-  refine le_trans (ENNReal.tsum_le_tsum hterm) ?_
+  refine le_trans (tsum_le_tsum hterm) ?_
   have hgeom : ∑' e : ℕ, dyadicValue 1 (e + 2) = (2 : ℝ≥0∞)⁻¹ := by
     have h := tsum_inv_two_pow_shift 1
     have hcongr : ∀ e : ℕ, dyadicValue 1 (e + 2) = (2 : ℝ≥0∞)⁻¹ ^ (1 + e + 1) := by
@@ -492,7 +492,7 @@ theorem exists_maximal_lsc_integral_le_one (hμ : IsComputableMeasure μ) :
     obtain ⟨e, he⟩ := exists_index_compVal_ge ha hv hint
     refine ⟨(2 : NNReal) ^ (e + 2), fun w => ?_⟩
     have hle : dyadicValue 1 (e + 2) * compVal a e w ≤ mixVal a w :=
-      ENNReal.le_tsum (f := fun e => dyadicValue 1 (e + 2) * compVal a e w) e
+      le_tsum (fun e => dyadicValue 1 (e + 2) * compVal a e w) e
     have hcast : ((((2 : NNReal) ^ (e + 2) : NNReal)) : ℝ≥0∞) = (2 : ℝ≥0∞) ^ (e + 2) := by
       push_cast
       rfl

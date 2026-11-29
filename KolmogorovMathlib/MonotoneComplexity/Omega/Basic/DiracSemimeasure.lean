@@ -99,7 +99,7 @@ theorem omegaReal_pos {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemimeasureNat m
   obtain ⟨c, hc, hdom⟩ := hm.dominates isLowerSemicomputableSemimeasureNat_diracNat
   have h0 : c ≤ m 0 := by simpa [diracNat] using hdom 0
   have hpos : 0 < m 0 := lt_of_lt_of_le hc h0
-  have hle : m 0 ≤ omegaSum m := ENNReal.le_tsum 0
+  have hle : m 0 ≤ omegaSum m := le_tsum m 0
   exact ENNReal.toReal_pos (lt_of_lt_of_le hpos hle).ne' (omegaSum_ne_top hm)
 
 /-- The `Ω`-numbers are lower semicomputable (SUV p. 157: `Ω` is the sum of the
@@ -138,7 +138,7 @@ theorem isLowerSemicomputableReal_omegaReal {m : ℕ → ℝ≥0∞}
     intro s
     rw [hdsum s]
     refine le_trans (Finset.sum_le_sum (fun n _ => hgle s n)) ?_
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
   have hfin : ∀ s, dyadicValue (N s) s ≠ ⊤ := fun s =>
     ne_top_of_le_ne_top (omegaSum_ne_top hm) (hdle s)
   have hdlt : ∀ y : ℝ≥0∞, y < omegaSum m → ∃ s, y < dyadicValue (N s) s := by

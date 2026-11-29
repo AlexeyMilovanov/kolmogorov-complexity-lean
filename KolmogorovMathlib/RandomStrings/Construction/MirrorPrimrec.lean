@@ -13,6 +13,9 @@ Primitive recursiveness of `replyFn` and of the bookkeeping functions of the mir
 Part of `KolmogorovMathlib.RandomStrings.Construction`.
 -/
 
+-- `Family` is a parameterless class; the statements assume it as a hypothesis on purpose.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.RandomStrings
 
 variable [Family]

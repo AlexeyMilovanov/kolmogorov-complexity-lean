@@ -27,7 +27,7 @@ theorem enum_mix_mass (U : Map) (hU : IsOptimalPrefixConditional U)
   have h_mix_eq := A.mix_eq G hne
   unfold cantorMass EffectiveMixtureClass.model
   rw [h_mix_eq]
-  rw [Measure.smul_apply, smul_eq_mul]
+  rw [smul_apply, smul_eq_mul]
   gcongr
   apply List.single_le_sum
   · intro j _

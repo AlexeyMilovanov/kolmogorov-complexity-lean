@@ -449,7 +449,7 @@ theorem omegaZero_spec {A : ℕ → ℕ → ℕ} {m : ℕ → ℝ≥0∞}
       exact dyadicValue_le_of_le hsum
     have hle' : ∑ i ∈ Finset.range (2 ^ (s + 1)), dyadicValue (A s i) s ≤ ∑' k, m k :=
       le_trans (Finset.sum_le_sum (fun i _ => hle s i))
-        (ENNReal.sum_le_tsum (Finset.range (2 ^ (s + 1))))
+        (sum_le_tsum (Finset.range (2 ^ (s + 1))))
     have : (2 : ℝ≥0∞) ≤ 1 := le_trans hdy (le_trans hle' hmass)
     exact absurd this (by norm_num)
 
@@ -493,8 +493,8 @@ theorem diagSum_add_mass_le {A : ℕ → ℕ → ℕ} {m : ℕ → ℝ≥0∞} {
       · rw [ite_eq_right hks]
         exact zero_le
   have hsum : (∑' k, f k) + (∑' k, g k) ≤ ∑' k, m k := by
-    rw [← ENNReal.tsum_add]
-    exact ENNReal.tsum_le_tsum hfg
+    rw [← tsum_add]
+    exact tsum_le_tsum hfg
   have hfsum : (∑' k, f k) = ∑ k ∈ Finset.range s, dyadicValue (A s k) s := by
     rw [tsum_eq_sum (s := Finset.range s)
       (fun k hk => by rw [hfval k, ite_eq_right (by simpa using hk)])]
@@ -605,7 +605,6 @@ theorem ofReal_two_mul_inv_pow (n : ℕ) :
       ENNReal.ofReal_pow (by norm_num : (0:ℝ) ≤ 1 / 2), hhalf]
   rw [ENNReal.ofReal_mul (by norm_num), hpow]
   congr 1
-  norm_num
 
 /-- The counting step of SUV p. 157: if the semimeasure of an index is at most
 `2 · 2^{-n}` while the coding theorem bounds it below by `c · 2^{-K(i)}`, then

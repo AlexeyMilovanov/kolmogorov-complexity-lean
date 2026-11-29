@@ -102,7 +102,7 @@ theorem KPPlain_kraft_sum_le_one (U : Map) (hU : IsPrefixDecompressor U) :
   have h := tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine
   have h_le : ∀ x, complexityWeight (KPPlain U x) ≤ aprioriMeasure U x [] := fun x =>
     complexityWeight_KP_le_aprioriMeasure U x []
-  exact le_trans (ENNReal.tsum_le_tsum h_le) h
+  exact le_trans (tsum_le_tsum h_le) h
 
 private lemma drop_replicate_append (n : Nat) (x : List Bool) :
   List.drop (n + 1) (List.replicate n true ++ false :: x) = x := by

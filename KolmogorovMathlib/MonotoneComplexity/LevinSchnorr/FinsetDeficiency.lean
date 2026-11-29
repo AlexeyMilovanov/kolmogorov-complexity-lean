@@ -37,7 +37,7 @@ theorem tsum_complexityWeight_KPPair_le_one {U : Map} (hU : IsPrefixDecompressor
     (∑' p : BitString × BitString, complexityWeight (KPPair U p.1 p.2)) ≤ 1 := by
   have hinj : Function.Injective fun p : BitString × BitString => pairCode p.1 p.2 :=
     pairCode_injective
-  have hle := ENNReal.tsum_comp_le_tsum_of_injective hinj
+  have hle := tsum_comp_le_tsum_of_injective hinj
     fun x : BitString => complexityWeight (KPPlain U x)
   exact le_trans hle (prefixComplexityWeight_isSemimeasure U hU)
 
@@ -51,7 +51,7 @@ theorem tsum_complexityWeight_KPPair_finsetCode_le_one {U : Map} (hU : IsPrefixD
     have h1 : finsetCode F = finsetCode F' := congrArg Prod.fst h
     have h2 : Z = Z' := congrArg Prod.snd h
     rw [finsetCode_injective h1, h2]
-  have hle := ENNReal.tsum_comp_le_tsum_of_injective hinj
+  have hle := tsum_comp_le_tsum_of_injective hinj
     fun p : BitString × BitString => complexityWeight (KPPair U p.1 p.2)
   exact le_trans hle (tsum_complexityWeight_KPPair_le_one hU)
 
@@ -109,14 +109,14 @@ theorem measure_prefixHitSet_le_of_finsetBad {μ : Measure CantorSeq} {U : Map}
           = (p : Finset ℕ × BitString).2} := measure_iUnion_le _
     _ ≤ ∑' p : Bad, (2 : ℝ≥0∞)⁻¹ ^ c
           * complexityWeight (KPPair U (finsetCode (p : Finset ℕ × BitString).1)
-            (p : Finset ℕ × BitString).2) := ENNReal.tsum_le_tsum hterm
+            (p : Finset ℕ × BitString).2) := tsum_le_tsum hterm
     _ = (2 : ℝ≥0∞)⁻¹ ^ c * ∑' p : Bad,
           complexityWeight (KPPair U (finsetCode (p : Finset ℕ × BitString).1)
             (p : Finset ℕ × BitString).2) := ENNReal.tsum_mul_left
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ c * ∑' p : Finset ℕ × BitString,
           complexityWeight (KPPair U (finsetCode p.1) p.2) := by
         gcongr
-        exact ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+        exact tsum_comp_le_tsum_of_injective Subtype.val_injective
           (fun p : Finset ℕ × BitString => complexityWeight (KPPair U (finsetCode p.1) p.2))
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ c * 1 := by
         gcongr

@@ -66,6 +66,7 @@ private def spikePotential : Fin 3 → ℝ
   | 1 => 1
   | 2 => 0
 
+set_option linter.concreteInstances false in
 /-- The spike potential is bounded above by one, so every order-`n` ball has weight at most `2ⁿ`. -/
 private lemma pressureBallWeight_spike_le [MetricSpace (Fin 3)] (n : ℕ) (x : Fin 3) (r : ℝ) :
     pressureBallWeight id spikePotential .supremum n x r ≤ (2 : ENNReal) ^ (n : ℝ) := by
@@ -152,6 +153,7 @@ private lemma lowerContentLimit_spike_smallest_eq_zero
       mul_le_mul' (le_rfl : (2 : ENNReal) ^ (-s * (n : ℝ)) ≤ _) hw
   exact (iInf_le_of_le C (iInf_le_of_le hC le_rfl)).trans hcost
 
+set_option linter.concreteInstances false in
 /-- Every cover of the zero-potential point has cost at least one at nonpositive exponents. -/
 private lemma one_le_lowerContentLimit_spike [MetricSpace (Fin 3)]
     (r s : ℝ) (hs : s ≤ 0) :
@@ -179,7 +181,7 @@ private lemma one_le_lowerContentLimit_spike [MetricSpace (Fin 3)]
   have hterm : (1 : ENNReal) ≤ (2 : ENNReal) ^ (-s * (C.order j : ℝ)) *
       pressureBallWeight id spikePotential .supremum (C.order j) (C.center j) r := by
     simpa only [one_mul] using mul_le_mul' he hw
-  exact hterm.trans (ENNReal.le_tsum (f := fun i : C.index ↦
+  exact hterm.trans (le_tsum (f := fun i : C.index ↦
     (2 : ENNReal) ^ (-s * (C.order i : ℝ)) *
       pressureBallWeight id spikePotential .supremum (C.order i) (C.center i) r) j)
 
@@ -300,7 +302,7 @@ private lemma rpow_le_lowerContent_spike_twice (p₀ : ℕ) (s : ℝ) (hs : s �
         pressureBallWeight id spikePotential .supremum n (C.center j) r :=
       mul_le_mul' le_rfl hw
     _ ≤ bowenCoverCost id spikePotential .supremum s r C :=
-      ENNReal.le_tsum (f := fun i ↦ (2 : ENNReal) ^ (-s * (C.order i : ℝ)) *
+      le_tsum (f := fun i ↦ (2 : ENNReal) ^ (-s * (C.order i : ℝ)) *
         pressureBallWeight id spikePotential .supremum (C.order i) (C.center i) r) j
 
 /-- A single ball of increasing order makes the cutoff content vanish above exponent one. -/
@@ -535,7 +537,7 @@ private lemma lowerPressureAt_spike_eightfold (p₀ : ℕ) :
         ENNReal.rpow_le_rpow_of_exponent_le (by norm_num)
           (mul_nonneg (sub_nonneg.mpr hs) (Nat.cast_nonneg _))
       _ ≤ ∑' j, (2 : ℝ≥0∞) ^ ((1 - s) * (C.order j : ℝ)) :=
-        ENNReal.le_tsum (f := fun j : C.index ↦
+        le_tsum (f := fun j : C.index ↦
           (2 : ℝ≥0∞) ^ ((1 - s) * (C.order j : ℝ))) j
   have hzero (s : ℝ) (hs : 1 < s) :
       lowerContentLimit id spikePotential

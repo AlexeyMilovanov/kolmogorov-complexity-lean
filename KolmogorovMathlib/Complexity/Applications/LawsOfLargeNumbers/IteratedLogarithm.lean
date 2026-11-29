@@ -353,7 +353,7 @@ private theorem abs_prefixFreq_sub_half_le_km_mixture_measure (θ : ℚ) (hθ0 :
     exact abs_prefixFreq_sub_half_le_km_mixture_root θ
   have hadd : ∀ x, a x = a (x ++ [false]) + a (x ++ [true]) := by
     intro x
-    rw [ha x, ha (x ++ [false]), ha (x ++ [true]), ← ENNReal.tsum_add]
+    rw [ha x, ha (x ++ [false]), ha (x ++ [true]), ← tsum_add]
     refine tsum_congr (fun e => ?_)
     have h0 : (0 : ℝ) ≤ ((abs_prefixFreq_sub_half_le_km_mixTerm θ e (x ++ [false]) : ℚ) : ℝ) := by
       exact_mod_cast abs_prefixFreq_sub_half_le_km_mixture_nonneg θ hθ0 hθ1 e _
@@ -373,7 +373,7 @@ private theorem abs_prefixFreq_sub_half_le_km_mixture_measure (θ : ℚ) (hθ0 :
   · intro m s hm hs x
     obtain ⟨e, rfl⟩ : ∃ e, m = e + 1 := ⟨m - 1, by omega⟩
     rw [hmass x, ha x]
-    refine le_trans ?_ (ENNReal.le_tsum e)
+    refine le_trans ?_ (le_tsum _ e)
     apply ENNReal.ofReal_le_ofReal
     have hθpos : (0 : ℝ) < θ := by exact_mod_cast hθ0
     have hθlt : (θ : ℝ) < 1 := by exact_mod_cast hθ1
@@ -389,7 +389,7 @@ private theorem abs_prefixFreq_sub_half_le_km_mixture_measure (θ : ℚ) (hθ0 :
       unfold abs_prefixFreq_sub_half_le_km_mixTerm abs_prefixFreq_sub_half_le_km_mixWeight
         abs_prefixFreq_sub_half_le_km_mixMass
       push_cast
-      try ring
+      ring
     rw [hcast]
     have hw : (0 : ℝ) ≤ 1 / ((((Nat.log 2 (e + 1) : ℕ) : ℝ) + 1) *
         (((Nat.log 2 (e + 1) : ℕ) : ℝ) + 2) * 2 ^ Nat.log 2 (e + 1)) := by positivity

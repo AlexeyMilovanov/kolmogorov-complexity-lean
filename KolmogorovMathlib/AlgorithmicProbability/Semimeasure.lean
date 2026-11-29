@@ -79,7 +79,7 @@ theorem progWeight_le_aprioriMeasure {M : Map} {p x y : BitString}
   calc
     progWeight p = (if produces M p y x then progWeight p else 0) := by rw [ite_eq_left h]
     _ ≤ ∑' q : BitString, if produces M q y x then progWeight q else 0 :=
-      ENNReal.le_tsum (f := fun q => if produces M q y x then progWeight q else 0) p
+      le_tsum (fun q => if produces M q y x then progWeight q else 0) p
 
 /-- If some program produces `x` from `y`, then the a priori semimeasure is
 strictly positive. -/

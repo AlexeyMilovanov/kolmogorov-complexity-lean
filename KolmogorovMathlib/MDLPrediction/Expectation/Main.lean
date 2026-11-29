@@ -125,7 +125,7 @@ private lemma lintegral_sq_error_le (U : Map)
       _ = (L (leastBudget P w)).indicator (fun _ => c' (leastBudget P w)) w :=
           (Set.indicator_of_mem hmem (fun _ => c' (leastBudget P w))).symm
       _ ≤ ∑' d, (L d).indicator (fun _ => c' d) w :=
-          ENNReal.le_tsum (f := fun d => (L d).indicator (fun _ => c' d) w) _
+          le_tsum (fun d => (L d).indicator (fun _ => c' d) w) _
   have hPL : ∀ d, P (L d) ≤ 2 * (2 : ℝ≥0∞)⁻¹ ^ d := by
     intro d
     rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -146,7 +146,7 @@ private lemma lintegral_sq_error_le (U : Map)
           congr 1
           ext d
           exact lintegral_indicator_const (hLmeas d) _
-      _ ≤ ∑' d, c' d * (2 * (2 : ℝ≥0∞)⁻¹ ^ d) := ENNReal.tsum_le_tsum fun d => by
+      _ ≤ ∑' d, c' d * (2 * (2 : ℝ≥0∞)⁻¹ ^ d) := tsum_le_tsum fun d => by
           gcongr
           exact hPL d
   -- the layer series, in real numbers

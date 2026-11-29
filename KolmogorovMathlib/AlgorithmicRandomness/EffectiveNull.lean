@@ -97,7 +97,7 @@ lemma measure_shifted_iUnion_le {μ : Measure CantorSeq} {W : ℕ → Set Cantor
   have hterm : ∀ k, μ (W (Nat.pair k (n + k + 1))) ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + k + 1) := by
     intro k
     simpa [dyadicValue_one_eq_inv_two_pow'] using hbound k (n + k + 1)
-  refine (ENNReal.tsum_le_tsum hterm).trans ?_
+  refine (tsum_le_tsum hterm).trans ?_
   have hgeom : ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + k + 1)
       = (2 : ℝ≥0∞)⁻¹ ^ (n + 1) * ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k := by
     rw [ENNReal.tsum_mul_left.symm]

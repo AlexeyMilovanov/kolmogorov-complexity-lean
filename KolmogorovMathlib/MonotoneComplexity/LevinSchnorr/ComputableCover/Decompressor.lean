@@ -39,9 +39,9 @@ lemma tsum_inv_two_pow_length_coverStr_le (d : ℕ) :
     (∑' s : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (coverStr E d s).length) ≤ 2 * (2 : ℝ≥0∞)⁻¹ ^ d := by
   calc (∑' s : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (coverStr E d s).length)
       ≤ ∑' s : ℕ, ((E d s).elim 0 (cantorMass uniformMeasure) + (2 : ℝ≥0∞)⁻¹ ^ (d + s + 1)) :=
-        ENNReal.tsum_le_tsum fun s => inv_two_pow_length_coverStr_le d s
+        tsum_le_tsum fun s => inv_two_pow_length_coverStr_le d s
     _ = (∑' s : ℕ, (E d s).elim 0 (cantorMass uniformMeasure))
-          + ∑' s : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (d + s + 1) := ENNReal.tsum_add
+          + ∑' s : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (d + s + 1) := tsum_add
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ d + (2 : ℝ≥0∞)⁻¹ ^ d := by
         rw [tsum_inv_two_pow_shift d]
         exact add_le_add (hsum d) (le_refl _)
@@ -60,7 +60,7 @@ lemma le_length_coverStr (d s : ℕ) : d ≤ (coverStr E d s).length := by
               rw [h]
               simp [cantorMass_uniformMeasure]
           _ ≤ ∑' t : ℕ, (E d t).elim 0 (cantorMass uniformMeasure) :=
-            ENNReal.le_tsum (f := fun t => (E d t).elim 0 (cantorMass uniformMeasure)) s
+            le_tsum (f := fun t => (E d t).elim 0 (cantorMass uniformMeasure)) s
           _ ≤ (2 : ℝ≥0∞)⁻¹ ^ d := hsum d
       have hx : coverStr E d s = x := by simp [coverStr, h]
       rw [hx]
@@ -127,16 +127,16 @@ theorem tsum_inv_two_pow_coverExponent_ne_top :
     calc (2 : ℝ≥0∞)⁻¹ ^ coverExponent E n = (2 : ℝ≥0∞)⁻¹ ^ coverCand E n c := by rw [hc]
       _ ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n := inv_two_pow_coverCand_le n c
       _ ≤ ∑' c : ℕ, ((2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) :=
-        ENNReal.le_tsum (f := fun c => (2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) c
+        le_tsum (f := fun c => (2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) c
   have hbound : (∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ coverExponent E n) ≤ 8 := by
     calc (∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ coverExponent E n)
         ≤ ∑' n : ℕ, ∑' c : ℕ, ((2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) :=
-          ENNReal.tsum_le_tsum hstep
-      _ = ∑' c : ℕ, ∑' n : ℕ, ((2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) := ENNReal.tsum_comm
+          tsum_le_tsum hstep
+      _ = ∑' c : ℕ, ∑' n : ℕ, ((2 : ℝ≥0∞)⁻¹ ^ (n + c) + coverTerm E c n) := tsum_comm
       _ = ∑' c : ℕ, ((∑' n : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + c)) + ∑' n : ℕ, coverTerm E c n) :=
-          tsum_congr fun c => ENNReal.tsum_add
+          tsum_congr fun c => tsum_add
       _ ≤ ∑' c : ℕ, (2 * (2 : ℝ≥0∞)⁻¹ ^ c + 2 * (2 : ℝ≥0∞)⁻¹ ^ c) := by
-          refine ENNReal.tsum_le_tsum fun c => ?_
+          refine tsum_le_tsum fun c => ?_
           exact add_le_add (le_of_eq (tsum_inv_two_pow_add_right c)) (tsum_coverTerm_le hsum c)
       _ = 4 * ∑' c : ℕ, (2 : ℝ≥0∞)⁻¹ ^ c := by
           rw [← ENNReal.tsum_mul_left]

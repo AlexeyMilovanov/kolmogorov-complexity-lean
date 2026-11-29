@@ -137,8 +137,8 @@ theorem diagSum_add_mass_le_of_stage_le {A : ℕ → ℕ → ℕ} {m : ℕ → �
       · rw [ite_eq_right hks]
         exact zero_le
   have hsum : (∑' k, f k) + (∑' k, g k) ≤ ∑' k, m k := by
-    rw [← ENNReal.tsum_add]
-    exact ENNReal.tsum_le_tsum hfg
+    rw [← tsum_add]
+    exact tsum_le_tsum hfg
   have hfsum : (∑' k, f k) = ∑ k ∈ Finset.range s, dyadicValue (A s k) s := by
     rw [tsum_eq_sum (s := Finset.range s)
       (fun k hk => by rw [hfval k, ite_eq_right (by simpa using hk)])]

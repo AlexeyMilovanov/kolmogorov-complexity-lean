@@ -493,13 +493,13 @@ private lemma not_isMisesKLRandom_of_frequently_plainK_lt_kraft
       PointToSet.oraclePrefixComplexity_coe]
     rfl
   have hsum : (∑' x : BitString, complexityWeight (KP U x [])) ≤ 1 :=
-    (ENNReal.tsum_le_tsum (fun x => complexityWeight_KP_le_aprioriMeasure U x [])).trans
+    (tsum_le_tsum (fun x => complexityWeight_KP_le_aprioriMeasure U x [])).trans
       (tsum_aprioriMeasure_le_one U [] (PointToSet.exists_optimalOraclePrefix_spec A).2.1)
   have hfinite : ∀ x ∈ D, complexityWeight (KP U x []) ≠ ⊤ := by
     intro x hx
     rw [hterm]
     exact ENNReal.pow_ne_top (by norm_num)
-  have hreal := ENNReal.toReal_mono ENNReal.one_ne_top ((ENNReal.sum_le_tsum D).trans hsum)
+  have hreal := ENNReal.toReal_mono ENNReal.one_ne_top ((sum_le_tsum D).trans hsum)
   rw [ENNReal.toReal_sum hfinite, ENNReal.toReal_one] at hreal
   have hbound : ∑ x ∈ D, (2 : ℝ)⁻¹ ^ PointToSet.oracleComplexity A x ≤ 1 := by
     simpa only [hterm, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_ofNat] using hreal

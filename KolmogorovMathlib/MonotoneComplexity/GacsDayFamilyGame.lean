@@ -595,7 +595,7 @@ lemma playClientFamily_eq_of_sm_eq (A : Allocation) (n : ℕ) (σ : ClientFamily
     playClientFamily A n σ sm1 t = playClientFamily A n σ sm2 t := by
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | ind t ih =>
     cases t with
     | zero =>
       intro sm1 sm2 h
@@ -850,7 +850,7 @@ lemma playClient_eq_family (σ : UniformFamilyStrategyScheme) (k a e : ℕ) (sm 
     familyClientMoveAt (playClientFamily [] 1 (σ k a e) (fun i => [sm i]) t) 0 := by
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | ind t ih =>
     cases t with
     | zero =>
       unfold playClient clientStrategyFromFamily

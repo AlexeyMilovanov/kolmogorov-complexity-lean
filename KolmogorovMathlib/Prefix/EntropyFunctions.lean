@@ -388,7 +388,7 @@ private lemma requestKraftWeight_succ_le_one_of_isKraftFun_geom (a : ℕ) :
 most `1`. -/
 private lemma requestKraftWeight_succ_le_one_of_isKraftFun_kraft_tsum {F : BitString → ℕ}
     (hF : IsKraftFun F) : ∑' x : BitString, (2 : ℝ≥0∞)⁻¹ ^ F x ≤ 1 := by
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun S => ?_
   have key : ∀ x, ENNReal.ofReal ((2 : ℝ)⁻¹ ^ F x) = (2 : ℝ≥0∞)⁻¹ ^ F x := fun x => by
     rw [ENNReal.ofReal_pow (by norm_num : (0 : ℝ) ≤ 2⁻¹),
@@ -425,14 +425,14 @@ private lemma requestKraftWeight_succ_le_one_of_isKraftFun_inj_le
         (Subtype.val_injective.tsum_eq hsupp).symm
     _ = ∑' k : {k : ℕ // ∃ p, req k = some p}, w (f k) :=
         tsum_congr fun k => by simp [hf k]
-    _ ≤ ∑' p, w p := ENNReal.tsum_comp_le_tsum_of_injective hfi w
+    _ ≤ ∑' p, w p := tsum_comp_le_tsum_of_injective hfi w
 
 /-- The Kraft weight of the length stream `n + 1` over an injective listing of the overgraph of
 a Kraft function is at most `1`: `∑_x ∑_{n ≥ F x} 2^{-(n+1)} = ∑_x 2^{-F x} ≤ 1`.
 
 Proof sketch: the stream is an injection into `{(x, n) | F x ≤ n}`, so its weight is at most
 the `tsum` over that set, which is `∑_x ∑_{n ≥ F x} 2^{-(n+1)} = ∑_x 2^{-F x}`; the finite
-Kraft sums bound this `tsum` by `1` (`ENNReal.tsum_eq_iSup_sum`, `ENNReal.ofReal` transfer
+Kraft sums bound this `tsum` by `1` (`tsum_eq_iSup_sum`,`ENNReal.ofReal` transfer
 of `IsKraftFun`). -/
 theorem requestKraftWeight_succ_le_one_of_isKraftFun {F : BitString → ℕ} (hF : IsKraftFun F)
     (req : ℕ → Option (BitString × ℕ))
@@ -454,7 +454,7 @@ theorem requestKraftWeight_succ_le_one_of_isKraftFun {F : BitString → ℕ} (hF
   calc requestKraftWeight (fun k => (req k).map fun p => p.2 + 1)
       = ∑' k, match req k with | some p => W p | none => 0 := h1
     _ ≤ ∑' p, W p := requestKraftWeight_succ_le_one_of_isKraftFun_inj_le req W hinj
-    _ = ∑' x : BitString, ∑' n : ℕ, W (x, n) := ENNReal.tsum_prod'
+    _ = ∑' x : BitString, ∑' n : ℕ, W (x, n) := tsum_prod'
     _ = ∑' x : BitString, (2 : ℝ≥0∞)⁻¹ ^ F x := tsum_congr fun x => by
         simp only [hW]
         exact requestKraftWeight_succ_le_one_of_isKraftFun_geom (F x)
@@ -784,7 +784,7 @@ decompressor `U`.
 Proof sketch: `KPPlain U x ≠ ⊤` (`KPPlain_ne_top_of_isOptimalPrefixConditional`), so
 `(2 : ℝ)⁻¹ ^ (KPPlain U x).toNat = (complexityWeight (KPPlain U x)).toReal`; a finite partial
 sum of the `tsum` in `KPPlain_kraft_sum_le_one` is bounded by the `tsum`
-(`ENNReal.sum_le_tsum`), and `ENNReal.toReal` is monotone. -/
+(`sum_le_tsum`), and `ENNReal.toReal` is monotone. -/
 theorem KPPlain_toNat_kraft {U : Map} (hU : IsOptimalPrefixConditional U) :
     IsKraftFun fun x => (KPPlain U x).toNat := by
   intro S
@@ -796,7 +796,7 @@ theorem KPPlain_toNat_kraft {U : Map} (hU : IsOptimalPrefixConditional U) :
     rw [hterm]
     exact ENNReal.pow_ne_top (ENNReal.inv_ne_top.mpr two_ne_zero)
   have hle : ∑ x ∈ S, complexityWeight (KPPlain U x) ≤ 1 :=
-    (ENNReal.sum_le_tsum S).trans (KPPlain_kraft_sum_le_one U hU.1)
+    (sum_le_tsum S).trans (KPPlain_kraft_sum_le_one U hU.1)
   have hreal := ENNReal.toReal_mono ENNReal.one_ne_top hle
   rw [ENNReal.toReal_sum hfin, ENNReal.toReal_one] at hreal
   refine le_of_eq_of_le (Finset.sum_congr rfl fun x _ => ?_) hreal

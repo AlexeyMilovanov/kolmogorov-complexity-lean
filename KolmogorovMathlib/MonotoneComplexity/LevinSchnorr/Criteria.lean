@@ -73,7 +73,7 @@ theorem measure_prefixHitSet_le_of_tsum_antichain_le (μ : Measure CantorSeq)
       ≤ ∑' x : minimalPrefixElements S, cantorMass μ (x : BitString) :=
         measure_prefixHitSet_le_tsum_minimalPrefixElements μ S
     _ ≤ ∑' x : minimalPrefixElements S, (2 : ℝ≥0∞)⁻¹ ^ c * f (x : BitString) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ = (2 : ℝ≥0∞)⁻¹ ^ c * ∑' x : minimalPrefixElements S, f (x : BitString) :=
         ENNReal.tsum_mul_left
     _ ≤ (2 : ℝ≥0∞)⁻¹ ^ c * 1 := by
@@ -510,8 +510,8 @@ theorem isMartinLofRandom_uniform_iff_tsum_prefixExcess_ne_top {U : Map}
   refine ⟨m, fun n => ?_⟩
   have hterm : (2 : ℝ≥0∞) ^ n * complexityWeight (KPPlain U (cantorPrefix w n))
       ≤ (2 : ℝ≥0∞) ^ m :=
-    le_trans (ENNReal.le_tsum
-      (f := fun n => (2 : ℝ≥0∞) ^ n * complexityWeight (KPPlain U (cantorPrefix w n))) n) hSle
+    le_trans (le_tsum
+      (fun n => (2 : ℝ≥0∞) ^ n * complexityWeight (KPPlain U (cantorPrefix w n))) n) hSle
   rcases eq_or_ne (KPPlain U (cantorPrefix w n)) ⊤ with htop | hfin
   · rw [htop]
     simp

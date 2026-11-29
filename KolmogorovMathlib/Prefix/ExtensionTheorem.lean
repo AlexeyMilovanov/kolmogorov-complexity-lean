@@ -132,7 +132,7 @@ lemma finset_sum_tsum_comm {α β : Type*} (S : Finset α) (f : β → α → �
   induction S using Finset.induction_on with
   | empty => simp
   | insert a S ha ih =>
-    rw [Finset.sum_insert ha, ih, ← ENNReal.tsum_add]
+    rw [Finset.sum_insert ha, ih, ← tsum_add]
     congr 1
     ext p
     exact (Finset.sum_insert ha).symm
@@ -148,7 +148,7 @@ lemma extDropMap_aprioriMeasure_ge (U : Map) (x : BitString) (n : ℕ) :
   dsimp [aprioriMeasure, extDropMap, produces]
   have h_bits : bitsToNat (natBits n) = n := bitsToNat_bits n
   rw [finset_sum_tsum_comm]
-  refine ENNReal.tsum_le_tsum fun p => ?_
+  refine tsum_le_tsum fun p => ?_
   by_cases h_ex : ∃ y ∈ stringsOfLength n, (x ++ y) ∈ U (p, [])
   · obtain ⟨y, hyS, hyU⟩ := h_ex
     have hy_len : y.length = n := (mem_stringsOfLength n y).mp hyS

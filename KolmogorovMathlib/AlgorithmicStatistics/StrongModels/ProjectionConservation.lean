@@ -184,7 +184,7 @@ theorem fstProjectionTestSemimeasure_isConditionalSemimeasure
       _ ≤ 1 * aprioriMeasure U a P_fst.code := mul_le_mul this (le_refl _) bot_le bot_le
       _ = aprioriMeasure U a P_fst.code := one_mul _
   apply le_trans (Finset.sum_le_sum h_le)
-  apply le_trans (ENNReal.sum_le_tsum P_fst.support)
+  apply le_trans (sum_le_tsum P_fst.support)
   exact aprioriMeasure_isConditionalSemimeasure U hU.isPrefixMachine P_fst.code
 
 private def fstProjectionDecodedData (ctx : BitString) :

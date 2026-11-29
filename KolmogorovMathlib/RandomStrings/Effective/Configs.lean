@@ -218,14 +218,14 @@ theorem act_represents (m : ℕ) (B : Set BitString) (b : Bool) (cc : CC)
       · have hbt : b = true := hb.1 hB
         subst hbt
         simp only [hB, Bool.cond_true]
-        try rfl
+        rfl
       · have hbf : b = false := by
           cases b
           · rfl
           · exact absurd (hb.2 rfl) hB
         subst hbf
         simp only [hB, Bool.cond_false]
-        try rfl
+        rfl
 
 /-- A configuration is halted if and only if the encoded machine is halted. -/
 theorem haltedB_iff (m : ℕ) (cc : CC) (c : Config (decodeCode m).toOTM) (h : Rep cc c) :

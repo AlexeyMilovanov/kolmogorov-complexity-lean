@@ -254,7 +254,7 @@ theorem stopProb_eq_iSup_stopProbApprox (e : ℕ) (z : BitString) :
   rw [stopProb_eq_tsum]
   simp_rw [ofReal_stopProbApprox]
   apply le_antisymm
-  · rw [ENNReal.tsum_eq_iSup_sum]
+  · rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     choose tW htW using fun p : {p : BitString // Witness (stoppingMachine e) z p} =>
       (witness_iff_exists_witnessWithin e z p.1).1 p.2
@@ -275,7 +275,7 @@ theorem stopProb_eq_iSup_stopProbApprox (e : ℕ) (z : BitString) :
       rw [List.mem_toFinset, List.mem_filter] at hp
       exact (witness_iff_exists_witnessWithin e z p).2 ⟨t, hp.2⟩
     rw [← Finset.sum_subtype_of_mem (fun p : BitString => (2 : ℝ≥0∞)⁻¹ ^ p.length) hW]
-    exact ENNReal.sum_le_tsum _
+    exact sum_le_tsum _
 
 /-- For each index `e`, the stopping probability of the `e`-th machine is a lower
 semicomputable time semimeasure. The statement is per index (`IsLSC` chooses its approximation

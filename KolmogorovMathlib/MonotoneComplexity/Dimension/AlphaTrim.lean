@@ -220,8 +220,8 @@ theorem tsum_trimEnum_weight_le
     (e : ℕ → Option BitString) (n : ℕ) :
     (∑' k, (trimEnum e (trimWeight a e n) k).elim 0 W) ≤ (2 : ℝ≥0∞)⁻¹ ^ n := by
   set w := trimWeight a e n with hw
-  refine (ENNReal.tsum_le_tsum (fun k => weight_trimEnum_le ha e n k)).trans ?_
-  rw [ENNReal.tsum_add]
+  refine (tsum_le_tsum (fun k => weight_trimEnum_le ha e n k)).trans ?_
+  rw [tsum_add]
   have hidx : ∀ j : ℕ, n + 2 + j + 1 = n + j + 3 := fun j => by ring
   have hgeom : ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + k + 3) = (2 : ℝ≥0∞)⁻¹ ^ (n + 2) := by
     have h := tsum_inv_two_pow_shift (n + 2)
@@ -296,10 +296,10 @@ lemma trimAccept_of_partial_le_weight
   refine hstep.trans ?_
   have hmass : (∑ j ∈ Finset.range (k + 1), (e j).elim 0 W)
       ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + 2) :=
-    (ENNReal.sum_le_tsum _).trans hsmall
+    (sum_le_tsum _).trans hsmall
   have hslack : (∑ j ∈ Finset.range (k + 1), (2 : ℝ≥0∞)⁻¹ ^ (n + j + 3))
       ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + 2) := by
-    refine (ENNReal.sum_le_tsum _).trans ?_
+    refine (sum_le_tsum _).trans ?_
     have hidx : ∀ j : ℕ, n + 2 + j + 1 = n + j + 3 := fun j => by ring
     calc ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + j + 3)
         = ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + 2 + j + 1) := tsum_congr fun j => by rw [hidx j]
@@ -364,7 +364,7 @@ lemma tsum_alphaTrim_le (α : ℚ) (hα : 0 < α) (e : ℕ → Option BitString)
     cases o with
     | none => simp
     | some x => exact intervalAlphaMass_le_alphaFloorMass α hα x
-  refine (ENNReal.tsum_le_tsum fun k => hmono _).trans ?_
+  refine (tsum_le_tsum fun k => hmono _).trans ?_
   exact tsum_trimEnum_weight_le (alphaApprox_bound α) e n
 
 /-- An enumeration whose `α`-weight is at most `2^{-(n+3)}` is not trimmed at all. -/
@@ -382,7 +382,7 @@ lemma alphaTrim_eq_self (α : ℚ) (hα : 0 < α) {e : ℕ → Option BitString}
   refine trimEnum_eq_self_of_tsum_weight_le (alphaApprox_bound α) ?_ k
   calc (∑' j, (e j).elim 0 (alphaFloorMass α))
       ≤ ∑' j, 2 * (e j).elim 0 (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)) :=
-        ENNReal.tsum_le_tsum fun j => hle2 _
+        tsum_le_tsum fun j => hle2 _
     _ = 2 * ∑' j, (e j).elim 0 (fun x => uniformMeasure (cantorCylinder x) ^ (α : ℝ)) :=
         ENNReal.tsum_mul_left
     _ ≤ 2 * (2 : ℝ≥0∞)⁻¹ ^ (n + 3) := by gcongr

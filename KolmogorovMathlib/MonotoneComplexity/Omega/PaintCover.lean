@@ -40,7 +40,7 @@ theorem tsum_unpair_ennreal (f : ℕ → ℕ → ℝ≥0∞) :
     have h : (Nat.pairEquiv p).unpair = p := Equiv.left_inv Nat.pairEquiv p
     rw [h]
   rw [h]
-  exact ENNReal.tsum_prod (f := f)
+  exact tsum_prod (f := f)
 
 /-- **The painter cover.**  If for every rational budget `ε > 0` one can compute
 nonnegative rational increments `u ε i s` whose total mass is less than `ε`, and if the
@@ -118,7 +118,7 @@ theorem not_isMartinLofRandomReal_of_paint
         = ENNReal.ofReal ((B ε n : ℚ) : ℝ)
           + (ENNReal.ofReal ((D ε n : ℚ) : ℝ) + ENNReal.ofReal ((D ε n : ℚ) : ℝ)) :=
       fun n => ratIntervalLength_paint (P ε) (B ε) (D ε) (hB0 ε n) (hDpos hε n).le
-    rw [tsum_congr hterm, ENNReal.tsum_add, ENNReal.tsum_add]
+    rw [tsum_congr hterm, tsum_add, tsum_add]
     have hd : (∑' n, ENNReal.ofReal ((D ε n : ℚ) : ℝ)) = ENNReal.ofReal (((ε / 8 : ℚ)) : ℝ) := by
       have h := tsum_ofReal_ratPad (ε := ε / 4) hε4
       rw [show (fun n : ℕ => ENNReal.ofReal ((D ε n : ℚ) : ℝ))

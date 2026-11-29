@@ -42,7 +42,8 @@ theorem Stmt.mem_EXP {k : ℕ} (s : Stmt k) (out : Fin k) (p : Polynomial ℕ)
   have hset : (s.toProg out).Lang = {x | Φ x} := Set.ext fun x => by
     obtain ⟨σ', T, hσ', -, hΦ⟩ := h x
     obtain ⟨ht, -, hacc⟩ := s.toProg_spec_time out x σ' _ T hσ'
-    rw [Set.mem_ofPred_eq, Prog.mem_lang_iff_of_halted _ x _ ht, hacc, hΦ]
+    change x ∈ (s.toProg out).Lang ↔ Φ x
+    rw [Prog.mem_lang_iff_of_halted _ x _ ht, hacc, hΦ]
   rw [← hset]
   exact (s.toProg out).lang_mem_EXP p hP
 

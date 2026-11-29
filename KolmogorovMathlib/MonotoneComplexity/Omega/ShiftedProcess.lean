@@ -370,8 +370,8 @@ theorem tsum_length_shiftCover_le {α β : ℝ} (a : LowerApprox α) (b : LowerA
     · rw [shiftCharge_none hf]
       simp
     · rw [shiftCharge_some hf]
-  refine le_trans (ENNReal.tsum_le_tsum hterm) ?_
-  rw [ENNReal.tsum_add, tsum_ofReal_ratPad hε]
+  refine le_trans (tsum_le_tsum hterm) ?_
+  rw [tsum_add,tsum_ofReal_ratPad hε]
   refine add_le_add ?_ le_rfl
   have hrow : ∀ n, shiftCharge a.seq b.seq w n
       = ∑' k, (if (Nat.unpair n).1 = k then shiftCharge a.seq b.seq w n else 0) := by
@@ -415,8 +415,8 @@ theorem tsum_length_shiftCover_le {α β : ℝ} (a : LowerApprox α) (b : LowerA
       = ∑' n, ∑' k, (if (Nat.unpair n).1 = k then shiftCharge a.seq b.seq w n else 0) :=
         tsum_congr hrow
     _ = ∑' k, ∑' n, (if (Nat.unpair n).1 = k then shiftCharge a.seq b.seq w n else 0) :=
-        ENNReal.tsum_comm
-    _ ≤ ∑' k, ENNReal.ofReal ((shiftStep a.seq w k : ℚ) : ℝ) := ENNReal.tsum_le_tsum hcol
+        tsum_comm
+    _ ≤ ∑' k, ENNReal.ofReal ((shiftStep a.seq w k : ℚ) : ℝ) := tsum_le_tsum hcol
     _ ≤ _ := tsum_shiftStep_le a hw
 
 /-! ### Computability, uniformly in the scale -/

@@ -674,9 +674,9 @@ theorem isMartinLofRandomReal_of_isMartinLofRandom_uniform {w : CantorSeq}
           rfl
       _ = ∑' i : ℕ, ∑' c : ℕ,
             uniformMeasure ((cantorPullback cover n (Nat.pair i c)).elim ∅ cantorCylinder) :=
-          ENNReal.tsum_prod (f := fun i c =>
+          tsum_prod (f := fun i c =>
             uniformMeasure ((cantorPullback cover n (Nat.pair i c)).elim ∅ cantorCylinder))
-      _ ≤ ∑' i : ℕ, (cover n i).elim 0 ratIntervalLength := ENNReal.tsum_le_tsum hstep
+      _ ≤ ∑' i : ℕ, (cover n i).elim 0 ratIntervalLength := tsum_le_tsum hstep
       _ ≤ (2 : ℝ≥0∞)⁻¹ ^ n := hlen n
   refine h V ⟨hopen, hmass⟩ ?_
   rw [Set.mem_iInter]
@@ -809,9 +809,9 @@ theorem isMartinLofRandom_uniform_of_isMartinLofRandomReal {w : CantorSeq}
         ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, mul_one]
     calc (∑' i : ℕ, (realPushforward g k i).elim 0 ratIntervalLength)
         ≤ ∑' i : ℕ, ((disjEnum (g (k + 1)) i).elim 0 (cantorMass uniformMeasure)
-            + 2 * (2 : ℝ≥0∞)⁻¹ ^ (k + i + 3)) := ENNReal.tsum_le_tsum hstep
+            + 2 * (2 : ℝ≥0∞)⁻¹ ^ (k + i + 3)) := tsum_le_tsum hstep
       _ = (∑' i : ℕ, (disjEnum (g (k + 1)) i).elim 0 (cantorMass uniformMeasure))
-            + ∑' i : ℕ, 2 * (2 : ℝ≥0∞)⁻¹ ^ (k + i + 3) := ENNReal.tsum_add
+            + ∑' i : ℕ, 2 * (2 : ℝ≥0∞)⁻¹ ^ (k + i + 3) := tsum_add
       _ ≤ (2 : ℝ≥0∞)⁻¹ ^ (k + 1) + (2 : ℝ≥0∞)⁻¹ ^ (k + 1) := by
           rw [hpad]; exact add_le_add hmass le_rfl
       _ = (2 : ℝ≥0∞)⁻¹ ^ k := by

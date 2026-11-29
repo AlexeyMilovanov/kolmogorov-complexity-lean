@@ -306,7 +306,7 @@ theorem exists_prepStmt_gen (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : F
         OfNat.one_ne_ofNat, Stacks.input, lt_self_iff_false, getElem?_neg, Option.getD_none,
         Nat.add_eq_zero_iff, and_false, and_self, Nat.add_eq_right, Function.update_apply,
         false_and, add_le_iff_nonpos_left, nonpos_iff_eq_zero]
-    all_goals (split_ifs <;> first | rfl | omega)
+    split_ifs <;> first | rfl | omega
   rw [Stacks.layout_three _ _ _ (by omega), ← hc₃] at h₃
   have e₃ := Exec.call hg₁ h₃
   set τ₃ := Function.update τ₂ (g₁ ⟨2, by omega⟩)
@@ -332,7 +332,7 @@ theorem exists_prepStmt_gen (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : F
         one_ne_zero, Std.le_refl, List.getElem_cons_succ, Stacks.input, lt_self_iff_false,
         getElem?_neg, Option.getD_none, Nat.add_eq_zero_iff, and_false, and_self, Nat.add_eq_right,
         Function.update_apply, false_and, add_le_iff_nonpos_left, nonpos_iff_eq_zero]
-    all_goals (split_ifs <;> first | rfl | omega)
+    split_ifs <;> first | rfl | omega
   rw [Stacks.layout_three _ _ _ (by omega), ← hc₆] at h₆
   have e₆ := Exec.call hg₂ h₆
   set τ₆ := Function.update τ₅ (g₂ ⟨2, by omega⟩)
@@ -356,7 +356,7 @@ theorem exists_prepStmt_gen (c : OTMCode) (e : ℕ) (T : Table) (m : ℕ) (Y : F
         one_ne_zero, Nat.reduceEqDiff, Stacks.input, lt_self_iff_false, getElem?_neg,
         Option.getD_none, Nat.reduceAdd, Nat.add_eq_zero_iff, and_false,
         and_self, Nat.add_eq_right, Function.update_apply, false_and, ite_eq_left_iff]
-    all_goals (intros; split_ifs <;> first | rfl | omega)
+    intros; split_ifs <;> first | rfl | omega
   rw [Stacks.layout_three' _ _ _ (by omega) (by omega), ← hc₉] at hexc
   have e₉ := Exec.call2 hfc hexc
   set τ₉ := Function.update (Function.update τ₈ (fc ⟨1, by omega⟩) (Stacks.encList cs))

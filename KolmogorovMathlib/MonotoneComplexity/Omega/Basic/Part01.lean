@@ -799,7 +799,7 @@ theorem not_isMartinLofRandomReal_of_covering {a : ℕ → ℚ} {α : ℝ}
             = ((H (ε / 2) i : ℚ) : ℝ) + ((ratPad ε i : ℚ) : ℝ) := by push_cast; ring
         rw [ratIntervalLength, hval, ENNReal.ofReal_add
           (by exact_mod_cast hnn (ε / 2) hε2 i) (by exact_mod_cast (ratPad_pos hε i).le)]
-      rw [tsum_congr hterm, ENNReal.tsum_add, tsum_ofReal_ratPad hε]
+      rw [tsum_congr hterm, tsum_add,tsum_ofReal_ratPad hε]
       have hhalf : ENNReal.ofReal (((ε / 2 : ℚ)) : ℝ) = ENNReal.ofReal (((ε : ℚ) : ℝ) / 2) := by
         congr 1
         push_cast

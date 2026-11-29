@@ -87,7 +87,7 @@ theorem exists_standardBlock_index {n k : ℕ} (hk : k < n) :
       (n / 2 ^ (j + 1)) * 2 ^ (j + 1) ≤ k ∧
       k < (n / 2 ^ (j + 1)) * 2 ^ (j + 1) + 2 ^ j := by
   induction n using Nat.strong_induction_on generalizing k with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n = 0
     · omega
     have hn_pos : 0 < n := Nat.pos_of_ne_zero hn

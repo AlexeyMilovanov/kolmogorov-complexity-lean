@@ -163,7 +163,7 @@ theorem manyIJDescriptions_of_realizedSetOptimalityGap (U : Map) (hU : IsOptimal
   · -- We derive `ManyIJDescriptions` by contradiction using the slack bound:
     -- combining the conditional lower bound (`hc1`), the description-count upper
     -- bound (`hc2`), and the slack arithmetic (`hc3`).
-    contrapose! h_zero
+    contrapose h_zero
     have := hc2 A hA x n i (Min.min j j_opt) (delta - d - slack) kx hn hxA hi hj_min hkx
     simp_all only [tsub_le_iff_right, ge_iff_le, Nat.sub_sub]
     have := hc3 n delta d i (Min.min j j_opt) x (codedUniformOn A hA).code hn hi_bound

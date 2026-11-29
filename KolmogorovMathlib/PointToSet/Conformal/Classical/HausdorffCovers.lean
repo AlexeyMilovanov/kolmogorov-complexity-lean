@@ -88,7 +88,7 @@ private lemma pos_of_small_covers (Z : Set X) (s : ℝ)
   by_contra! hs
   obtain ⟨C, _, h_diam, h_sum⟩ := h_cover 1 one_pos (1 / 2) (by norm_num)
   have h_lt : (Metric.ediam (C 0)) ^ s < 1 := by
-    refine lt_of_le_of_lt (ENNReal.le_tsum (f := fun i ↦ (Metric.ediam (C i)) ^ s) 0)
+    refine lt_of_le_of_lt (le_tsum (f := fun i ↦ (Metric.ediam (C i)) ^ s) 0)
       (h_sum.trans ?_)
     rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff one_pos]
     norm_num
@@ -232,10 +232,10 @@ private lemma idealDyadicCoverCost_image_le {s : ℝ} {C : ℕ → Set X} {f : �
     exact ⟨⟨i, hi⟩, rfl⟩
   calc idealDyadicCoverCost s (f '' I)
       ≤ ∑' i : I, (2 : ℝ≥0∞) ^ (-s * (f i.val).2) :=
-        ENNReal.tsum_le_tsum_comp_of_surjective h_surj
+        tsum_le_tsum_comp_of_surjective h_surj
           (fun a : f '' I ↦ (2 : ℝ≥0∞) ^ (-s * a.val.2))
-    _ ≤ ∑' i : I, g i.val := ENNReal.tsum_le_tsum fun i ↦ h_cost i.val i.property
-    _ ≤ ∑' i, g i := ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective g
+    _ ≤ ∑' i : I, g i.val := tsum_le_tsum fun i ↦ h_cost i.val i.property
+    _ ≤ ∑' i, g i := tsum_comp_le_tsum_of_injective Subtype.val_injective g
 
 /-- The margins `ε / 2^(i+2)` of the individual members sum to `ε / 2`. -/
 private lemma tsum_ofReal_mul_inv_two_pow_add_two {ε : ℝ} (hε : 0 < ε) :
@@ -302,7 +302,7 @@ theorem hausdorffDyadicIdealCover (P : Presentation X) (Z : Set X) (s : ℝ)
   have h_cost := idealDyadicCoverCost_image_le (C := C) (f := f)
     (g := fun i ↦ ENNReal.ofReal (4 ^ s) * (Metric.ediam (C i)) ^ s +
       ENNReal.ofReal (ε * (2 : ℝ)⁻¹ ^ (i + 2))) fun i hi ↦ (hf i hi).2.2
-  rw [ENNReal.tsum_add, ENNReal.tsum_mul_left, tsum_ofReal_mul_inv_two_pow_add_two hε] at h_cost
+  rw [tsum_add,ENNReal.tsum_mul_left, tsum_ofReal_mul_inv_two_pow_add_two hε] at h_cost
   exact ⟨_, isIdealDyadicCover_image P hZ_sub fun i hi ↦ ⟨(hf i hi).1, (hf i hi).2.1⟩,
     h_cost.trans_lt (ofReal_mul_tsum_add_lt hε h_sum)⟩
 
@@ -322,7 +322,7 @@ private lemma tsum_ediam_ball_rpow_le (P : Presentation X) {s : ℝ} (hs : 0 ≤
     (∑' a : E, Metric.ediam (Metric.ball (P.ι a.1.1) (dyadicRadius a.1.2)) ^ s) ≤
       (2 : ℝ≥0∞) ^ s * idealDyadicCoverCost s E := by
   rw [idealDyadicCoverCost, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun a ↦ ?_
+  refine tsum_le_tsum fun a ↦ ?_
   have h_rad : ENNReal.ofReal (dyadicRadius a.1.2) = (2 : ℝ≥0∞) ^ (-(a.1.2 : ℝ)) := by
     rw [dyadicRadius, ENNReal.ofReal_pow (by norm_num),
       ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat, ← ENNReal.inv_pow,

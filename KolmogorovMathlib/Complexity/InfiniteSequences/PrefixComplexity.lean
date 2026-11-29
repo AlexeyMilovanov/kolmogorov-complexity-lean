@@ -109,7 +109,7 @@ lemma lexKey_inj {x y : BitString} (hlen : x.length = y.length)
       have hbc : b = c := by
         by_contra hne
         cases b <;> cases c <;> simp_all
-        all_goals omega
+        omega
       subst hbc
       have ht : lexKey t = lexKey u := by
         cases b <;> simp at hkey <;> omega

@@ -143,13 +143,13 @@ theorem pathWeight_coherent (hQ : IsConditionalContinuousTreeSemimeasure Q)
 /-- The path mixture is coherent: the two children carry at most the parent. -/
 theorem pathMixture_coherent (hQ : IsConditionalContinuousTreeSemimeasure Q) (z : BitString) :
     pathMixture Q m (z ++ [false]) + pathMixture Q m (z ++ [true]) ≤ pathMixture Q m z := by
-  rw [pathMixture, pathMixture, pathMixture, ← ENNReal.tsum_add]
-  exact ENNReal.tsum_le_tsum fun x => pathWeight_coherent hQ z x
+  rw [pathMixture, pathMixture, pathMixture, ← tsum_add]
+  exact tsum_le_tsum fun x => pathWeight_coherent hQ z x
 
 /-- The point of the construction: the mixture already carries `m x · Q(y | x)` at `x y`. -/
 theorem mul_le_pathMixture (hQ : IsConditionalContinuousTreeSemimeasure Q) (x y : BitString) :
     m x * Q y x ≤ pathMixture Q m (x ++ y) := by
-  refine le_trans ?_ (ENNReal.le_tsum (f := pathWeight Q m (x ++ y)) x)
+  refine le_trans ?_ (le_tsum (f := pathWeight Q m (x ++ y)) x)
   by_cases h : (x ++ y) <+: x
   · have hy : y = [] := by
       have := h.length_le

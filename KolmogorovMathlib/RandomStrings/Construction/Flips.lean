@@ -19,6 +19,8 @@ Part of `KolmogorovMathlib.RandomStrings.Construction`.
 
 namespace Kolmogorov.RandomStrings
 
+set_option linter.concreteInstances false
+
 variable [Family]
 
 /-! #### Accounting of our flips: a potential argument
@@ -161,7 +163,7 @@ theorem massPsi_some {σ : CState} {e : ℕ} {g : BitString × Finset BitString 
     (hg : σ.game e = some g) :
     massPsi σ e = ∑ i ∈ Finset.range (σ.inj e), (2 : ℝ)⁻¹ ^ (e + i + 6) +
       (massOurScore g.2.2.2 - g.2.2.2.moverScore) := by
-  unfold massPsi; rw [hg]; try rfl
+  unfold massPsi; rw [hg]; rfl
 
 /-- The potential of a requirement without a live game is the sum of the budgets of its destroyed
 games. -/

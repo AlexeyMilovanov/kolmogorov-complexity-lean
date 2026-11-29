@@ -213,7 +213,7 @@ theorem mstep_answer_phase (m : ℕ) (cv : BitString → BitString → ℕ) (E :
       (¬ Tail q → GoodRun m cv E out (3, { F with r := q } :: K) (5, K)) := by
     generalize hd : 2 ^ m - binVal q = d
     induction d using Nat.strong_induction_on generalizing q with
-    | h d ih =>
+    | ind d ih =>
       let Fq : Frame := { F with r := q }
       have hFq : FrameOK m E Fq := by
         simpa [Fq] using hframe q (Nat.le_of_eq hq)
@@ -433,7 +433,7 @@ private theorem mstep_no_phase_aux (m : ℕ) (cv : BitString → BitString → �
     exact ⟨hmode, Nat.le_add_right_of_le hklen, hK⟩
   generalize hd : 2 ^ m - binVal v' = d
   induction d using Nat.strong_induction_on generalizing v' curr with
-  | h d ih =>
+  | ind d ih =>
     have hvlt := binVal_lt v'
     have hvltm : binVal v' < 2 ^ m := by simpa [hv'] using hvlt
     have hstartF := hframe v' curr (by omega) hcurr

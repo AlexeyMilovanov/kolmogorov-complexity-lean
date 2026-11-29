@@ -495,7 +495,7 @@ private lemma isEffectivelyNull_zerosDominate_uniformMeasure_null_decomp :
   apply cantorMeasure_unique
   intro x
   unfold cantorMass
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+  rw [add_apply, smul_apply, smul_apply,
     Measure.map_apply hm1 (measurableSet_cantorCylinder x),
     Measure.map_apply hm0 (measurableSet_cantorCylinder x)]
   have h := cantorMass_uniformMeasure x
@@ -602,7 +602,7 @@ private lemma isEffectivelyNull_zerosDominate_uniformMeasure_null_rec (a : ℤ) 
       2⁻¹ * uniformMeasure (isEffectivelyNull_zerosDominate_uniformMeasure_null_L (a + 1)) :=
           by
     conv_lhs => rw [isEffectivelyNull_zerosDominate_uniformMeasure_null_decomp]
-    rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply,
+    rw [add_apply, smul_apply, smul_apply,
       Measure.map_apply (isEffectivelyNull_zerosDominate_uniformMeasure_null_cons_measurable true)
           hL,
       Measure.map_apply (isEffectivelyNull_zerosDominate_uniformMeasure_null_cons_measurable false)

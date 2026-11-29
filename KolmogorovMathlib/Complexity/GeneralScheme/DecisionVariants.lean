@@ -761,7 +761,7 @@ theorem not_exists_const_programKP_le_KMOf {D : BitStream → BitStream}
           = ∑ x ∈ T.image Nat.bits, complexityWeight (KPPlain U x) :=
             (Finset.sum_image (f := fun x => complexityWeight (KPPlain U x))
               (fun a _ b _ h => hbits h)).symm
-        _ ≤ ∑' x, complexityWeight (KPPlain U x) := ENNReal.sum_le_tsum _
+        _ ≤ ∑' x, complexityWeight (KPPlain U x) := sum_le_tsum _
         _ ≤ 1 := KPPlain_kraft_sum_le_one U hU.isPrefixDecompressor
     have := ENNReal.toReal_mono ENNReal.one_ne_top hsum
     rwa [ENNReal.toReal_sum fun e _ => complexityWeight_ne_top _, ENNReal.toReal_one] at this

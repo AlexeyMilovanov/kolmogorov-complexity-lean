@@ -64,13 +64,13 @@ theorem exists_oracle_effectiveUpper_eq_cone (D : PressureData X) (Z : Set X) :
       exact ⟨E, fun _ ↦ hE⟩
     · exact ⟨∅, fun h ↦ (hs h).elim⟩
   choose E hE using hnet
-  obtain ⟨B₀, hB₀⟩ := exists_oracle_isREIn_family E
+  obtain ⟨B₀, hB₀⟩ := exists_oracle_isREIn_family fun s ↦ (· ∈ E s)
   obtain ⟨C, hC⟩ := exists_admissible_base D.presentation D.T D.continuous_T
     (fun _ : Fin 1 => D.φ) (fun _ ↦ D.uniformContinuous_φ.continuous)
   refine ⟨oracleJoin C B₀, fun A hA ↦ ⟨hC A ((oracle_joins C B₀).trans hA), ?_⟩⟩
   refine le_antisymm (not_lt.mp fun h_lt ↦ ?_) (effectiveUpperPressure_ge D A Z)
   obtain ⟨s, hs1, hs2⟩ := EReal.exists_rat_btwn_of_lt h_lt
-  have hREIn : IsREIn A (E s) := hB₀ s A ((oracle_joins_right C B₀).trans hA)
+  have hREIn : IsREIn A (· ∈ E s) := hB₀ s A ((oracle_joins_right C B₀).trans hA)
   have h_inf : effectiveUpperPressure D.presentation D.T D.φ D.p₀ A Z ≤ ((s : ℝ) : EReal) :=
     iInf_le_of_le (s : ℝ) <| iInf_le_of_le (E s) <| iInf_le_of_le ⟨hE s hs1, hREIn⟩ le_rfl
   exact lt_irrefl _ (h_inf.trans_lt hs2)

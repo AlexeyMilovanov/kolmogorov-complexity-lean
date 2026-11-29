@@ -483,7 +483,7 @@ theorem t1RunStep_versions (cSparse n k epsilon quota : Nat)
             t1RunStepCPrimeCharged, t1RunChargeC, t1RunAppendC,
             t1RunStepCPrimeSeen, t1RunAppendSeenCPrime,
             t1RunStepParamsState]
-        all_goals omega
+        omega
       · simp [t1RunStepCPrimeSeen, t1RunAppendSeenCPrime,
           t1RunStepParamsState]
   | dString x =>
@@ -494,7 +494,7 @@ theorem t1RunStep_versions (cSparse n k epsilon quota : Nat)
           t1RunRebuildTuple, t1RunRebuild, t1RunReplaceCurrent,
           t1RunStepDCharged, t1RunChargeD, t1RunAppendD,
           t1RunStepParamsState]
-      all_goals omega
+      omega
 
 /-- Rebuilding leaves the marking-history fields of the run state unchanged. -/
 theorem t1RunRebuild_markingDataEq

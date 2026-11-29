@@ -57,7 +57,7 @@ private lemma uniformPressureSum_upperThreshold_zero_le (P : Presentation X) (T 
   calc
     _ ≤ ∑' i : {i : ℕ | (i, n, p, k) ∈ upperPressureThreshold P T (fun _ ↦ 0) 0 A s},
         (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i := by
-      refine ENNReal.tsum_le_tsum fun i ↦ ?_
+      refine tsum_le_tsum fun i ↦ ?_
       have hi : (oracleNatComplexity A i : ℝ) < (s : ℝ) * n + k :=
         (mem_upperPressureThreshold_zero_iff.1 i.property).2
       calc
@@ -68,7 +68,7 @@ private lemma uniformPressureSum_upperThreshold_zero_le (P : Presentation X) (T 
           rw [sub_eq_add_neg, ENNReal.rpow_add _ _ (by norm_num) (by norm_num),
             ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.inv_pow]
     _ ≤ ∑' i : ℕ, (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i :=
-      ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective
+      tsum_comp_le_tsum_of_injective Subtype.val_injective
         (fun i : ℕ ↦ (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i)
     _ = (2 : ℝ≥0∞) ^ ((s : ℝ) * n + k) * ∑' i : ℕ, (2 : ℝ≥0∞)⁻¹ ^ oracleNatComplexity A i :=
       ENNReal.tsum_mul_left
@@ -209,7 +209,7 @@ private lemma isUniformPressureNet_upperThreshold_zero (P : Presentation X) (T :
 /-- The zero-potential upper threshold is relatively enumerable for every oracle: it only
 involves rational arithmetic and the enumerable strict cut of the oracle complexity. -/
 private lemma isREIn_upperPressureThreshold_zero (P : Presentation X) (T : X → X) (A : Set ℕ)
-    (s : ℚ) : IsREIn A (upperPressureThreshold P T (fun _ ↦ 0) 0 A s) := by
+    (s : ℚ) : IsREIn A (· ∈ upperPressureThreshold P T (fun _ ↦ 0) 0 A s) := by
   have hE : upperPressureThreshold P T (fun _ ↦ 0) 0 A s =
       {t : ℕ × ℕ × ℕ × ℕ | 1 ≤ t.2.1 ∧
         (oracleComplexity A (natBits t.1) : ℝ) < ((s * t.2.1 + t.2.2.2 : ℚ) : ℝ)} := by
@@ -256,7 +256,7 @@ private lemma exists_tsum_rpow_mul_lt_top (q : ℕ → ℝ≥0∞) {s t : ℝ} (
   calc
     (∑' n : {n : ℕ | max 1 N ≤ n}, (2 : ℝ≥0∞) ^ (-t * n.val) * q n.val) ≤
         ∑' n : {n : ℕ | max 1 N ≤ n}, (2 : ℝ≥0∞) ^ (-(t - b) * n.val) := by
-      refine ENNReal.tsum_le_tsum fun n ↦ ?_
+      refine tsum_le_tsum fun n ↦ ?_
       have he := le_rpow_of_pressureRate_le ((le_max_left _ _).trans n.property)
         (hN n.val ((le_max_right _ _).trans n.property)).le
       calc
@@ -268,13 +268,13 @@ private lemma exists_tsum_rpow_mul_lt_top (q : ℕ → ℝ≥0∞) {s t : ℝ} (
           congr 1
           ring
     _ ≤ ∑' n : ℕ, (2 : ℝ≥0∞) ^ (-(t - b) * n) :=
-      ENNReal.tsum_comp_le_tsum_of_injective
-        (f := fun n : {n : ℕ | max 1 N ≤ n} ↦ (n : ℕ)) Subtype.val_injective
+      tsum_comp_le_tsum_of_injective
+        (f :=fun n : {n : ℕ | max 1 N ≤ n} ↦ (n : ℕ)) Subtype.val_injective
         (fun n : ℕ ↦ (2 : ℝ≥0∞) ^ (-(t - b) * n))
 
 /-- The pair codes `(i, n)` of the tail `n ≥ N₀` of the slice `(p, k)` of a net `E` form a
 relatively enumerable set of bit strings. -/
-theorem isREIn_pairCode_tail (A : Set ℕ) {E : Set (ℕ × ℕ × ℕ × ℕ)} (hRE : IsREIn A E)
+theorem isREIn_pairCode_tail (A : Set ℕ) {E : Set (ℕ × ℕ × ℕ × ℕ)} (hRE : IsREIn A (· ∈ E))
     (p k N₀ : ℕ) :
     IsREIn A (fun w : BitString ↦ ∃ i n : ℕ,
       w = pairCode (natBits i) (natBits n) ∧ N₀ ≤ n ∧ (i, n, p, k) ∈ E) := by
@@ -329,7 +329,7 @@ beyond some order `N₀`, every index in the slice `(p, k)` at order `n` has ora
 at most `t n + c`. This is the Kraft–Chaitin coding of the tail of the slice. -/
 private lemma exists_complexity_le_of_isUniformPressureNet (P : Presentation X) (T : X → X)
     (A : Set ℕ) {E : Set (ℕ × ℕ × ℕ × ℕ)} {a : ℝ} {Z : Set X}
-    (hE : IsUniformPressureNet P T (fun _ ↦ 0) 0 Z a E) (hRE : IsREIn A E) (p k : ℕ)
+    (hE : IsUniformPressureNet P T (fun _ ↦ 0) 0 Z a E) (hRE : IsREIn A (· ∈ E)) (p k : ℕ)
     {t : ℚ} (hat : a < (t : ℝ)) :
     ∃ N₀ : ℕ, 1 ≤ N₀ ∧ ∃ c : ℝ, ∀ n ≥ N₀, ∀ i, (i, n, p, k) ∈ E →
       (oracleNatComplexity A i : ℝ) ≤ (t : ℝ) * n + c := by
@@ -363,10 +363,10 @@ private lemma exists_complexity_le_of_isUniformPressureNet (P : Presentation X) 
           dsimp only [a', f]
           congr 1
           ring
-      _ ≤ ∑' z, a' z := ENNReal.tsum_comp_le_tsum_of_injective hf a'
+      _ ≤ ∑' z, a' z := tsum_comp_le_tsum_of_injective hf a'
       _ = ∑' n : {n : ℕ | N₀ ≤ n}, (2 : ℝ≥0∞) ^ (-(t : ℝ) * n.val) *
           uniformPressureSum P T (fun _ ↦ 0) E n.val p k := by
-        rw [ENNReal.tsum_sigma']
+        rw [tsum_sigma']
         refine tsum_congr fun n ↦ ?_
         dsimp only [a', uniformPressureSum]
         rw [← ENNReal.tsum_mul_left]
@@ -438,7 +438,7 @@ private lemma le_ofReal_of_forall_rat {R : ℝ≥0∞} {a : ℝ}
 at most the exponent of the net. -/
 private lemma iSup_orbitComplexities_snd_le_of_isUniformPressureNet (P : Presentation X)
     (T : X → X) (hT : Continuous T) (A : Set ℕ) (Z : Set X) {E : Set (ℕ × ℕ × ℕ × ℕ)} {a : ℝ}
-    (ha : IsUniformPressureNet P T (fun _ ↦ 0) 0 Z a E) (hRE : IsREIn A E) :
+    (ha : IsUniformPressureNet P T (fun _ ↦ 0) 0 Z a E) (hRE : IsREIn A (· ∈ E)) :
     (⨆ x ∈ Z, (orbitComplexities P T A x).2) ≤ ENNReal.ofReal a := by
   refine iSup₂_le fun x hx ↦ ?_
   rw [entropiesAndOrbitComplexities_upper_rate P T hT A x]

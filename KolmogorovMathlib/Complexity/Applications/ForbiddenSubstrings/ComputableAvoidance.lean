@@ -1135,9 +1135,11 @@ private lemma exists_computable_biinfinite_avoidsLong_ncard_pattern_le (S : Set 
   have hQmem : ∀ p, p ∈ Q ↔ p < W ∧ p ∉ P := by
     intro p
     simp [hQ]
+  have hfinS : ({u ∈ S | u.length = P.length} : Set (List Bool)).Finite :=
+    (finite_length_eq P.length).subset fun u hu => hu.2
   have hfin : ({u ∈ S | u.length = P.length} ×ˢ
       {r : List Bool | r.length = W - P.length} : Set (List Bool × List Bool)).Finite :=
-    ((finite_length_eq _).subset fun u hu => hu.2).prod (finite_length_eq _)
+    hfinS.prod (finite_length_eq _)
   calc _ ≤ ({u ∈ S | u.length = P.length} ×ˢ
         {r : List Bool | r.length = W - P.length} : Set (List Bool × List Bool)).ncard :=
         Set.ncard_le_ncard_of_injOn

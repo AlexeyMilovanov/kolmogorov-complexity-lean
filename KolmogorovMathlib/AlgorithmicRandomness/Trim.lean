@@ -241,8 +241,8 @@ theorem measure_iUnion_trimEnum_le {a : BitString → ℕ → ℕ}
     μ (⋃ k, coverSet (trimEnum e (trimWeight a e n)) k) ≤ dyadicValue 1 n := by
   set w := trimWeight a e n with hw
   refine (measure_iUnion_le _).trans ?_
-  refine (ENNReal.tsum_le_tsum (fun k => measure_coverSet_trimEnum_le ha e n k)).trans ?_
-  rw [ENNReal.tsum_add]
+  refine (tsum_le_tsum (fun k => measure_coverSet_trimEnum_le ha e n k)).trans ?_
+  rw [tsum_add]
   have hgeom : ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + k + 3) = (2 : ℝ≥0∞)⁻¹ ^ (n + 2) := by
     have h := tsum_inv_two_pow_shift (n + 2)
     have hidx : ∀ k : ℕ, n + 2 + k + 1 = n + k + 3 := fun k => by ring
@@ -322,10 +322,10 @@ lemma trimAccept_of_partial_le {a : BitString → ℕ → ℕ}
   refine hstep.trans ?_
   have hmass : (∑ j ∈ Finset.range (k + 1), (e j).elim 0 (cantorMass μ))
       ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + 2) :=
-    (ENNReal.sum_le_tsum _).trans hsmall
+    (sum_le_tsum _).trans hsmall
   have hslack : (∑ j ∈ Finset.range (k + 1), (2 : ℝ≥0∞)⁻¹ ^ (n + j + 3))
       ≤ (2 : ℝ≥0∞)⁻¹ ^ (n + 2) := by
-    refine (ENNReal.sum_le_tsum _).trans ?_
+    refine (sum_le_tsum _).trans ?_
     have hidx : ∀ j : ℕ, n + 2 + j + 1 = n + j + 3 := fun j => by ring
     calc ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + j + 3)
         = ∑' j : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (n + 2 + j + 1) := tsum_congr fun j => by rw [hidx j]

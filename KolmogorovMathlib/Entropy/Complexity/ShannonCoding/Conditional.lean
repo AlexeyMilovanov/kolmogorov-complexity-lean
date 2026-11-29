@@ -157,8 +157,8 @@ private lemma exists_nat_power_prob_sum_gt {Ω : Type*} [Fintype Ω]
     · rw [Set.indicator_of_mem hw]
       have hsum : (c : ℝ) * Real.sqrt N < ∑ i, g (w i) := by
         rw [hcenter]
-        convert sub_lt_sub_right hw (N * μ.expect f) using 1
-        all_goals ring_nf
+        have hw' : (N : ℝ) * μ.expect f + c * Real.sqrt N < ∑ i, f (w i) := hw
+        linarith
       have hsnonneg : 0 ≤ ∑ i, g (w i) := le_trans (mul_nonneg hc0.le (Real.sqrt_nonneg _))
         (le_of_lt hsum)
       apply mul_le_mul_of_nonneg_left _ ((μ.power N).prob_nonneg w)

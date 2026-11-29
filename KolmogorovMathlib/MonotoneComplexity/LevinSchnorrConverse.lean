@@ -259,8 +259,8 @@ lemma testDeficiencyMass_children {g : ℕ → ℕ → Option BitString} {U : �
     testDeficiencyMass g (x ++ [false]) + testDeficiencyMass g (x ++ [true])
       ≤ testDeficiencyMass g x := by
   unfold testDeficiencyMass
-  rw [← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum (fun m => ?_)
+  rw [← tsum_add]
+  refine tsum_le_tsum (fun m => ?_)
   rw [← mul_add, coverMass_children hU]
 
 /-- For a test whose levels have measure at most `2 ^ -n`, the deficiency mass at the root is at
@@ -298,7 +298,7 @@ lemma testDeficiencyMass_nil_le_one {g : ℕ → ℕ → Option BitString} {U : 
   have hhalf : ((2 : ℝ≥0∞)⁻¹) ^ 2 * 2 = (2 : ℝ≥0∞)⁻¹ := by
     rw [pow_two, mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), mul_one]
   calc testDeficiencyMass g []
-      ≤ ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ 2 * ((2 : ℝ≥0∞)⁻¹) ^ m := ENNReal.tsum_le_tsum hterm
+      ≤ ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ 2 * ((2 : ℝ≥0∞)⁻¹) ^ m := tsum_le_tsum hterm
     _ = ((2 : ℝ≥0∞)⁻¹) ^ 2 * ∑' m : ℕ, ((2 : ℝ≥0∞)⁻¹) ^ m := ENNReal.tsum_mul_left
     _ = (2 : ℝ≥0∞)⁻¹ := by rw [hgeom, hhalf]
     _ ≤ 1 := ENNReal.inv_le_one.mpr (by norm_num)
@@ -371,7 +371,7 @@ lemma exists_le_testDeficiencyMass_cantorPrefix {g : ℕ → ℕ → Option BitS
       _ ≤ ((2 ^ m : ℕ) : ℝ≥0∞) * coverMass g (2 * m + 2) (cantorPrefix w n) := by
           rw [hcast]; exact mul_le_mul_right hlow _
   exact hterm.trans
-    (ENNReal.le_tsum (f := fun m => ((2 ^ m : ℕ) : ℝ≥0∞) * coverMass g (2 * m + 2)
+    (le_tsum (f := fun m => ((2 ^ m : ℕ) : ℝ≥0∞) * coverMass g (2 * m + 2)
       (cantorPrefix w n)) m)
 
 /-! ### The criterion -/

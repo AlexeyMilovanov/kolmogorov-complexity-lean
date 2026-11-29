@@ -14,6 +14,10 @@ which complete the effective simulation of the construction used for `Flim_re`.
 Part of `KolmogorovMathlib.RandomStrings.Construction`.
 -/
 
+-- The statements are parametrised by an arbitrary `Family` instance (a class without
+-- parameters), which is exactly what the construction needs.
+set_option linter.concreteInstances false
+
 namespace Kolmogorov.RandomStrings
 
 variable [Family]

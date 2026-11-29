@@ -205,7 +205,7 @@ private lemma measure_selectPreimage_eq_zero_inf_sum (U : Set CantorSeq) :
             ∑' i, (1/2:ENNReal)^(s i).length)
         ≤ ∑' i, (1/2:ENNReal)^(s i).length := iInf₂_le s hcover
       _ ≤ ∑' i, ((disjEnum h i).elim 0 (cantorMass uniformMeasure) + 2⁻¹ ^ (i + k)) := by
-          refine ENNReal.tsum_le_tsum fun i => ?_
+          refine tsum_le_tsum fun i => ?_
           cases hd : disjEnum h i with
           | none =>
             simp only [s, hd, Option.getD_none, Option.elim_none, zero_add, List.length_replicate,
@@ -216,7 +216,7 @@ private lemma measure_selectPreimage_eq_zero_inf_sum (U : Set CantorSeq) :
             rw [cantorMass_uniformMeasure, one_div]
             exact le_self_add
       _ = (∑' i, (disjEnum h i).elim 0 (cantorMass uniformMeasure)) + ∑' i, 2⁻¹ ^ (i + k) :=
-          ENNReal.tsum_add
+          tsum_add
       _ = uniformMeasure V + 2 * 2⁻¹ ^ k := by
           rw [tsum_measure_disjEnum, hVeq, hgeom]
       _ ≤ (uniformMeasure U + (ε : ENNReal) / 2) + (ε : ENNReal) / 2 := by
@@ -372,7 +372,7 @@ theorem measure_selectPreimage_eq_zero (R : Set BitString) {U : Set CantorSeq}
     intro s hs
     apply le_trans (measure_mono (measure_selectPreimage_eq_zero_subset R U s hs))
     apply le_trans (measure_iUnion_le _)
-    apply ENNReal.tsum_le_tsum
+    apply tsum_le_tsum
     intro i
     apply measure_selectPreimage_eq_zero_preimage_le
   rwa [hU] at h_le
@@ -442,7 +442,7 @@ private lemma measure_selectPreimage_le_aux_inf_sum_le (U : Set CantorSeq) :
           ∑' i, (1/2:ENNReal)^(s i).length)
       ≤ ∑' i, (1/2:ENNReal)^(s i).length := iInf₂_le s hcover
     _ ≤ ∑' i, ((disjEnum h i).elim 0 (cantorMass uniformMeasure) + 2⁻¹ ^ (i + k)) := by
-        refine ENNReal.tsum_le_tsum fun i => ?_
+        refine tsum_le_tsum fun i => ?_
         cases hd : disjEnum h i with
         | none =>
           simp only [s, hd, Option.getD_none, Option.elim_none, zero_add, List.length_replicate,
@@ -453,7 +453,7 @@ private lemma measure_selectPreimage_le_aux_inf_sum_le (U : Set CantorSeq) :
           rw [cantorMass_uniformMeasure, one_div]
           exact le_self_add
     _ = (∑' i, (disjEnum h i).elim 0 (cantorMass uniformMeasure)) + ∑' i, 2⁻¹ ^ (i + k) :=
-        ENNReal.tsum_add
+        tsum_add
     _ = uniformMeasure V + 2 * 2⁻¹ ^ k := by
         rw [tsum_measure_disjEnum, hVeq, hgeom]
     _ ≤ (uniformMeasure U + (ε : ENNReal) / 2) + (ε : ENNReal) / 2 := by
@@ -594,7 +594,7 @@ theorem measure_selectPreimage_le (R : Set BitString) {U : Set CantorSeq}
   intro s hs
   apply le_trans (measure_mono (measure_selectPreimage_le_aux_subset R U s hs))
   apply le_trans (measure_iUnion_le _)
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro i
   exact measure_selectPreimage_le_aux_preimage_le R (s i)
 
@@ -962,7 +962,7 @@ private lemma bernoulli_selectPreimage_eq_step1b (p : NNReal) (hp : p ≤ 1) (R 
       ≤ bernoulliMeasure p hp (⋃ i, A i) := measure_mono hsub
     _ ≤ ∑' i, bernoulliMeasure p hp (A i) := measure_iUnion_le _
     _ ≤ ∑' i, (disjEnum h i).elim 0 (cantorMass (bernoulliMeasure p hp)) := by
-        refine ENNReal.tsum_le_tsum fun i => ?_
+        refine tsum_le_tsum fun i => ?_
         cases hd : disjEnum h i with
         | none => simp [A, hd]
         | some x =>

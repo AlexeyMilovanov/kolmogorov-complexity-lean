@@ -548,7 +548,7 @@ lemma countingF_le_haltMass (U : Map) (c : Nat.Partrec.Code)
     · simp only [Nat.cast_list_sum, List.map_map]
     · exact boundedPrograms_nodup _
   refine h_card ▸ le_trans ?_
-    ( ENNReal.sum_le_tsum
+    ( sum_le_tsum
         (f := fun p ↦ if p.length ≤ decodeBits out ∧ (U (p, ([] : BitString))).Dom
           then (2 : ℝ≥0∞)⁻¹ ^ (decodeBits out) else 0)
         ((boundedPrograms (decodeBits out)).toFinset.filter
@@ -579,7 +579,7 @@ lemma tsum_domain_progWeight_le_one (U : Map) (hU : IsPrefixDecompressor U) :
     exact tsum_aprioriMeasure_le_one U [] hU.isPrefixMachine
   have h_sum_eq : (∑' x, aprioriMeasure U x [])
       = (∑' p, ∑' x, if produces U p [] x then progWeight p else 0) := by
-    exact ENNReal.tsum_comm
+    exact tsum_comm
   rw [h_sum_eq] at h_sum
   refine le_trans (le_of_eq ?_) h_sum
   refine tsum_congr (fun p ↦ ?_)
@@ -662,7 +662,7 @@ lemma tsum_haltMass_le (U : Map) (hU : IsPrefixDecompressor U) :
   classical
   rw [tsum_haltMass_eq_tsum_nat U]
   simp_rw [haltMass_natBits U]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
   have hinner : ∀ p : BitString,
       (∑' n : ℕ, if p.length ≤ n ∧ (U (p, ([] : BitString))).Dom then (2 : ℝ≥0∞)⁻¹ ^ n else 0)
         = 2 * (if (U (p, ([] : BitString))).Dom then progWeight p else 0) := by
@@ -692,7 +692,7 @@ lemma countingF_tsum_le (U : Map) (hU : IsPrefixDecompressor U) (c : Nat.Partrec
     calc
       (∑' out : BitString, countingF c out [])
           ≤ ∑' out : BitString, haltMass U out :=
-            ENNReal.tsum_le_tsum (fun out ↦ countingF_le_haltMass U c hc out)
+            tsum_le_tsum (fun out ↦ countingF_le_haltMass U c hc out)
       _ ≤ 2 := tsum_haltMass_le U hU
   · have hzero : ∀ out : BitString, countingF c out ctx = 0 := by
       intro out

@@ -51,7 +51,7 @@ lemma sum_range_sum_levelFinset_le_tsum (g : BitString → ℝ≥0∞) (N : ℕ)
     rw [mem_levelFinset] at hy hy'
     exact hij (hy ▸ hy')
   rw [← Finset.sum_biUnion hdisj]
-  exact ENNReal.sum_le_tsum _
+  exact sum_le_tsum _
 
 /-- The `tsum` form of the level decomposition. -/
 lemma tsum_sum_levelFinset_le_tsum (g : BitString → ℝ≥0∞) :
@@ -87,7 +87,7 @@ theorem lintegral_prefixSumRatio_le {m : BitString → ℝ≥0∞} (μ : Measure
         simp only [prefixSumRatio]
         exact lintegral_tsum hmeas
     _ ≤ ∑' n : ℕ, ∑ y ∈ levelFinset n, m y :=
-        ENNReal.tsum_le_tsum fun n => lintegral_ratio_comp_cantorPrefix_le m μ n
+        tsum_le_tsum fun n => lintegral_ratio_comp_cantorPrefix_le m μ n
     _ ≤ ∑' x : BitString, m x := tsum_sum_levelFinset_le_tsum m
     _ ≤ 1 := hm
 
@@ -96,7 +96,7 @@ Problem 146. -/
 lemma prefixSupRatio_le_prefixSumRatio (m : BitString → ℝ≥0∞) (μ : Measure CantorSeq)
     (w : CantorSeq) : prefixSupRatio m μ w ≤ prefixSumRatio m μ w :=
   iSup_le fun n =>
-    ENNReal.le_tsum (f := fun n => m (cantorPrefix w n) / cantorMass μ (cantorPrefix w n)) n
+    le_tsum (fun n => m (cantorPrefix w n) / cantorMass μ (cantorPrefix w n)) n
 
 /-- **SUV Problem 147 (p. 150), the integral half**: `∫ sup_{x ⊑ ω} m(x)/p(x) dμ ≤ 1`. -/
 theorem lintegral_prefixSupRatio_le {m : BitString → ℝ≥0∞} (μ : Measure CantorSeq)

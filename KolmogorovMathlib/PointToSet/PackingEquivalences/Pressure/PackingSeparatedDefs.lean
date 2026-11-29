@@ -327,10 +327,10 @@ theorem tsum_le_mul_tsum_of_injective
     (h : ∀ y, a y ≤ c * b (π y)) :
     (∑' y, a y) ≤ c * ∑' x, b x := by
   calc
-    (∑' y, a y) ≤ ∑' y, c * b (π y) := ENNReal.tsum_le_tsum h
+    (∑' y, a y) ≤ ∑' y, c * b (π y) := tsum_le_tsum h
     _ = c * ∑' y, b (π y) := ENNReal.tsum_mul_left
     _ ≤ c * ∑' x, b x :=
-      mul_le_mul' le_rfl (ENNReal.tsum_comp_le_tsum_of_injective hπ b)
+      mul_le_mul' le_rfl (tsum_comp_le_tsum_of_injective hπ b)
 
 /-- A Bowen cover bounds the weighted sum on a separated set with twice the radius. -/
 private lemma partitionCoverCost_le_mul_of_separated
@@ -452,7 +452,7 @@ private lemma pressureOuterEnvelope_eq_outerMeasure
       exact Set.mem_iUnion.mpr ⟨j, hj, hz⟩
     apply le_trans (b := ∑' j, packingPressurePrecontent T f (Y j ∩ Z) s r)
     · exact iInf_le_of_le (fun j ↦ Y j ∩ Z) (iInf_le_of_le hrestricted le_rfl)
-    · exact ENNReal.tsum_le_tsum fun j ↦
+    · exact tsum_le_tsum fun j ↦
         packingPressurePrecontent_mono T f s r Set.inter_subset_left
   · exact le_iInf fun Y ↦ le_iInf fun hcover ↦
       iInf_le_of_le Y (iInf_le_of_le hcover.2 le_rfl)
@@ -505,7 +505,7 @@ private lemma packingPressureSum_le_mul_of_lt
       (2 : ℝ≥0∞) ^ (-(t - s) * (N : ℝ)) * packingPressureSum T f s r F := by
   unfold packingPressureSum
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun a ↦ ?_
+  refine tsum_le_tsum fun a ↦ ?_
   have hn : (N : ℝ) ≤ a.val.2 := by
     exact_mod_cast (le_max_right 1 N).trans (hF.2.1 a a.property).2
   have hexp : -(t - s) * (a.val.2 : ℝ) ≤ -(t - s) * (N : ℝ) :=
@@ -570,10 +570,10 @@ theorem pressureDichotomyScaleLimit (T : X → X) (f : X → ℝ) (Z : Set X) (s
   apply le_trans (b := ∑' j, packingPressurePrecontent T f (Y j) t r)
   · exact iInf_le_of_le Y (iInf_le_of_le hcover le_rfl)
   apply le_of_eq
-  apply ENNReal.tsum_eq_zero.mpr
+  apply tsum_eq_zero_iff.mpr
   intro j
   have hj : packingPressurePrecontent T f (Y j) s r < ⊤ :=
-    (ENNReal.le_tsum (f := fun i ↦ packingPressurePrecontent T f (Y i) s r) j).trans_lt hsum
+    (le_tsum (f := fun i ↦ packingPressurePrecontent T f (Y i) s r) j).trans_lt hsum
   obtain ⟨N, hN⟩ := iInf_lt_iff.mp hj
   obtain ⟨hpos, hfin⟩ := iInf_lt_iff.mp hN
   exact packingPressurePrecontent_eq_zero_of_finite_content T f (Y j) s t r hst N hpos hfin

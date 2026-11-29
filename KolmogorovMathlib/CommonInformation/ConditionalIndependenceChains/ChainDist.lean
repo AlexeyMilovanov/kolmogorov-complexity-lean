@@ -261,7 +261,9 @@ theorem flip0_eval {k : ℕ} (v : Fin (2 * k + 2) → Bool) (j : Fin (2 * k + 2)
 involution of `Bool`. -/
 theorem eval0_eq {k : ℕ} (j : Fin (2 * k + 2)) (x v : Bool) :
     (eval0 j x == v) = (x == eval0 j v) := by
-  unfold eval0; split_ifs; cases x <;> cases v <;> decide; rfl
+  unfold eval0; split_ifs
+  · cases x <;> cases v <;> decide
+  · rfl
 
 /-- A one-coordinate marginal of the flipped distribution is the marginal of the
 original at the flipped value. -/
