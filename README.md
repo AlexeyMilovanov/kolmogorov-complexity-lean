@@ -67,6 +67,14 @@ The development is based on Mathlib's computability infrastructure. Decompressor
   Information Transmission* 46(1), 2010), in `KolmogorovMathlib/Relativization/`.
 - **New strong-merging results:** the square-root merger of two strong sufficient
   statistics, its matching obstruction and the questions of survey Section 7.9.
+- **Resource-bounded Kolmogorov complexity** (the separate package [`frontier/`](frontier/README.md),
+  built on [cslib-frontier](https://github.com/cslib-community/cslib-frontier)): the random
+  strings `R_K` of prefix complexity as an oracle (`BPP ⊆ P_tt^{R_K}`, `BPP^{R_K} = P^{R_K}`,
+  `NEXP ⊆ BPP_tt^{R_K}`, `EXP^NP ⊆ P^{R_K}`), Hirahara's worst-case to average-case reduction
+  for `MINKT`, Theorem 6.1 of Hirahara and Nanashima on compression and prediction, interactive
+  Kolmogorov complexity and key agreement after Ball, Liu, Mazor and Pass, one-way functions and
+  mild average-case hardness of `K^t` for near-linear `t`, distinguishing, probabilistic and
+  random-access complexity.
 
 The [detailed overview](docs/RESULTS.md) lists the main theorems and their modules.
 The [SUV status](docs/SUV_STATUS.md) counts the book items by chapter and lists
@@ -120,6 +128,9 @@ second root, deliberately not imported by the library, and the release check bui
 it too.
 
 This branch is pinned to Lean `v4.37.0` and the matching Mathlib ecosystem.
+
+The package `frontier/` is built on its own (`cd frontier && lake build`), with the Lean version
+of its base library; the workflow does not build it. See [`frontier/README.md`](frontier/README.md).
 
 ## Branches
 

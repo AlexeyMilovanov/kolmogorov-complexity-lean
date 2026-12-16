@@ -1,0 +1,39 @@
+module
+-- upstream: local-only (aggregate module of this package)
+
+public import KolmogorovFrontier.HiraharaNanashima.Cobham
+public import KolmogorovFrontier.HiraharaNanashima.Core
+public import KolmogorovFrontier.HiraharaNanashima.Definitions
+public import KolmogorovFrontier.HiraharaNanashima.MachinePlan
+public import KolmogorovFrontier.HiraharaNanashima.RegCobham
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamBase
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamCall
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamComp
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamIO
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamPoly
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamRec
+public import KolmogorovFrontier.HiraharaNanashima.RegCobhamSeq
+public import KolmogorovFrontier.HiraharaNanashima.RegCoroutine
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoder
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderBase
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderBound
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderCalls
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderFP
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderFacts
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderMain
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderRegs
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderRound
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderSample
+public import KolmogorovFrontier.HiraharaNanashima.RegDecoderSpec
+public import KolmogorovFrontier.HiraharaNanashima.RegFrag
+public import KolmogorovFrontier.HiraharaNanashima.RegLib
+public import KolmogorovFrontier.HiraharaNanashima.RegMachine
+public import KolmogorovFrontier.HiraharaNanashima.RegSim
+public import KolmogorovFrontier.HiraharaNanashima.RegSpec
+public import KolmogorovFrontier.HiraharaNanashima.Semantics
+public import KolmogorovFrontier.HiraharaNanashima.Skeleton
+public import KolmogorovFrontier.HiraharaNanashima.Targets
+public import KolmogorovFrontier.HiraharaNanashima.Universal
+public import KolmogorovFrontier.HiraharaNanashima.UniversalMachine
+public import KolmogorovFrontier.HiraharaNanashima.UniversalRoutines
+public import KolmogorovFrontier.HiraharaNanashima.UniversalSim

@@ -1,0 +1,25 @@
+name = "kolmogorov_frontier"
+version = "0.1.0"
+defaultTargets = ["KolmogorovFrontier"]
+
+# The linter settings are those of cslib-frontier, so that every module of this package compiles
+# unchanged when it is moved there.
+[leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.flexible = true
+weak.linter.pythonStyle = false
+weak.linter.checkInitImports = false
+weak.linter.allScriptsDocumented = false
+weak.linter.unicodeLinter = false
+weak.linter.longDeclaration = false
+autoImplicit = false
+
+# The base library. Mathlib and cslib come through its own pins; never pin them separately.
+# Bump this revision together with lean-toolchain (which must equal the one of cslib-frontier).
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier.git"
+rev = "bd9e07f4fb6d40bb45f8aadc74e312865c7e6d4b"
+
+[[lean_lib]]
+name = "KolmogorovFrontier"
