@@ -146,7 +146,7 @@ theorem condKP_le_program_KP (U : Map) (hU : IsOptimalPrefixConditional U) :
         kNat U e = v} = ∅
   · rw [h_emp, sInf_empty, top_add]
     exact le_top
-  · obtain ⟨v₀, hv₀⟩ := Set.nonempty_iff_ne_empty.mpr h_emp
+  · obtain ⟨v₀, hv₀⟩ := Set.ne_empty_iff_nonempty.mp h_emp
     by_cases h_top_all : ∀ v ∈ {v : ℕ∞ | ∃ e : ℕ,
       Encodable.encode y ∈ (Denumerable.ofNat Nat.Partrec.Code e).eval (Encodable.encode x) ∧
         kNat U e = v}, v = ⊤
@@ -379,7 +379,7 @@ private lemma exists_program_kNat_le_of_prefixProgramComplexity_le {U : Map} {y 
   · have h_mem := csInf_mem (s := {w : ℕ∞ | ∃ e : ℕ,
         Encodable.encode y ∈
           (Denumerable.ofNat Nat.Partrec.Code e).eval (Encodable.encode v) ∧
-          kNat U e = w}) (Set.nonempty_iff_ne_empty.mpr h_emp)
+          kNat U e = w}) (Set.ne_empty_iff_nonempty.mp h_emp)
     rcases h_mem with ⟨e, he, he_eq⟩
     refine ⟨e, he, ?_⟩
     rw [he_eq]
@@ -402,7 +402,7 @@ private lemma inv_two_pow_le_complexityWeight_of_kNat_le {U : Map} {e m : ℕ}
     have h1 : (2 : ENNReal)⁻¹ ^ (k_val + d) =
       (2 : ENNReal)⁻¹ ^ k_val * (2 : ENNReal)⁻¹ ^ d := pow_add _ _ _
     rw [h1]
-    have h2 : (2 : ENNReal)⁻¹ ^ d ≤ 1 := pow_le_one' (ENNReal.inv_le_one.mpr one_le_two) d
+    have h2 : (2 : ENNReal)⁻¹ ^ d ≤ 1 := pow_le_one (ENNReal.inv_le_one.mpr one_le_two) d
     calc (2 : ENNReal)⁻¹ ^ k_val * (2 : ENNReal)⁻¹ ^ d
       _ ≤ (2 : ENNReal)⁻¹ ^ k_val * 1 := by gcongr
       _ = (2 : ENNReal)⁻¹ ^ k_val := mul_one _

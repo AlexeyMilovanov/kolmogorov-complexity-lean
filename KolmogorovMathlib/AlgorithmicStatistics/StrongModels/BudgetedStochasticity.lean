@@ -220,7 +220,7 @@ theorem levelSet_level_bound_of_KPPlain_le (U : Map) (hU : IsOptimalPrefixCondit
     by_contra hcon
     simp only [not_le] at hcon
     have hpow : (2 : ℝ≥0∞)⁻¹ ^ k ≤ (2 : ℝ≥0∞)⁻¹ ^ (M + beta + 2) :=
-      pow_le_pow_right_of_le_one' (by norm_num) (by omega)
+      pow_le_pow_right_of_le_one (by norm_num) (by omega)
     have hcancel : ((2 : ℝ≥0∞) ^ (beta + 1)) * ((2 : ℝ≥0∞)⁻¹ ^ (beta + 1)) = 1 := by
       rw [← mul_pow, ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_pow]
     have hstep : (2 : ℝ≥0∞) ^ beta * (2 * (2 : ℝ≥0∞)⁻¹ ^ k) ≤ (2 : ℝ≥0∞)⁻¹ ^ M * 2⁻¹ := by

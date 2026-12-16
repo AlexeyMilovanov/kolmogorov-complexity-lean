@@ -95,7 +95,7 @@ lemma line_eq_of_two_distinct_incident_points {p₁ p₂ : Point F} {ℓ₁ ℓ�
 /-- The points of a fixed line are in bijection with the field, by their abscissa. -/
 def incidentPointEquiv (ℓ : Line F) :
   {p : Point F // Incident p ℓ} ≃ F :=
-  { toFun := fun p => p.1.1
+  { toFun := fun p => p.val.1
     invFun := fun x => ⟨(x, ℓ.1 * x + ℓ.2), rfl⟩
     left_inv := by
       rintro ⟨⟨x, y⟩, hy⟩
@@ -109,7 +109,7 @@ def incidentPointEquiv (ℓ : Line F) :
 field element, the abscissa of the point. -/
 def incidentEdgeEquiv :
   {e : Point F × Line F // Incident e.1 e.2} ≃ Line F × F :=
-  { toFun := fun e => (e.1.2, e.1.1.1)
+  { toFun := fun e => (e.val.2, e.val.1.1)
     invFun := fun e =>
       ⟨((e.2, e.1.1 * e.2 + e.1.2), e.1), rfl⟩
     left_inv := by
@@ -145,12 +145,12 @@ lemma incident_points_card (ℓ : Line F) :
         (Finset.univ : Finset (Point F)) {ℓ}) ≃
       {p : Point F // Incident p ℓ} :=
     { toFun := fun e =>
-        ⟨e.1.1, by
-          have he := Rel.mem_interedges_iff.mp e.2
-          have hline : e.1.2 = ℓ := by simpa using he.2.1
+        ⟨e.val.1, by
+          have he := Rel.mem_interedges_iff.mp e.property
+          have hline : e.val.2 = ℓ := by simpa using he.2.1
           simpa [hline] using he.2.2⟩
       invFun := fun p =>
-        ⟨(p.1, ℓ), Rel.mem_interedges_iff.mpr ⟨Finset.mem_univ _, by simp, p.2⟩⟩
+        ⟨(p.val, ℓ), Rel.mem_interedges_iff.mpr ⟨Finset.mem_univ _, by simp, p.property⟩⟩
       left_inv := by
         rintro ⟨⟨p, line⟩, he⟩
         apply Subtype.ext
@@ -177,9 +177,9 @@ lemma incidentEdges_card :
       ↥(incidentEdges F) ≃
       {e : Point F × Line F // Incident e.1 e.2} :=
     { toFun := fun e =>
-        ⟨e.1, mem_incidentEdges_iff.mp e.2⟩
+        ⟨e.val, mem_incidentEdges_iff.mp e.property⟩
       invFun := fun e =>
-        ⟨e.1, mem_incidentEdges_iff.mpr e.2⟩
+        ⟨e.val, mem_incidentEdges_iff.mpr e.property⟩
       left_inv := fun e => Subtype.ext rfl
       right_inv := fun e => Subtype.ext rfl }
   calc
@@ -255,8 +255,8 @@ given incident pair to any other. -/
 theorem incidentEdge_shear_transitive
     (e₁ e₂ : {e : Point F × Line F // Incident e.1 e.2}) :
   ∃ A s B : F,
-    pointShearEquiv A s B e₁.1.1 = e₂.1.1 ∧
-    lineShearEquiv A s B e₁.1.2 = e₂.1.2 := by
+    pointShearEquiv A s B e₁.val.1 = e₂.val.1 ∧
+    lineShearEquiv A s B e₁.val.2 = e₂.val.2 := by
   obtain ⟨⟨⟨x₁, y₁⟩, ⟨m₁, b₁⟩⟩, h₁⟩ := e₁
   obtain ⟨⟨⟨x₂, y₂⟩, ⟨m₂, b₂⟩⟩, h₂⟩ := e₂
   dsimp [Incident] at h₁ h₂
@@ -277,8 +277,8 @@ points and lines that preserves incidence. -/
 theorem incidentEdge_transitive
     (e₁ e₂ : {e : Point F × Line F // Incident e.1 e.2}) :
   ∃ fp : Point F ≃ Point F, ∃ fl : Line F ≃ Line F,
-    fp e₁.1.1 = e₂.1.1 ∧
-    fl e₁.1.2 = e₂.1.2 ∧
+    fp e₁.val.1 = e₂.val.1 ∧
+    fl e₁.val.2 = e₂.val.2 ∧
     ∀ p ell, Incident p ell ↔ Incident (fp p) (fl ell) := by
   obtain ⟨A, s, B, hp, hl⟩ := incidentEdge_shear_transitive e₁ e₂
   exact ⟨pointShearEquiv A s B, lineShearEquiv A s B, hp, hl,
@@ -369,9 +369,9 @@ cardinalities. -/
 theorem exists_image_rectangle_covering_edge
     (e₁ e₂ : {e : Point F × Line F // Incident e.1 e.2})
     (R : CombinatorialRectangle (Point F) (Line F))
-    (he₁ : e₁.1 ∈ Rel.interedges (Incident (F := F)) R.1 R.2) :
+    (he₁ : e₁.val ∈ Rel.interedges (Incident (F := F)) R.1 R.2) :
   ∃ R' : CombinatorialRectangle (Point F) (Line F),
-    e₂.1 ∈ Rel.interedges (Incident (F := F)) R'.1 R'.2 ∧
+    e₂.val ∈ Rel.interedges (Incident (F := F)) R'.1 R'.2 ∧
     (Rel.interedges (Incident (F := F)) R'.1 R'.2).card =
       (Rel.interedges (Incident (F := F)) R.1 R.2).card ∧
     R'.1.card = R.1.card ∧
@@ -381,8 +381,8 @@ theorem exists_image_rectangle_covering_edge
   use R'
   refine ⟨?_, ?_, ?_⟩
   · rw [Rel.mem_interedges_iff] at he₁ ⊢
-    have h1 : e₂.1.1 = fp e₁.1.1 := hfp.symm
-    have h2 : e₂.1.2 = fl e₁.1.2 := hfl.symm
+    have h1 : e₂.val.1 = fp e₁.val.1 := hfp.symm
+    have h2 : e₂.val.2 = fl e₁.val.2 := hfl.symm
     rw [h1, h2]
     refine ⟨Finset.mem_image_of_mem fp he₁.1, Finset.mem_image_of_mem fl he₁.2.1, ?_⟩
     rw [← hinc]
@@ -473,34 +473,34 @@ theorem shearRectangle_cover_multiplicity
     (e : {e : Point F × Line F // Incident e.1 e.2})
     (R : CombinatorialRectangle (Point F) (Line F)) :
     (Finset.univ.filter (fun g : F × F × F =>
-        e.1 ∈ Rel.interedges Incident
+        e.val ∈ Rel.interedges Incident
           (shearRectangle g R).1 (shearRectangle g R).2)).card =
       (Rel.interedges Incident R.1 R.2).card := by
   classical
   refine Finset.card_bij'
-    (fun g _ => ((pointShearEquiv g.1 g.2.1 g.2.2).symm e.1.1,
-      (lineShearEquiv g.1 g.2.1 g.2.2).symm e.1.2))
-    (fun c _ => (e.1.1.1 - c.1.1, e.1.2.1 - c.2.1,
-      e.1.1.2 - c.1.2 - (e.1.2.1 - c.2.1) * c.1.1))
+    (fun g _ => ((pointShearEquiv g.1 g.2.1 g.2.2).symm e.val.1,
+      (lineShearEquiv g.1 g.2.1 g.2.2).symm e.val.2))
+    (fun c _ => (e.val.1.1 - c.1.1, e.val.2.1 - c.2.1,
+      e.val.1.2 - c.1.2 - (e.val.2.1 - c.2.1) * c.1.1))
     ?_ ?_ ?_ ?_
   · -- image of a covering parameter is an incident edge of `R`
     intro g hg
     rw [Finset.mem_filter] at hg
     obtain ⟨hmem1, hmem2, _⟩ :=
-      (mem_shearRectangle_interedges_iff g R e.1).mp hg.2
+      (mem_shearRectangle_interedges_iff g R e.val).mp hg.2
     rw [Rel.mem_interedges_iff]
     refine ⟨hmem1, hmem2, ?_⟩
     rw [pointShear_lineShear_incident_iff g.1 g.2.1 g.2.2]
-    simpa using e.2
+    simpa using e.property
   · -- the explicit parameters cover `e`
     intro c hc
     rw [Rel.mem_interedges_iff] at hc
     obtain ⟨hc1, hc2, hcI⟩ := hc
-    obtain ⟨hap, hal⟩ := shearParams_apply hcI e.2
+    obtain ⟨hap, hal⟩ := shearParams_apply hcI e.property
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     rw [mem_shearRectangle_interedges_iff]
-    refine ⟨?_, ?_, e.2⟩
+    refine ⟨?_, ?_, e.property⟩
     · dsimp only
       rw [(Equiv.symm_apply_eq _).mpr hap.symm]
       exact hc1
@@ -511,16 +511,16 @@ theorem shearRectangle_cover_multiplicity
     intro g hg
     rw [Finset.mem_filter] at hg
     obtain ⟨hmem1, hmem2, _⟩ :=
-      (mem_shearRectangle_interedges_iff g R e.1).mp hg.2
-    set p₀ := (pointShearEquiv g.1 g.2.1 g.2.2).symm e.1.1 with hp₀
-    set ell₀ := (lineShearEquiv g.1 g.2.1 g.2.2).symm e.1.2 with hell₀
+      (mem_shearRectangle_interedges_iff g R e.val).mp hg.2
+    set p₀ := (pointShearEquiv g.1 g.2.1 g.2.2).symm e.val.1 with hp₀
+    set ell₀ := (lineShearEquiv g.1 g.2.1 g.2.2).symm e.val.2 with hell₀
     have hI₀ : Incident p₀ ell₀ := by
       rw [pointShear_lineShear_incident_iff g.1 g.2.1 g.2.2]
-      simpa [hp₀, hell₀] using e.2
-    obtain ⟨hap, hal⟩ := shearParams_apply hI₀ e.2
-    have hgp : pointShearEquiv g.1 g.2.1 g.2.2 p₀ = e.1.1 := by
+      simpa [hp₀, hell₀] using e.property
+    obtain ⟨hap, hal⟩ := shearParams_apply hI₀ e.property
+    have hgp : pointShearEquiv g.1 g.2.1 g.2.2 p₀ = e.val.1 := by
       rw [hp₀, Equiv.apply_symm_apply]
-    have hgl : lineShearEquiv g.1 g.2.1 g.2.2 ell₀ = e.1.2 := by
+    have hgl : lineShearEquiv g.1 g.2.1 g.2.2 ell₀ = e.val.2 := by
       rw [hell₀, Equiv.apply_symm_apply]
     have := shearParams_unique (hap.trans hgp.symm) (hal.trans hgl.symm)
     simpa using this
@@ -528,12 +528,12 @@ theorem shearRectangle_cover_multiplicity
     intro c hc
     rw [Rel.mem_interedges_iff] at hc
     obtain ⟨-, -, hcI⟩ := hc
-    obtain ⟨hap, hal⟩ := shearParams_apply hcI e.2
-    have h1 : (pointShearEquiv (e.1.1.1 - c.1.1) (e.1.2.1 - c.2.1)
-        (e.1.1.2 - c.1.2 - (e.1.2.1 - c.2.1) * c.1.1)).symm e.1.1 = c.1 :=
+    obtain ⟨hap, hal⟩ := shearParams_apply hcI e.property
+    have h1 : (pointShearEquiv (e.val.1.1 - c.1.1) (e.val.2.1 - c.2.1)
+        (e.val.1.2 - c.1.2 - (e.val.2.1 - c.2.1) * c.1.1)).symm e.val.1 = c.1 :=
       (Equiv.symm_apply_eq _).mpr hap.symm
-    have h2 : (lineShearEquiv (e.1.1.1 - c.1.1) (e.1.2.1 - c.2.1)
-        (e.1.1.2 - c.1.2 - (e.1.2.1 - c.2.1) * c.1.1)).symm e.1.2 = c.2 :=
+    have h2 : (lineShearEquiv (e.val.1.1 - c.1.1) (e.val.2.1 - c.2.1)
+        (e.val.1.2 - c.1.2 - (e.val.2.1 - c.2.1) * c.1.1)).symm e.val.2 = c.2 :=
       (Equiv.symm_apply_eq _).mpr hal.symm
     dsimp only
     rw [h1, h2]
@@ -574,7 +574,7 @@ theorem exists_polynomial_shear_cover
       {e : Point F × Line F // Incident e.1 e.2}) R
     have heq : ((Finset.univ : Finset (F × F × F)).filter (fun g => x ∈ cover g))
         = (Finset.univ.filter (fun g : F × F × F =>
-            (⟨x, hxI⟩ : {e : Point F × Line F // Incident e.1 e.2}).1 ∈
+            (⟨x, hxI⟩ : {e : Point F × Line F // Incident e.1 e.2}).val ∈
               Rel.interedges Incident
                 (shearRectangle g R).1 (shearRectangle g R).2)) := by
       ext g

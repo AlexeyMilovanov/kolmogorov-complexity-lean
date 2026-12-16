@@ -248,8 +248,8 @@ private theorem exists_finite_kripke_countermodel_truth {ι : Type} {S Γ0 : Set
     (hdisj : ∀ A B, disj A B ∈ S → A ∈ S ∧ B ∈ S)
     (himp : ∀ A B, imp A B ∈ S → A ∈ S ∧ B ∈ S) :
     ∀ (A : PFormula ι) (w : exists_finite_kripke_countermodel_World S Γ0), A ∈ S →
-      (Forces (fun (w : exists_finite_kripke_countermodel_World S Γ0) i => var i ∈ w.1) w A ↔ A ∈
-          w.1) := by
+      (Forces (fun (w : exists_finite_kripke_countermodel_World S Γ0) i => var i ∈ w.val) w A ↔ A ∈
+          w.val) := by
   intro A
   induction A with
   | var i => intro w _; exact Iff.rfl
@@ -260,16 +260,16 @@ private theorem exists_finite_kripke_countermodel_truth {ι : Type} {S Γ0 : Set
     rw [ihA w hA, ihB w hB]
     constructor
     · rintro ⟨h1, h2⟩
-      exact w.2.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
+      exact w.property.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
           (exists_finite_kripke_countermodel_der_mp
         (exists_finite_kripke_countermodel_der_ax (Provable.ax_conj_intro A B))
             (exists_finite_kripke_countermodel_der_hyp h1))
             (exists_finite_kripke_countermodel_der_hyp h2))
     · intro h
-      exact ⟨w.2.1.2.1 A hA (exists_finite_kripke_countermodel_der_mp
+      exact ⟨w.property.1.2.1 A hA (exists_finite_kripke_countermodel_der_mp
           (exists_finite_kripke_countermodel_der_ax (Provable.ax_conj_left A B))
           (exists_finite_kripke_countermodel_der_hyp h)),
-        w.2.1.2.1 B hB (exists_finite_kripke_countermodel_der_mp
+        w.property.1.2.1 B hB (exists_finite_kripke_countermodel_der_mp
             (exists_finite_kripke_countermodel_der_ax (Provable.ax_conj_right A B))
             (exists_finite_kripke_countermodel_der_hyp h))⟩
   | disj A B ihA ihB =>
@@ -279,38 +279,38 @@ private theorem exists_finite_kripke_countermodel_truth {ι : Type} {S Γ0 : Set
     rw [ihA w hA, ihB w hB]
     constructor
     · rintro (h | h)
-      · exact w.2.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
+      · exact w.property.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
           (exists_finite_kripke_countermodel_der_ax (Provable.ax_disj_left A B))
           (exists_finite_kripke_countermodel_der_hyp h))
-      · exact w.2.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
+      · exact w.property.1.2.1 _ hS (exists_finite_kripke_countermodel_der_mp
           (exists_finite_kripke_countermodel_der_ax (Provable.ax_disj_right A B))
           (exists_finite_kripke_countermodel_der_hyp h))
-    · intro h; exact w.2.1.2.2 A B h
+    · intro h; exact w.property.1.2.2 A B h
   | imp A B ihA ihB =>
     intro w hS
     obtain ⟨hA, hB⟩ := himp A B hS
     constructor
     · intro hf
       by_contra hn
-      have hnd : ¬ exists_finite_kripke_countermodel_Der (insert A w.1) B := by
+      have hnd : ¬ exists_finite_kripke_countermodel_Der (insert A w.val) B := by
         intro hd
-        exact hn (w.2.1.2.1 _ hS (exists_finite_kripke_countermodel_deduction hd))
-      have hsub : insert A w.1 ⊆ S :=
-        Set.insert_subset hA w.2.1.1
+        exact hn (w.property.1.2.1 _ hS (exists_finite_kripke_countermodel_deduction hd))
+      have hsub : insert A w.val ⊆ S :=
+        Set.insert_subset hA w.property.1.1
       obtain ⟨Γ', hΓ'1, hΓ'2, hΓ'3⟩ := exists_finite_kripke_countermodel_lindenbaum hfin hdisj hsub
           hnd
       let w' : exists_finite_kripke_countermodel_World S Γ0 :=
-        ⟨Γ', hΓ'2, w.2.2.trans ((Set.subset_insert _ _).trans hΓ'1)⟩
+        ⟨Γ', hΓ'2, w.property.2.trans ((Set.subset_insert _ _).trans hΓ'1)⟩
       have hle : w ≤ w' := (Set.subset_insert _ _).trans hΓ'1
-      have hAw' : Forces (fun (w : exists_finite_kripke_countermodel_World S Γ0) i => var i ∈ w.1)
+      have hAw' : Forces (fun (w : exists_finite_kripke_countermodel_World S Γ0) i => var i ∈ w.val)
           w' A :=
         (ihA w' hA).2 (hΓ'1 (Set.mem_insert _ _))
       have := (ihB w' hB).1 (hf w' hle hAw')
       exact hΓ'3 (exists_finite_kripke_countermodel_der_hyp this)
     · intro h w' hle hAw'
-      have h1 : A ∈ w'.1 := (ihA w' hA).1 hAw'
-      have h2 : imp A B ∈ w'.1 := hle h
-      have h3 := w'.2.1.2.1 B hB (exists_finite_kripke_countermodel_der_mp
+      have h1 : A ∈ w'.val := (ihA w' hA).1 hAw'
+      have h2 : imp A B ∈ w'.val := hle h
+      have h3 := w'.property.1.2.1 B hB (exists_finite_kripke_countermodel_der_mp
           (exists_finite_kripke_countermodel_der_hyp h2) (exists_finite_kripke_countermodel_der_hyp
           h1))
       exact (ihB w' hB).2 h3
@@ -338,11 +338,11 @@ theorem exists_finite_kripke_countermodel {ι : Type} (Φ : PFormula ι) (h : ¬
       Φ) Γ0) :=
     Finite.of_injective
       (β := ↥{t : Set (PFormula ι) | t ⊆ exists_finite_kripke_countermodel_subs Φ})
-      (fun w => ⟨w.1, w.2.1.1⟩)
+      (fun w => ⟨w.val, w.property.1.1⟩)
       (fun a b hab => Subtype.ext (Subtype.mk.inj hab))
   refine ⟨exists_finite_kripke_countermodel_World (exists_finite_kripke_countermodel_subs Φ) Γ0, hF,
       inferInstance, ⟨Γ0, hΓ0, subset_rfl⟩,
-    fun w i => var i ∈ w.1, fun w => w.2.2, fun w w' hle i hi => hle hi, ?_⟩
+    fun w i => var i ∈ w.val, fun w => w.property.2, fun w w' hle i hi => hle hi, ?_⟩
   intro hf
   have := (exists_finite_kripke_countermodel_truth hfin
     (fun A B h => exists_finite_kripke_countermodel_subs_conj h)
@@ -411,7 +411,7 @@ theorem not_provable_criticalData_formula {k : ℕ} (C : CriticalData k) :
   classical
   intro hprov
   let W := {T : Finset (Fin k) // T ≠ Finset.univ}
-  let V : W → Fin k → Prop := fun T i => i ∈ T.1
+  let V : W → Fin k → Prop := fun T i => i ∈ T.val
   have hV : IsMonotoneValuation V := fun T T' h i hi => h hi
   have h0 : (∅ : Finset (Fin k)) ≠ Finset.univ := by
     intro h

@@ -1976,7 +1976,7 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_dominate
     linarith
   -- the cost-function setup
   let F : BitString → Prop := fun w => ∃ k, natBits k = w ∧ 0 < q k
-  let g : Subtype F → ℝ := fun w => (N (decodeBits w.1) : ℝ)
+  let g : Subtype F → ℝ := fun w => (N (decodeBits w.val) : ℝ)
   have hg : PointToSet.IsUpperSemicomputableOnIn jumpSet F g := by
     refine ⟨fun x => ∃ y : ℕ × ℕ, natBits y.1 = x.1 ∧ (((1 / 2 : ℚ) ^ y.2 : ℚ) : ℝ) < q y.1 ∧
       (y.2 : ℚ) < x.2, ?_, ?_, ?_⟩
@@ -2021,7 +2021,7 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_dominate
           rw [e] at hs1; exact hs1
         exact_mod_cast this
   have hM : (∑' w : Subtype F, (2 : ENNReal) ^ (-g w)) ≤ 1 := by
-    have hpt : ∀ w : Subtype F, (2 : ENNReal) ^ (-g w) ≤ ENNReal.ofReal (q (decodeBits w.1)) := by
+    have hpt : ∀ w : Subtype F, (2 : ENNReal) ^ (-g w) ≤ ENNReal.ofReal (q (decodeBits w.val)) := by
       rintro ⟨w, k, hw, hk⟩
       have hk' : decodeBits w = k :=
         exists_computable_lowerFreq_maximal_exists_maximal_aux_decode k w hw
@@ -2032,7 +2032,7 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_dominate
         simp [ENNReal.inv_pow]
       rw [e]
       exact ENNReal.ofReal_le_ofReal (hN1 k hk).le
-    have hinj : Function.Injective (fun w : Subtype F => decodeBits w.1) := by
+    have hinj : Function.Injective (fun w : Subtype F => decodeBits w.val) := by
       rintro ⟨w, k, hw, _⟩ ⟨w', k', hw', _⟩ h
       have h' : decodeBits w = decodeBits w' := h
       have e1 : decodeBits w = k :=
@@ -2045,7 +2045,7 @@ private lemma exists_computable_lowerFreq_maximal_exists_maximal_aux_dominate
       subst this
       rfl
     calc (∑' w : Subtype F, (2 : ENNReal) ^ (-g w))
-        ≤ ∑' w : Subtype F, ENNReal.ofReal (q (decodeBits w.1)) := tsum_le_tsum hpt
+        ≤ ∑' w : Subtype F, ENNReal.ofReal (q (decodeBits w.val)) := tsum_le_tsum hpt
       _ ≤ ∑' k, ENNReal.ofReal (q k) :=
         tsum_comp_le_tsum_of_injective hinj (fun k => ENNReal.ofReal (q k))
       _ ≤ 1 := by
@@ -2285,11 +2285,11 @@ private theorem exists_computable_KP_jump_eq_neg_log_lowerFreq_upper {V : Map}
       linarith
   -- the coding domain and the integer cost
   let F : BitString → Prop := fun w => ∃ k, Nat.bits k = w
-  let g : Subtype F → ℝ := fun w => (G (Classical.choose w.2) : ℝ)
+  let g : Subtype F → ℝ := fun w => (G (Classical.choose w.property) : ℝ)
   have hgk : ∀ (w : Subtype F) (k : ℕ), Nat.bits k = w.val → g w = G k := by
     intro w k hk
-    have h1 := Classical.choose_spec w.2
-    have : Classical.choose w.2 = k := natBits_injective (h1.trans hk.symm)
+    have h1 := Classical.choose_spec w.property
+    have : Classical.choose w.property = k := natBits_injective (h1.trans hk.symm)
     simp only [g, this]
   have hug : PointToSet.IsUpperSemicomputableOnIn jumpSet F g := by
     let Q : (BitString × ℚ) × ((ℕ × ℕ) × ℚ) → Prop := fun x =>
@@ -2336,7 +2336,7 @@ private theorem exists_computable_KP_jump_eq_neg_log_lowerFreq_upper {V : Map}
       calc (G k : ℝ) ≤ n := by exact_mod_cast this
         _ < q := by exact_mod_cast hnq
     · intro w ε hε
-      obtain ⟨k, hk⟩ := w.2
+      obtain ⟨k, hk⟩ := w.property
       have hgw := hgk w k hk
       obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_add_of_pos_right (G k : ℝ) hε)
       obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (hG k)
@@ -2352,7 +2352,7 @@ private theorem exists_computable_KP_jump_eq_neg_log_lowerFreq_upper {V : Map}
   let e : ℕ ≃ Subtype F := Equiv.ofBijective (fun k => ⟨Nat.bits k, k, rfl⟩)
     ⟨fun a b h => natBits_injective (congrArg Subtype.val h),
       fun w => by
-        obtain ⟨k, hk⟩ := w.2
+        obtain ⟨k, hk⟩ := w.property
         exact ⟨k, Subtype.ext hk⟩⟩
   have hge : ∀ k, g (e k) = G k := fun k => hgk (e k) k rfl
   have hmass : (∑' w : Subtype F, (2 : ENNReal) ^ (-g w)) ≤ 1 := by

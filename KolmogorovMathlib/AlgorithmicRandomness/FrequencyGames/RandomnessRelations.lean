@@ -823,7 +823,7 @@ private lemma isMisesKLRandom_of_isKLRandom_analysis
       have h_L_le : (a + b : ℝ) * L ≤ (a : ℝ) * A + (b : ℝ) * B := by linarith
       have h_exp_L : γ ^ (a + b) = Real.exp ((a + b : ℝ) * L) := by
         dsimp [γ]
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         congr 1
         push_cast
         ring
@@ -834,12 +834,12 @@ private lemma isMisesKLRandom_of_isKLRandom_analysis
         congr 1
         · have h1 : (a : ℝ) * Real.log (1 + ↑c) = ↑a * Real.log (1 + ↑c) := by ring
           rw [h1]
-          rw [Real.exp_nat_mul]
+          rw [Real.exp_natCast_mul]
           rw [Real.exp_log]
           linarith
         · have h1 : (b : ℝ) * Real.log (1 - ↑c) = ↑b * Real.log (1 - ↑c) := by ring
           rw [h1]
-          rw [Real.exp_nat_mul]
+          rw [Real.exp_natCast_mul]
           rw [Real.exp_log]
           linarith
       rw [h_exp_L]

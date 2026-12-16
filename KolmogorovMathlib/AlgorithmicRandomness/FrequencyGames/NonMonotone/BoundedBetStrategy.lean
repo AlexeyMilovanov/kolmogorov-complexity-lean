@@ -238,7 +238,7 @@ private lemma exists_bet_strategy_of_card_le_telescope (A : Finset BitString) (n
           y.length]
     apply Finset.sum_congr rfl
     intro i _
-    rw [List.getD_eq_getElem _ _ i.2]
+    rw [List.getD_eq_getElem _ _ i.isLt]
     rfl
   have key : ∀ k, k ≤ y.length → exists_bet_strategy_of_card_le_I A n [] ≤
       exists_bet_strategy_of_card_le_I A n (y.take k) +

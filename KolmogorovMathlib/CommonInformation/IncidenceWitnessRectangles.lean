@@ -48,8 +48,8 @@ noncomputable def incidentCommonWitnessPairsLe
 lemma concreteIncidentCodeRel_iff_exists_edge {n : Nat} {x y : BitString} :
     concreteIncidentCodeRel n x y ↔
       ∃ e : ConcreteIncidentEdge n,
-        x = concretePointCode n e.1.1 ∧
-        y = concreteLineCode n e.1.2 := by
+        x = concretePointCode n e.val.1 ∧
+        y = concreteLineCode n e.val.2 := by
   rw [concreteIncidentCodeRel, concreteIncidentPairCodes_mem_iff]
   constructor
   · rintro ⟨e, he⟩
@@ -68,19 +68,19 @@ lemma concreteIncidentCodeRel_noFourCycle {n : Nat} :
   obtain ⟨e₁₂, hx₁₂, hy₁₂⟩ := concreteIncidentCodeRel_iff_exists_edge.mp h₁₂
   obtain ⟨e₂₁, hx₂₁, hy₂₁⟩ := concreteIncidentCodeRel_iff_exists_edge.mp h₂₁
   obtain ⟨e₂₂, hx₂₂, hy₂₂⟩ := concreteIncidentCodeRel_iff_exists_edge.mp h₂₂
-  have hp₁ : e₁₁.1.1 = e₁₂.1.1 :=
+  have hp₁ : e₁₁.val.1 = e₁₂.val.1 :=
     concretePointCode_injective n (hx₁₁.symm.trans hx₁₂)
-  have hp₂ : e₂₁.1.1 = e₂₂.1.1 :=
+  have hp₂ : e₂₁.val.1 = e₂₂.val.1 :=
     concretePointCode_injective n (hx₂₁.symm.trans hx₂₂)
-  have hell₁ : e₁₁.1.2 = e₂₁.1.2 :=
+  have hell₁ : e₁₁.val.2 = e₂₁.val.2 :=
     concreteLineCode_injective n (hy₁₁.symm.trans hy₂₁)
-  have hell₂ : e₁₂.1.2 = e₂₂.1.2 :=
+  have hell₂ : e₁₂.val.2 = e₂₂.val.2 :=
     concreteLineCode_injective n (hy₁₂.symm.trans hy₂₂)
   have hfour := concreteIncidentEdges_noFourCycle n
-    (AffineIncidence.mem_incidentEdges_iff.mp e₁₁.2)
-    (hp₁ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₁₂.2)
-    (hell₁ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₂₁.2)
-    (hp₂ ▸ hell₂ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₂₂.2)
+    (AffineIncidence.mem_incidentEdges_iff.mp e₁₁.property)
+    (hp₁ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₁₂.property)
+    (hell₁ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₂₁.property)
+    (hp₂ ▸ hell₂ ▸ AffineIncidence.mem_incidentEdges_iff.mp e₂₂.property)
   rcases hfour with hpoints | hlines
   · left
     rw [hx₁₁, hx₂₁, hpoints]

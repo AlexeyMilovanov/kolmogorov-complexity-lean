@@ -195,7 +195,7 @@ private lemma cinfGap_evaln_eq_of_stage_le (c : Code) (m t : ℕ) (ht : cinfGapS
 private lemma cinfGapOutputs_of_T_le (c : Code) (m t : ℕ) (ht : cinfGapStage c m ≤ t) :
     cinfGapOutputs c m t = cinfGapOutputs c m (cinfGapStage c m) := by
   dsimp [cinfGapOutputs, Encodable.encode]
-  apply List.filterMap_congr
+  apply List.filterMap_congr rfl
   intro p hp
   have h_eq := cinfGap_evaln_eq_of_stage_le c m t ht p hp
   dsimp [Encodable.encode] at h_eq

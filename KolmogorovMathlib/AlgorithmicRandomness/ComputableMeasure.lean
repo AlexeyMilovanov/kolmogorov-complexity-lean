@@ -99,26 +99,26 @@ lemma cantorMass_bernoulliMeasure (p : NNReal) (hp : p ≤ 1) (x : BitString) :
         if x[i]'hi then (p : ℝ≥0∞) else 1 - (p : ℝ≥0∞) else 0) := by
   have hmass : ∀ b : Bool,
       ProbabilityTheory.bernoulliMeasure true false
-          ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩ {b}
+          ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩ {b}
         = if b then (p : ℝ≥0∞) else 1 - (p : ℝ≥0∞) := by
     intro b
     cases b
     · have hcoe : unitInterval.toNNReal
-          (unitInterval.symm ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) = 1 - p := by
+          (unitInterval.symm ⟨p, p.val_nonneg,NNReal.coe_le_one.mpr hp⟩) = 1 - p := by
         ext
         simp [unitInterval.coe_symm_eq, NNReal.coe_sub hp]
       rw [ProbabilityTheory.bernoulliMeasure_apply_of_notMem_of_mem _
           (measurableSet_singleton _) (by simp) rfl,
         hcoe, ENNReal.coe_sub, ENNReal.coe_one]
       simp
-    · have hcoe : unitInterval.toNNReal ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩ = p := rfl
+    · have hcoe : unitInterval.toNNReal ⟨p, p.val_nonneg,NNReal.coe_le_one.mpr hp⟩ = p := rfl
       rw [ProbabilityTheory.bernoulliMeasure_apply_of_mem_of_notMem _
           (measurableSet_singleton _) rfl (by simp), hcoe]
       simp
   unfold cantorMass bernoulliMeasure
   rw [cantorCylinder_eq_pi_dite]
   have hpi := Measure.infinitePi_pi (fun (_ : ℕ) =>
-      ProbabilityTheory.bernoulliMeasure true false ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩)
+      ProbabilityTheory.bernoulliMeasure true false ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩)
     (t := fun i => if hi : i < x.length then {x[i]'hi} else Set.univ)
     (s := Finset.range x.length) (by
       intro i hi
@@ -219,7 +219,7 @@ lemma mass_le_uniformApprox_add (x : BitString) (s : ℕ) :
     rw [h_eq]
     have h_le_one : (2 : ℝ≥0∞)⁻¹ ^ (x.length - s) ≤ 1 := by
       have h1 : (2 : ℝ≥0∞)⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr (by norm_num)
-      have h2 := pow_le_pow_left' h1 (x.length - s)
+      have h2 := pow_le_pow_left h1 (x.length - s)
       simp only [one_pow] at h2
       exact h2
     calc

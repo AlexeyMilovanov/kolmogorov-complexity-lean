@@ -892,8 +892,8 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_iff
     (hf_sum : ∀ y, Summable (fun i => f i y)) (y : BitString) (r : ℚ) :
     (r : ℝ) < ∑' i, f i y ↔
     ∃ (N : ℕ) (l : List ℚ) (hl : l.length = N),
-      (∀ i : Fin N, (l[i.1] : ℝ) < f i.1 y) ∧
-      (r : ℝ) < ∑ i : Fin N, (l[i.1] : ℝ) := by
+      (∀ i : Fin N, (l[i.val] : ℝ) < f i.val y) ∧
+      (r : ℝ) < ∑ i : Fin N, (l[i.val] : ℝ) := by
   classical
   constructor
   · intro hr
@@ -908,12 +908,12 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_iff
     have hq : ∀ i : ℕ, ∃ q : ℚ, f i y - ε < (q : ℝ) ∧ (q : ℝ) < f i y :=
       fun i => exists_rat_btwn (by linarith)
     choose q hq1 hq2 using hq
-    refine ⟨N, List.ofFn (fun i : Fin N => q i.1), List.length_ofFn, ?_, ?_⟩
+    refine ⟨N, List.ofFn (fun i : Fin N => q i.val), List.length_ofFn, ?_, ?_⟩
     · intro i
-      simpa only [List.getElem_ofFn] using hq2 i.1
+      simpa only [List.getElem_ofFn] using hq2 i.val
     · simp only [List.getElem_ofFn]
-      have hle : ∑ i : Fin N, (f i.1 y - ε) ≤ ∑ i : Fin N, (q i.1 : ℝ) :=
-        Finset.sum_le_sum (fun i _ => (hq1 i.1).le)
+      have hle : ∑ i : Fin N, (f i.val y - ε) ≤ ∑ i : Fin N, (q i.val : ℝ) :=
+        Finset.sum_le_sum (fun i _ => (hq1 i.val).le)
       rw [Finset.sum_sub_distrib, Fin.sum_univ_eq_sum_range (fun i => f i y) N,
         Fin.sum_const, nsmul_eq_mul] at hle
       change S - (N : ℝ) * ε ≤ _ at hle
@@ -921,7 +921,7 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_iff
   · rintro ⟨N, l, hl, hlt, hr⟩
     apply lt_of_lt_of_le hr
     calc
-      ∑ i : Fin N, (l[i.1] : ℝ) ≤ ∑ i : Fin N, f i.1 y :=
+      ∑ i : Fin N, (l[i.val] : ℝ) ≤ ∑ i : Fin N, f i.val y :=
         Finset.sum_le_sum (fun i _ => (hlt i).le)
       _ = ∑ i ∈ Finset.range N, f i y := Fin.sum_univ_eq_sum_range (fun i => f i y) N
       _ ≤ ∑' i, f i y := (hf_sum y).sum_le_tsum _ (fun i _ => hf_nonneg i y)
@@ -930,7 +930,7 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_enum_aux1
     (f : ℕ → BitString → ℝ)
     (hf_lsc : IsRE (fun p : ℚ × ℕ × BitString => (p.1 : ℝ) < f p.2.1 p.2.2)) :
     IsRE (fun p : List ℚ × BitString => 
-      ∀ i : Fin p.1.length, (p.1[i.1] : ℝ) < f i.1 p.2) := by
+      ∀ i : Fin p.1.length, (p.1[i.val] : ℝ) < f i.val p.2) := by
   classical
   obtain ⟨chk, hchk, hmono, hiff⟩ := IsRE.exists_stageApprox hf_lsc
   let B : (List ℚ × BitString) × ℕ → Bool := fun a =>
@@ -973,15 +973,15 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_enum_aux1
     | nil => simp
     | cons a t ih => simp [ih]
   have hBiff : ∀ a : (List ℚ × BitString) × ℕ, B a = true ↔
-      ∀ i : Fin a.1.1.length, chk (a.1.1[i.1], i.1, a.1.2) a.2 = true := by
+      ∀ i : Fin a.1.1.length, chk (a.1.1[i.val], i.val, a.1.2) a.2 = true := by
     intro a
     simp only [B]
     rw [hfold (List.range a.1.1.length)
       (fun i => (((a.1.1)[i]?).map (fun q => chk (q, i, a.1.2) a.2)).getD true)]
     constructor
     · intro h i
-      have := h i.1 (List.mem_range.mpr i.2)
-      simpa [List.getElem?_eq_getElem i.2] using this
+      have := h i.val (List.mem_range.mpr i.isLt)
+      simpa [List.getElem?_eq_getElem i.isLt] using this
     · intro h i hi
       have hi' : i < a.1.1.length := List.mem_range.mp hi
       simpa [List.getElem?_eq_getElem hi'] using h ⟨i, hi'⟩
@@ -994,10 +994,10 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_enum_aux1
   constructor
   · rintro ⟨s, hs⟩ i
     have := (hBiff ((l, y), s)).mp hs i
-    exact (hiff (l[i.1], i.1, y)).mpr ⟨s, this⟩
+    exact (hiff (l[i.val], i.val, y)).mpr ⟨s, this⟩
   · intro h
-    have h' : ∀ i : Fin l.length, ∃ s, chk (l[i.1], i.1, y) s = true :=
-      fun i => (hiff (l[i.1], i.1, y)).mp (h i)
+    have h' : ∀ i : Fin l.length, ∃ s, chk (l[i.val], i.val, y) s = true :=
+      fun i => (hiff (l[i.val], i.val, y)).mp (h i)
     choose s hs using h'
     refine ⟨Finset.univ.sup s, (hBiff ((l, y), Finset.univ.sup s)).mpr ?_⟩
     intro i
@@ -1007,8 +1007,8 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_enum
     (f : ℕ → BitString → ℝ)
     (hf_lsc : IsRE (fun p : ℚ × ℕ × BitString => (p.1 : ℝ) < f p.2.1 p.2.2)) :
     IsRE (fun p : ℚ × BitString => ∃ (N : ℕ) (l : List ℚ) (hl : l.length = N),
-      (∀ i : Fin N, (l[i.1] : ℝ) < f i.1 p.2) ∧
-      (p.1 : ℝ) < ∑ i : Fin N, (l[i.1] : ℝ)) := by
+      (∀ i : Fin N, (l[i.val] : ℝ) < f i.val p.2) ∧
+      (p.1 : ℝ) < ∑ i : Fin N, (l[i.val] : ℝ)) := by
   classical
   have hA := exists_lsc_stronglyWins_of_isEffectivelyNull_enum_aux1 f hf_lsc
   have hsum : Computable (fun p : (ℚ × BitString) × List ℚ => decide (p.1.1 < p.2.sum)) := by
@@ -1030,10 +1030,10 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_enum
       (Computable.pair Computable.snd (Computable.snd.comp Computable.fst))) hsum
   have h2 := IsRE.exists_encodable
     (R := fun (a : ℚ × BitString) (l : List ℚ) =>
-      decide (a.1 < l.sum) = true ∧ ∀ i : Fin l.length, (l[i.1] : ℝ) < f i.1 a.2) h1
+      decide (a.1 < l.sum) = true ∧ ∀ i : Fin l.length, (l[i.val] : ℝ) < f i.val a.2) h1
   refine IsRE.of_iff h2 ?_
   rintro ⟨r, y⟩
-  have hs : ∀ l : List ℚ, ∑ i : Fin l.length, (l[i.1] : ℝ) = ((l.sum : ℚ) : ℝ) := by
+  have hs : ∀ l : List ℚ, ∑ i : Fin l.length, (l[i.val] : ℝ) = ((l.sum : ℚ) : ℝ) := by
     intro l
     simp [Rat.cast_list_sum]
   constructor
@@ -1053,8 +1053,8 @@ private lemma exists_lsc_stronglyWins_of_isEffectivelyNull_sum_lsc
     (hf_sum : ∀ y, Summable (fun i => f i y)) :
     IsLowerSemicomputableOnStrings (fun y => ∑' i, f i y) := by
   have h1 : IsRE (fun p : ℚ × BitString => ∃ (N : ℕ) (l : List ℚ) (hl : l.length = N),
-      (∀ i : Fin N, (l[i.1] : ℝ) < f i.1 p.2) ∧
-      (p.1 : ℝ) < ∑ i : Fin N, (l[i.1] : ℝ)) :=
+      (∀ i : Fin N, (l[i.val] : ℝ) < f i.val p.2) ∧
+      (p.1 : ℝ) < ∑ i : Fin N, (l[i.val] : ℝ)) :=
           exists_lsc_stronglyWins_of_isEffectivelyNull_enum
           f hf_lsc
   unfold IsLowerSemicomputableOnStrings

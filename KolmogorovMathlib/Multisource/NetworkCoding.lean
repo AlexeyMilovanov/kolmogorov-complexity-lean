@@ -571,7 +571,7 @@ private lemma bad_count (n s0 : ℕ) (A : BitString) (hA : A.length = n)
       exact ⟨⟨_, h⟩, by simpa [SW, h'] using he, h'⟩
     rw [hsum, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
     have hne : ((G.request cap A).cutEdges W).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]; intro h
+      rw [← Finset.ne_empty_iff_nonempty]; intro h
       have h0 : n = 0 := by simpa [InformationRequest.cutCapacity, h] using hcut
       exact hAA ((List.length_eq_zero_iff.mp (hA'.trans h0)).trans
         (List.length_eq_zero_iff.mp (hA.trans h0)).symm)

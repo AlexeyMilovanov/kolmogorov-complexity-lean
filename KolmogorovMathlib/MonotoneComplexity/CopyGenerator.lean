@@ -99,7 +99,7 @@ generator's continuous semimeasure over all finite strings diverges. -/
 theorem copyGenerator_tsum_eq_top :
     ∑' x : BitString, generatedTreeSemimeasure copyGenerator x = ⊤ := by
   let levelWords (n : ℕ) := {x // x ∈ (exactLengthPrograms n).toFinset}
-  let forgetLevel : (Σ n, levelWords n) → BitString := fun z => z.2.1
+  let forgetLevel : (Σ n, levelWords n) → BitString := fun z => z.2.val
   have hinj : Function.Injective forgetLevel := by
     rintro ⟨n, x, hx⟩ ⟨m, y, hy⟩ hxy
     have hn : n = m := by

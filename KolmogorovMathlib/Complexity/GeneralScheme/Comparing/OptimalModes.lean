@@ -348,7 +348,7 @@ private theorem exists_const_modeComplexity_compat_eq_KPPlain_perOutput
     · simp [Set.indicator_of_mem hn]
     · simp [Set.indicator_of_notMem hn, hfS n hn]
   have h2 : ∑' n : S, f n = ∑' n : S, g (L n) :=
-    tsum_congr fun n => hfg n n.2
+    tsum_congr fun n => hfg n n.property
   have h3 : ∑' n : S, g (L n) ≤ ∑' j, g j :=
     tsum_comp_le_tsum_of_injective hinj g
   have h4 : ∑' j, g j = ((2 : ENNReal)⁻¹) ^ (k + 1) := by

@@ -151,17 +151,17 @@ theorem mem_numericFixedHistogramWords_general
   · rintro ⟨⟨hlen, hmem⟩, hcount⟩
     choose g hg using hmem
     have hmapval :
-        (w'.attach.map (fun x => g x.1 x.2)).map FiniteLetterCode.encode = w' := by
+        (w'.attach.map (fun x => g x.val x.property)).map FiniteLetterCode.encode = w' := by
       rw [List.map_map]
-      have hcomp : (fun x : {x // x ∈ w'} => FiniteLetterCode.encode (g x.1 x.2)) =
-          fun x : {x // x ∈ w'} => x.1 := by
-        funext x; exact hg x.1 x.2
+      have hcomp : (fun x : {x // x ∈ w'} => FiniteLetterCode.encode (g x.val x.property)) =
+          fun x : {x // x ∈ w'} => x.val := by
+        funext x; exact hg x.val x.property
       rw [Function.comp_def, hcomp]
       simp
-    refine ⟨w'.attach.map (fun x => g x.1 x.2), ?_, hmapval.symm⟩
+    refine ⟨w'.attach.map (fun x => g x.val x.property), ?_, hmapval.symm⟩
     intro c
     have hc := List.count_map_of_injective
-      (w'.attach.map (fun x => g x.1 x.2)) FiniteLetterCode.encode
+      (w'.attach.map (fun x => g x.val x.property)) FiniteLetterCode.encode
       FiniteLetterCode.injective c
     rw [hmapval] at hc
     rw [← hc]

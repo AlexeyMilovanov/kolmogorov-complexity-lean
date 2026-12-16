@@ -36,7 +36,7 @@ lemma restricted_rebuild_suffix_terminal_nonempty
       (2 ^ t k) * (live s).card ≤
         (overheadBound ^ (k - s) * 2 ^ t s) * (live k).card) :
     (live k).Nonempty := by
-  apply Finset.nonempty_iff_ne_empty.mpr
+  apply Finset.ne_empty_iff_nonempty.mp
   intro hempty
   rw [hempty] at hdensity
   simp only [Finset.card_empty, Nat.mul_zero] at hdensity

@@ -241,8 +241,9 @@ private lemma sum_sectionOver_le_projCard (S : Finset (∀ i, Y i)) (j : Fin n)
       obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hp)
       exact Finset.mem_coe.2 (Finset.mem_image_of_mem _ ha)
   have hfac : S.image k = (proj S (insert j E)).image (fun r =>
-      ((fun i => r ⟨i.val, Finset.mem_insert_of_mem i.2⟩ : (i : E) → Y i.val),
-        (fun i => r ⟨i.val, by rw [Finset.mem_singleton.1 i.2]; exact Finset.mem_insert_self _ _⟩ :
+      ((fun i => r ⟨i.val, Finset.mem_insert_of_mem i.property⟩ : (i : E) → Y i.val),
+        (fun i => r ⟨i.val, by
+          rw [Finset.mem_singleton.1 i.property]; exact Finset.mem_insert_self _ _⟩ :
           (i : ({j} : Finset (Fin n))) → Y i.val))) := by
     rw [proj, Finset.image_image]
     rfl
@@ -326,7 +327,7 @@ private lemma exists_split_of_ratio {S : Finset (∀ i, Y i)} (hS : S.Nonempty) 
     rw [hπ₁, ← maxSection_empty]
     exact_mod_cast one_le_maxSection_of_nonempty hS (insert j E) ∅
   have he1 : 1 ≤ Real.exp D := Real.one_le_exp hD
-  have he2 : Real.exp (2 * D) = Real.exp D ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have he2 : Real.exp (2 * D) = Real.exp D ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
   set τ : ℝ := Real.sqrt (M * π₁ / π₀) with hτ
   have hτpos : 0 < τ := Real.sqrt_pos.2 (by positivity)
   have hτsq : τ ^ 2 = M * π₁ / π₀ := Real.sq_sqrt (by positivity)
@@ -386,13 +387,13 @@ private lemma exists_split_of_ratio {S : Finset (∀ i, Y i)} (hS : S.Nonempty) 
   have hsmall' : Real.exp D * maxSection S₁ {j} E < M :=
     lt_of_le_of_lt (mul_le_mul_of_nonneg_left hsmall (Real.exp_pos D).le) key₁
   have hne₁ : S₁.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h₁
     rw [h₁, Finset.empty_union] at hunion
     rw [hunion] at hlarge'
     nlinarith
   have hne₂ : S₂.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h₂
     rw [h₂, Finset.union_empty] at hunion
     rw [hunion] at hsmall'
@@ -619,7 +620,7 @@ theorem exists_cUniform_partition_const :
   obtain ⟨P, hP, hmin⟩ := exists_isPartitionOf_min A
     fun Q => ∑ S ∈ Q, partWeight (3 * (K : ℝ)) S
   have hD : (0 : ℝ) ≤ 3 * K := by positivity
-  refine ⟨P.card, fun k => (P.equivFin.symm k).1, ?_, ?_, ?_, ?_⟩
+  refine ⟨P.card, fun k => (P.equivFin.symm k).val, ?_, ?_, ?_, ?_⟩
   · have hcard := card_le_of_minimal hP hmin
     have hlog : ((Nat.log 2 A.card + 1 : ℕ) : ℝ) ≤ 2 + Real.logb 2 A.card := by
       have h1 := Real.natLog_le_logb A.card 2
@@ -629,18 +630,18 @@ theorem exists_cUniform_partition_const :
       _ = ((Nat.log 2 A.card + 1 : ℕ) : ℝ) ^ (K + 1) := by push_cast; ring
       _ ≤ (2 + Real.logb 2 A.card) ^ (K + 1) := pow_le_pow_left₀ (by positivity) hlog _
   · intro k l hkl
-    have hne : (P.equivFin.symm k).1 ≠ (P.equivFin.symm l).1 := fun h =>
+    have hne : (P.equivFin.symm k).val ≠ (P.equivFin.symm l).val := fun h =>
       hkl (P.equivFin.symm.injective (Subtype.ext h))
-    exact hP.2.1 _ (P.equivFin.symm k).2 _ (P.equivFin.symm l).2 hne
+    exact hP.2.1 _ (P.equivFin.symm k).property _ (P.equivFin.symm l).property hne
   · ext a
     rw [hP.2.2 a, Finset.mem_biUnion]
     constructor
     · rintro ⟨S, hS, haS⟩
       exact ⟨P.equivFin ⟨S, hS⟩, Finset.mem_univ _, by simpa using haS⟩
     · rintro ⟨k, -, hak⟩
-      exact ⟨_, (P.equivFin.symm k).2, hak⟩
+      exact ⟨_, (P.equivFin.symm k).property, hak⟩
   · intro k
-    exact isCUniform_of_minimal hD hP hmin (P.equivFin.symm k).2
+    exact isCUniform_of_minimal hD hP hmin (P.equivFin.symm k).property
 
 
 /-- Relativized typization produces polynomially many types, all uniformly controlled by a
@@ -753,13 +754,13 @@ theorem exists_union_decomposition_of_holdsForEntropies (f : LinearForm n)
   have hψ : ∀ i, Function.Injective (fun y : Y' i => y.val) :=
     fun i => Subtype.val_injective
   let A' : Finset (∀ i, Y' i) :=
-    A.attach.image fun a i => ⟨a.1 i, Finset.mem_image_of_mem _ a.2⟩
+    A.attach.image fun a i => ⟨a.val i, Finset.mem_image_of_mem _ a.property⟩
   have hA' : A'.image ψ = A := by
     ext a
     simp only [A', ψ, Finset.image_image, Finset.mem_image, Finset.mem_attach, true_and]
     constructor
     · rintro ⟨b, rfl⟩
-      exact b.2
+      exact b.property
     · intro ha
       exact ⟨⟨a, ha⟩, rfl⟩
   have hcardA : A'.card = A.card := by

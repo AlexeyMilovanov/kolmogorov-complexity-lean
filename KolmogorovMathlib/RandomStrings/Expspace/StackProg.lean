@@ -201,7 +201,7 @@ end InstrFns
 variable (P : Prog)
 
 /-- The instruction at `pc`. -/
-def instrAt (pc : Fin P.code.length) : Instr P.k := P.code[pc.1]
+def instrAt (pc : Fin P.code.length) : Instr P.k := P.code[pc.val]
 
 /-- Rightward-sweep state with counter `j` (rejecting when `j > k`). -/
 def rS (pc : Fin P.code.length) (j : ℕ) (m : RMode) : SimQ P.code.length P.k :=

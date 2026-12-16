@@ -70,7 +70,7 @@ theorem le_shenF {M : BitString → ℝ≥0∞} {Q : BitString → BitString →
 theorem shenF_mul_le (M : BitString → ℝ≥0∞) (Q : BitString → BitString → ℝ≥0∞)
     (x y : BitString) : shenF M Q x * Q y x ≤ M (x ++ y) := by
   rw [shenF, sSup_eq_iSup', ENNReal.iSup_mul]
-  exact iSup_le fun l => l.2 y
+  exact iSup_le fun l => l.property y
 
 /-- `f(x) ≤ M(x)` (take `y = []`, using `Q([] | x) = 1`). -/
 theorem shenF_le_root {M : BitString → ℝ≥0∞} {Q : BitString → BitString → ℝ≥0∞}

@@ -254,11 +254,11 @@ private lemma exists_stageCount_ge_simpleCount (B : Base) (u : ℕ) :
     intro x hx
     exact (canonical_enumeration_spec_union B u x).mp (hf.mem_toFinset.mp hx)
   choose tick htick using hex
-  let t := hf.toFinset.attach.sup (fun x => tick x.1 x.2)
+  let t := hf.toFinset.attach.sup (fun x => tick x.val x.property)
   refine ⟨t, ?_⟩
   have hsub : hf.toFinset ⊆ stageOutputs B u t := by
     intro x hx
-    have hxt : tick x hx ≤ t := Finset.le_sup (f := fun x => tick x.1 x.2)
+    have hxt : tick x hx ≤ t := Finset.le_sup (f := fun x => tick x.val x.property)
       (Finset.mem_attach hf.toFinset ⟨x, hx⟩)
     exact (canonical_enumeration_spec_mono B u hxt).1 (htick x hx)
   have hcard := Finset.card_le_card hsub

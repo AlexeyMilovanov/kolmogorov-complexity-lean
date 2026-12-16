@@ -1188,6 +1188,7 @@ private lemma isKLRandom_iff_total_split_revealed_length_le (ρ : KLRule) (w : C
   | zero => simp [KLRule.revealed]
   | succ t ih =>
     rw [KLRule.revealed]
+    dsimp only
     split_ifs
     · simp; omega
     · omega
@@ -2136,6 +2137,7 @@ private lemma isKLRandom_iff_total_progress_revealed_cases
     ρ.revealed w (t + 1) = ρ.revealed w t ∨
       ∃ c, ρ.revealed w (t + 1) = ρ.revealed w t ++ [c] := by
   rw [KLRule.revealed]
+  dsimp only
   split_ifs
   · exact Or.inr ⟨_, rfl⟩
   · exact Or.inl rfl

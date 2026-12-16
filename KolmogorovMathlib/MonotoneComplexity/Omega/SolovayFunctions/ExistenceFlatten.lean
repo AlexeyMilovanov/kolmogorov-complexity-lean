@@ -339,7 +339,7 @@ theorem natSInfTop_eq_top_iff (S : Set ℕ) : natSInfTop S = ⊤ ↔ S = ∅ := 
   constructor
   · intro h
     by_contra hne
-    obtain ⟨n, hn⟩ := Set.nonempty_iff_ne_empty.2 hne
+    obtain ⟨n, hn⟩ := Set.ne_empty_iff_nonempty.1 hne
     exact (ENat.natCast_ne_top n) (top_le_iff.1 (h ▸ natSInfTop_le_coe hn))
   · rintro rfl
     simp [natSInfTop]

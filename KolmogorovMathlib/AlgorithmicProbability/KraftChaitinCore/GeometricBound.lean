@@ -100,17 +100,17 @@ lemma geomReq_kraft_le_perOutput_sum {approx : ℕ → BitString → BitString �
     have hsubtype :
         (∑' a : Nat,
           if a ∈ Set.range (Encodable.encode : BitString → Nat) then F a else 0) =
-          ∑' x : Set.range (Encodable.encode : BitString → Nat), F x.1 := by
+          ∑' x : Set.range (Encodable.encode : BitString → Nat), F x.val := by
       simpa only [Set.indicator_apply] using
         (tsum_subtype (Set.range (Encodable.encode : BitString → Nat)) F).symm
     have hequiv :
-        (∑' x : Set.range (Encodable.encode : BitString → Nat), F x.1) =
+        (∑' x : Set.range (Encodable.encode : BitString → Nat), F x.val) =
           ∑' o : BitString, F (Encodable.encode o) := by
       simpa using
         (Equiv.tsum_eq
           (Equiv.ofInjective (Encodable.encode : BitString → Nat)
             Encodable.encode_injective)
-          (fun x : Set.range (Encodable.encode : BitString → Nat) => F x.1)).symm
+          (fun x : Set.range (Encodable.encode : BitString → Nat) => F x.val)).symm
     exact (hsubtype.trans hequiv).le
   refine le_trans h_reindex.le <| h_restrict.trans ?_;
   refine tsum_le_tsum fun o => ?_;

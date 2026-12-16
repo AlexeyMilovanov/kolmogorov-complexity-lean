@@ -151,7 +151,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_aux_coord_mass {p
       cantorMass (bernoulliMeasure p hp) [b] := by
   have hmp := fun i : ℕ => measurePreserving_eval_infinitePi
         (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-          ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) i
+          ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) i
   have h1 : {w : CantorSeq | w n = b} = (Function.eval n : CantorSeq → Bool) ⁻¹' {b} := by
     ext w
     simp [Function.eval]
@@ -219,6 +219,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_aux_revealed_leng
   | zero => simp [KLRule.revealed]
   | succ t ih =>
     rw [KLRule.revealed]
+    dsimp only
     split_ifs
     · simp only [List.length_append, List.length_singleton]
       omega
@@ -526,7 +527,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_bernoulli_step {p : NNReal}
           {w : CantorSeq | ∃ n ∈ ρ.next h, w n = b}) :=
         measure_biUnion_le (bernoulliMeasure p hp) hHc _
     _ = ∑' h : H, bernoulliMeasure p hp {w : CantorSeq | ρ.revealed w (h : BitString).length = h} *
-          cantorMass (bernoulliMeasure p hp) [b] := tsum_congr (fun h => hterm h h.2)
+          cantorMass (bernoulliMeasure p hp) [b] := tsum_congr (fun h => hterm h h.property)
     _ = (∑' h : H, bernoulliMeasure p hp
           {w : CantorSeq | ρ.revealed w (h : BitString).length = h}) *
           cantorMass (bernoulliMeasure p hp) [b] := ENNReal.tsum_mul_right

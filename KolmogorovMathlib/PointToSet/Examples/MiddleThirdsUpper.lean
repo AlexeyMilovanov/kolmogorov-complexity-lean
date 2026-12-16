@@ -127,7 +127,7 @@ private lemma tendsto_rpow_mul_diam_rpow {t : ℝ} {s : ℝ≥0} (hts : t < s) :
     exact ENNReal.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num) hts
   have h := ENNReal.Tendsto.const_mul (a := (2 : ℝ≥0∞) ^ (s : ℝ))
     (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hbase)
-    (Or.inr (ENNReal.rpow_ne_top_of_nonneg s.2 ENNReal.ofNat_ne_top))
+    (Or.inr (ENNReal.rpow_ne_top_of_nonneg s.val_nonneg ENNReal.ofNat_ne_top))
   rw [mul_zero] at h
   refine h.congr fun n ↦ ?_
   rw [ENNReal.mul_rpow_of_nonneg _ _ s.coe_nonneg, mul_pow, ← ENNReal.rpow_natCast,

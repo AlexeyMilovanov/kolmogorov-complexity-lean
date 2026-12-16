@@ -450,7 +450,7 @@ private theorem exists_strings_sorted (k : ℕ) :
     exact hmono (show Fin.castLE hk i ≤ Fin.castLE hk i' from h)
   · intro i s hs
     have hsT : s ∈ stringsLe k :=
-      mem_stringsLe.2 (hs.le.trans (mem_stringsLe.1 (e.symm (σ (Fin.castLE hk i))).2))
+      mem_stringsLe.2 (hs.le.trans (mem_stringsLe.1 (e.symm (σ (Fin.castLE hk i))).property))
     obtain ⟨j, hj⟩ : ∃ j, ((e.symm (σ j) : stringsLe k) : BitString) = s :=
       ⟨σ.symm (e ⟨s, hsT⟩), by rw [Equiv.apply_symm_apply, Equiv.symm_apply_apply]⟩
     have hlt : j < Fin.castLE hk i := hmono.reflect_lt

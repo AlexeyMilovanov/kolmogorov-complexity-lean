@@ -340,14 +340,14 @@ private theorem entropySub_union_union_helper {Ω : Type} [Fintype Ω]
       = entropy μ (pairRV (pairRV (subtuple X I) (subtuple X J)) (subtuple X K)) := by
   rw [entropySub_union]
   set g : (↥(I ∪ J) → α) → (↥I → α) × (↥J → α) :=
-    fun h => (fun i : ↥I => h ⟨i.1, Finset.mem_union_left J i.2⟩,
-      fun j : ↥J => h ⟨j.1, Finset.mem_union_right I j.2⟩) with hg_def
+    fun h => (fun i : ↥I => h ⟨i.val, Finset.mem_union_left J i.property⟩,
+      fun j : ↥J => h ⟨j.val, Finset.mem_union_right I j.property⟩) with hg_def
   have hg : Function.Injective g := by
     intro h₁ h₂ hh
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun (congrArg Prod.fst hh) ⟨i.1, hi⟩
-    · exact congrFun (congrArg Prod.snd hh) ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun (congrArg Prod.fst hh) ⟨i.val, hi⟩
+    · exact congrFun (congrArg Prod.snd hh) ⟨i.val, hi⟩
   symm
   exact entropy_eq_of_comp μ (pairRV (subtuple X (I ∪ J)) (subtuple X K))
     (pairRV (pairRV (subtuple X I) (subtuple X J)) (subtuple X K)) (Prod.map g id)

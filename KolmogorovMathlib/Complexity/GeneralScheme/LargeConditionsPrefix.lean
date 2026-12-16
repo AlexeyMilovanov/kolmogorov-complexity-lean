@@ -165,7 +165,7 @@ private lemma exists_const_limsup_KP_eq_KP_jump_eval_evStage_congr
       exists_const_limsup_KP_eq_KP_jump_eval_evStage c pre' t p := by
   unfold
     exists_const_limsup_KP_eq_KP_jump_eval_evStage
-  rw [List.filterMap_congr fun s hs => h s (Nat.lt_succ_iff.mp (List.mem_range.mp hs))]
+  rw [List.filterMap_congr rfl fun s hs => h s (Nat.lt_succ_iff.mp (List.mem_range.mp hs))]
 
 private lemma exists_const_limsup_KP_eq_KP_jump_eval_evStage_computable
     (c : Nat.Partrec.Code) :
@@ -2471,7 +2471,7 @@ private theorem exists_const_limsup_KP_eq_KP_jump_jump_coding {V : Map}
     simpa using this
   have hle : ∀ x n, ((1 / 2 : ℝ)) ^ n < ν x → gn x ≤ n := fun x n hn => Nat.sInf_le hn
   let F : BitString → Prop := fun x => 0 < ν x
-  let g : Subtype F → ℝ := fun w => (gn w.1 : ℝ)
+  let g : Subtype F → ℝ := fun w => (gn w.val : ℝ)
   have hg : PointToSet.IsUpperSemicomputableOnIn jumpSet F g := by
     refine ⟨fun p : BitString × ℚ => ∃ n : ℕ, (n : ℚ) < p.2 ∧ (((1 / 2 : ℚ) ^ n : ℚ) : ℝ) < ν p.1,
       ?_, ?_, ?_⟩
@@ -2493,21 +2493,21 @@ private theorem exists_const_limsup_KP_eq_KP_jump_jump_coding {V : Map}
       exact h1.trans_lt h2
     · intro w ε hε
       obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show g w < g w + ε by linarith)
-      refine ⟨q, ⟨gn w.1, ?_, ?_⟩, hq2⟩
-      · have : (gn w.1 : ℝ) < q := hq1
+      refine ⟨q, ⟨gn w.val, ?_, ?_⟩, hq2⟩
+      · have : (gn w.val : ℝ) < q := hq1
         exact_mod_cast this
-      · simpa using hmem w.1 w.2
+      · simpa using hmem w.val w.property
   have hmass : (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w)) ≤ 1 := by
     calc (∑' w : Subtype F, (2 : ℝ≥0∞) ^ (-g w))
-        ≤ ∑' w : Subtype F, ENNReal.ofReal (ν w.1) := by
+        ≤ ∑' w : Subtype F, ENNReal.ofReal (ν w.val) := by
           refine tsum_le_tsum fun w => ?_
-          have h1 : (2 : ℝ≥0∞) ^ (-g w) = ENNReal.ofReal (((1 / 2 : ℝ)) ^ gn w.1) := by
+          have h1 : (2 : ℝ≥0∞) ^ (-g w) = ENNReal.ofReal (((1 / 2 : ℝ)) ^ gn w.val) := by
             simp only [g]
             rw [ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.ofReal_pow (by norm_num),
               one_div, ENNReal.ofReal_inv_of_pos (by norm_num)]
             simp [ENNReal.inv_pow]
           rw [h1]
-          exact ENNReal.ofReal_le_ofReal (hmem w.1 w.2).le
+          exact ENNReal.ofReal_le_ofReal (hmem w.val w.property).le
       _ ≤ ∑' x : BitString, ENNReal.ofReal (ν x) :=
           tsum_comp_le_tsum_of_injective Subtype.val_injective
             (fun x => ENNReal.ofReal (ν x))

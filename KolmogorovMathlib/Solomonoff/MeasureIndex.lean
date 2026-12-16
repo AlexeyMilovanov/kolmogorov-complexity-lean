@@ -296,7 +296,7 @@ theorem exists_index_KPNat_eq_computableMeasureComplexity (U : Map) {μ : Measur
   have ⟨e₀, he₀⟩ := (isComputableMeasure_iff_exists_index μ).mp hμ
   let S := {e // IsComputableMeasureIndex μ e}
   have hne : Nonempty S := ⟨⟨e₀, he₀⟩⟩
-  have heq : computableMeasureComplexity U μ = ⨅ (e : S), KPNat U e.1 := by
+  have heq : computableMeasureComplexity U μ = ⨅ (e : S), KPNat U e.val := by
     unfold computableMeasureComplexity
     exact (iInf_subtype (p := fun e => IsComputableMeasureIndex μ e)
       (f := fun (e : S) => KPNat U e.val)).symm

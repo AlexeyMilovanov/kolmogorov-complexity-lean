@@ -283,7 +283,7 @@ lemma exp_term_eq (k T : ℕ) (j : ℕ) :
   have hk : ((k : ℝ) + 1) ^ 2 ≠ 0 := by positivity
   have harg : -(2 * ((T : ℝ) + j)) / ((k : ℝ) + 1) ^ 2
       = -(2 * (T : ℝ)) / ((k : ℝ) + 1) ^ 2 + (j : ℝ) * -(2 / ((k : ℝ) + 1) ^ 2) := by ring
-  rw [← Real.exp_nat_mul, mul_assoc, ← Real.exp_add, ← harg]
+  rw [← Real.exp_natCast_mul, mul_assoc, ← Real.exp_add, ← harg]
 
 /-- The geometric tail of the Hoeffding bounds is summable. -/
 lemma expTail_summable (k T : ℕ) :
@@ -332,7 +332,7 @@ lemma one_eighth_le_exp_neg_two : (1 : ℝ) / 8 ≤ Real.exp (-2 : ℝ) := by
 /-- `exp(-2m) ≤ 2^{-m}` for every natural number `m`. -/
 lemma exp_neg_two_mul_le (m : ℕ) : Real.exp (-(2 * (m : ℝ))) ≤ (1 / 2) ^ m := by
   have hrw : Real.exp (-(2 * (m : ℝ))) = (Real.exp (-2)) ^ m := by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   rw [hrw]
   exact pow_le_pow_left₀ (Real.exp_pos _).le exp_neg_two_le_half m
 
@@ -347,7 +347,7 @@ lemma eight_sq_le_exp (k : ℕ) : 8 * ((k : ℝ) + 1) ^ 2 ≤ Real.exp (4 * (k :
     rw [h]; nlinarith [Real.exp_pos (k : ℝ)]
   have h8 : (8 : ℝ) ≤ Real.exp 8 := by
     have h : Real.exp 8 = (Real.exp 2) ^ 4 := by
-      rw [← Real.exp_nat_mul]; norm_num
+      rw [← Real.exp_natCast_mul]; norm_num
     rw [h]
     have h16 : (2 : ℝ) ^ 4 ≤ Real.exp 2 ^ 4 := pow_le_pow_left₀ (by norm_num) two_le_exp_two 4
     norm_num at h16 ⊢

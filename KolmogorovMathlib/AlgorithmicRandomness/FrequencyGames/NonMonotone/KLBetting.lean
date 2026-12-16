@@ -1353,6 +1353,7 @@ private lemma isKLRandom_of_isMartinLofRandom_partialWins {w : CantorSeq} (β : 
     | zero => simp [KLRule.revealed]
     | succ t ih =>
       rw [KLRule.revealed]
+      dsimp only
       split_ifs
       · simp only [List.length_append, List.length_singleton]
         omega

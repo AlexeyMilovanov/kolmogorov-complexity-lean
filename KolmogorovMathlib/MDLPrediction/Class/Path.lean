@@ -56,11 +56,11 @@ private lemma classPathError_le_finite_partition
     (C_charge : ℝ)
     (h_charge : ∀ Q ∈ S,
       Summable (fun n : {n : ℕ // choose (cantorPrefix w n) = Q} =>
-        (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-          condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ∧
+        (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+          condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ∧
       (∑' n : {n : ℕ // choose (cantorPrefix w n) = Q},
-        (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-          condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ≤
+        (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+          condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ≤
         C_charge * ((classComplexity U hU A P + D + 1 : ℕ) : ℝ)) :
     Summable (fun n : ℕ =>
       (classPredictor U hU A choose (cantorPrefix w n) false -
@@ -176,11 +176,11 @@ theorem class_pathwise_sq_polynomial (U : Map) (hU : IsOptimalPrefixConditional 
   have hS_card : S.ncard ≤ C_count * (B + 2) ^ (e + 1) := (hever B).2
   have h_charge_all : ∀ Q ∈ S,
     Summable (fun n : {n : ℕ // choose (cantorPrefix w n) = Q} =>
-      (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-        condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ∧
+      (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+        condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ∧
     (∑' n : {n : ℕ // choose (cantorPrefix w n) = Q},
-      (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-        condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ≤
+      (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+        condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ≤
       C_charge * ((classComplexity U hU A P + D + 1 : ℕ) : ℝ) := by
     intro Q hQ
     have h_charge_q := h_charge_bound P w D Q choose hP hD hChoice

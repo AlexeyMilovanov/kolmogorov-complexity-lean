@@ -265,7 +265,7 @@ theorem symbolic_setDimensions_eq_entropies_upper {α : Type*} [Countable α]
   by_cases hZ : Z = ∅
   · rw [hZ, upperPressure_empty, metricPackingDimension_empty, EReal.toENNReal_bot,
       ENNReal.zero_div]
-  · have hZ_nonempty := Set.nonempty_iff_ne_empty.mpr hZ
+  · have hZ_nonempty := Set.ne_empty_iff_nonempty.mp hZ
     let : Nonempty α := ⟨hZ_nonempty.some 0⟩
     obtain ⟨P⟩ := nonempty_presentation_of_dist_eq_pow_firstDiff hβ hβ₁ hd
     have hp := congrArg EReal.toENNReal

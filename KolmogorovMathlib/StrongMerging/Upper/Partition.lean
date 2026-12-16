@@ -790,7 +790,7 @@ theorem partition_core (V : Map) (hV : isOptimalConditional V) :
 
 end Partition
 
-open Partition in
+open _root_.Kolmogorov.StrongMerging.Upper.Partition in
 /-- **The uniform partition version with a fixed rule (blueprint H08, `UpperHierarchyPartition`;
 `cor:partition`).**  The frozen statement `exists_partition_selector_tradeoff` of
 `StrongMerging.StatementsExtra`, verbatim.  The partition cell is `partModel c₂ ρ p_A p_B e`, the

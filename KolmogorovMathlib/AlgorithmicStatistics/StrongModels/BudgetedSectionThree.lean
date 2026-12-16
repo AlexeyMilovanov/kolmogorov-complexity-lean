@@ -471,7 +471,7 @@ private theorem deficiencyLe_codedUniformOn_of_soi (U : Map) (hU : IsOptimalPref
   have h2_pow : (2 : ℝ≥0∞) ^ j ≤ (2 : ℝ≥0∞) ^ (delta + c_soi) * (2 : ℝ≥0∞) ^
       (KP U x (codedUniformOn A hA).code).toNat := by
     rw [← pow_add]
-    apply pow_le_pow_right' (by norm_num)
+    apply pow_le_pow_right (by norm_num)
     omega
   have h4_inv :
       ((2 : ℝ≥0∞) ^ (delta + c_soi) * (2 : ℝ≥0∞) ^ (KP U x (codedUniformOn A hA).code).toNat)⁻¹ =

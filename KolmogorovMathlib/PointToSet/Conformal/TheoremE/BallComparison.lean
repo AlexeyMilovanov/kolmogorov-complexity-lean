@@ -25,8 +25,8 @@ private lemma conformalDistortion_eq_zero_of_doubling (C : UniformConformalData 
     conformalDistortion C δ = 0 := by
   apply le_antisymm _ zero_le
   refine iSup_le fun p ↦ iSup_le fun hp ↦ ?_
-  have hd := C.distance_eq p.1.1 p.1.2 p.2
-  have hd₂ : dist (C.T p.1.1) (C.T p.1.2) = 2 * dist p.1.1 p.1.2 := by
+  have hd := C.distance_eq p.val.1 p.val.2 p.property
+  have hd₂ : dist (C.T p.val.1) (C.T p.val.2) = 2 * dist p.val.1 p.val.2 := by
     rw [hT, hT, Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos zero_lt_two]
   rw [hd₂] at hd
   have hpow : (2 : ℝ) ^ C.ζ p = 2 := mul_right_cancel₀ hp.1.ne' hd.symm
@@ -141,7 +141,7 @@ private noncomputable def discreteConformalData (v : ℕ → ℝ) :
   uniformContinuous_T := DiscreteUniformity.uniformContinuous ℕ _
   ζ := fun p ↦ v p.val.1
   uniformContinuous_ζ := (DiscreteUniformity.uniformContinuous ℕ v).comp
-    (uniformContinuous_fst.comp uniformContinuous_subtype_val)
+    (uniformContinuous_fst.comp uniformContinuous_subtypeVal)
   distance_eq := by
     intro x y h
     have hxy : x = y := by

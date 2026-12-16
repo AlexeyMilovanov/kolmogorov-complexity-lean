@@ -36,7 +36,7 @@ theorem exp_tonelli_sum (P : Measure CantorSeq) [IsProbabilityMeasure P]
 private def bitStringEquivLengthSigma :
     BitString ≃ Σ n : ℕ, {x : BitString // x ∈ levelFinset n} where
   toFun x := ⟨x.length, ⟨x, mem_levelFinset.mpr rfl⟩⟩
-  invFun p := p.2.1
+  invFun p := p.2.val
   left_inv x := rfl
   right_inv p := by
     rcases p with ⟨n, x, hx⟩

@@ -193,7 +193,7 @@ lemma lookup_liftSubtreeAssoc_root {β : Type} (i : ℕ) (l : List (GacsDayNode 
   | cons p t ih =>
     obtain ⟨n, a⟩ := p
     have h2 : (([] : GacsDayNode) == (i :: n)) = false := by simp
-    simpa [liftSubtreeAssoc, List.lookup, h2] using ih
+    simp [liftSubtreeAssoc, List.lookup, h2]
 
 /-- Assemble the moves of the sons `0, …, n - 1` into a single move on the tree
 (the root itself carries no entry). -/

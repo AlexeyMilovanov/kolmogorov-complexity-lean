@@ -176,7 +176,7 @@ theorem upperBSUniformNetCharacterization (P : Presentation X) (T : X → X)
     have hI : Nonempty I := ⟨⟨0, ⟨1, le_rfl⟩, ⟨1, by norm_num⟩⟩⟩
     obtain ⟨e, he⟩ := @exists_surjective_nat I hI inferInstance
     let C : ℕ → Set X := fun j ↦ Y (e j).1 ∩
-      positiveAveragePiece T u Z (e j).2.1.1 (e j).2.2.1
+      positiveAveragePiece T u Z (e j).2.1.val (e j).2.2.val
     refine ⟨C, ?_, ?_⟩
     · intro x hx
       obtain ⟨k, hk⟩ := Set.mem_iUnion.mp (hY hx)
@@ -192,7 +192,7 @@ theorem upperBSUniformNetCharacterization (P : Presentation X) (T : X → X)
       exact ⟨hk, hxpiece⟩
     · intro j
       apply bsPartitionSum_tendsto_zero_of_capacity_lt T u Z (C j)
-        (e j).2.1.1 (e j).2.2.1 (e j).2.2.2
+        (e j).2.1.val (e j).2.2.val (e j).2.2.property
         Set.inter_subset_right s (dyadicRadius (q p))
       exact (upperBSDimension_mono_capacity T u (dyadicRadius (q p))
         Set.inter_subset_left).trans_lt (hcap (e j).1)

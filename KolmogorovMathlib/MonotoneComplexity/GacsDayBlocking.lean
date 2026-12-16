@@ -124,7 +124,7 @@ theorem card_mul_le_allocationMass_of_blocks {A : Allocation} {m : ℕ} (S : Fin
     _ ≤ ∑ P ∈ S, uniformMeasure (cantorCylinder P) := by
         refine Finset.sum_le_sum (fun P hP => ?_)
         rw [uniformMeasure_cantorCylinder]
-        exact pow_le_pow_right_of_le_one' hhalf (hlen P hP)
+        exact pow_le_pow_right_of_le_one hhalf (hlen P hP)
     _ = uniformMeasure (⋃ P ∈ S, cantorCylinder P) := hunion
     _ ≤ allocationMass A := hle
 

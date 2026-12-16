@@ -215,14 +215,14 @@ theorem exists_dense_hamming_center_shell (n : ℕ) (z : BitString) (r_c a : ℕ
     fun t => (hammingSphere n (center t) r_c).filter (fun y => y ∈ hammingSphere n z a)
   have hx_len : ∀ p : {x // x ∈ R}, (p : BitString).length = n := by
     intro p
-    exact (mem_stringsOfLength n p.1).mp (Finset.mem_filter.mp p.2).1
+    exact (mem_stringsOfLength n p.val).mp (Finset.mem_filter.mp p.property).1
   have hx_dist : ∀ p : {x // x ∈ R}, hammingDist z (p : BitString) = r_c := by
     intro p
-    exact (Finset.mem_filter.mp p.2).2
+    exact (Finset.mem_filter.mp p.property).2
   have hhit : ∀ p : {x // x ∈ R},
       ∃ t ≤ n, hammingDist z (flipPositions n (p : BitString) (Finset.range t)) = a := by
     intro p
-    exact prefix_flip_path_hits n z p.1 r_c a hz (hx_len p) (hx_dist p) ha1 ha2
+    exact prefix_flip_path_hits n z p.val r_c a hz (hx_len p) (hx_dist p) ha1 ha2
   let τ : {x // x ∈ R} → ℕ := fun p => Classical.choose (hhit p)
   have hτ_le : ∀ p : {x // x ∈ R}, τ p ≤ n := by
     intro p
@@ -242,12 +242,12 @@ theorem exists_dense_hamming_center_shell (n : ℕ) (z : BitString) (r_c a : ℕ
     rw [Finset.mem_filter]
     refine ⟨?_, ?_⟩
     · rw [hammingSphere, Finset.mem_filter]
-      refine ⟨(mem_stringsOfLength n (imagePoint p)).mpr (flipPositions_length n p.1
+      refine ⟨(mem_stringsOfLength n (imagePoint p)).mpr (flipPositions_length n p.val
           (Finset.range (τ p))), ?_⟩
-      have hcomm := flipPositions_comm_dist n z p.1 (Finset.range (τ p)) hz (hx_len p)
+      have hcomm := flipPositions_comm_dist n z p.val (Finset.range (τ p)) hz (hx_len p)
       simpa [center, imagePoint, hx_dist p] using hcomm
     · rw [hammingSphere, Finset.mem_filter]
-      exact ⟨(mem_stringsOfLength n (imagePoint p)).mpr (flipPositions_length n p.1
+      exact ⟨(mem_stringsOfLength n (imagePoint p)).mpr (flipPositions_length n p.val
           (Finset.range (τ p))),
         hτ_hit p⟩
   have hinj : Set.InjOn embed (↑R.attach) := by
@@ -256,10 +256,10 @@ theorem exists_dense_hamming_center_shell (n : ℕ) (z : BitString) (r_c a : ℕ
     have ht : τ p = τ q := hpair.1
     have hy : imagePoint p = imagePoint q := eq_of_heq hpair.2
     have hflip :
-        flipPositions n p.1 (Finset.range (τ p)) =
-          flipPositions n q.1 (Finset.range (τ p)) := by
+        flipPositions n p.val (Finset.range (τ p)) =
+          flipPositions n q.val (Finset.range (τ p)) := by
       simpa [imagePoint, ht] using hy
-    exact Subtype.ext (flipPositions_inj n (Finset.range (τ p)) p.1 q.1
+    exact Subtype.ext (flipPositions_inj n (Finset.range (τ p)) p.val q.val
       (hx_len p) (hx_len q) hflip)
   have hR_le_sum : R.card ≤ ∑ t ∈ Finset.range (n + 1), (Y t).card := by
     calc

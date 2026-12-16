@@ -865,7 +865,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_assembly
   let Rp : Fin (2 * M) → KLRule := fun i => R (decide (M ≤ (i : ℕ))) ⟨(i : ℕ) % M, Nat.mod_lt _ hM⟩
   have hidx : ∀ (f : Bool) (j : Fin M), ∃ i : Fin (2 * M), Rp i = R f j := by
     intro f j
-    have hj : (j : ℕ) < M := j.2
+    have hj : (j : ℕ) < M := j.isLt
     cases f
     · refine ⟨⟨(j : ℕ), by omega⟩, ?_⟩
       change R (decide (M ≤ (j : ℕ))) ⟨(j : ℕ) % M, Nat.mod_lt _ hM⟩ = R false j

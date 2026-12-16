@@ -307,7 +307,7 @@ theorem target_of_stable (hI : I.Valid) {s s₁ : ℕ} {pl : Play}
     exact ⟨hem, hval⟩
   · -- A nonempty move would shrink the position.
     exfalso
-    obtain ⟨τ, hτ⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    obtain ⟨τ, hτ⟩ := Finset.ne_empty_iff_nonempty.1 hne
     have hτA : τ ∈ A := (respond_legal _ _ _ _ _).1 hτ
     have h1 : τ ∈ (stateAt I s₁).position I pl.arena s₁ g.board := by
       rw [← hP₀]

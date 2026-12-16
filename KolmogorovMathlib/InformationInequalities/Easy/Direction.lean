@@ -162,8 +162,8 @@ private lemma entropy_iidRows_subtuple_eq {Ω : Type} [Fintype Ω]
     intro i
     have hmaps := listCode_injective he
     have hrow : iidRows X N w i = iidRows X N w' i := by
-      have h := List.map_eq_map_iff.mp hmaps i.val ((Finset.mem_sort _).2 i.2)
-      simp only [W, Y, subtuple, i.2, dite_eq_left] at h
+      have h := List.map_eq_map_iff.mp hmaps i.val ((Finset.mem_sort _).2 i.property)
+      simp only [W, Y, subtuple, i.property, dite_eq_left] at h
       exact h.trans (by rfl)
     have hchunks :
         (List.ofFn fun j => natBitsFixed (iidRowWidth X) (X i.val (w j))) =
@@ -559,8 +559,8 @@ private lemma exists_iidRows_expected_plainK_upper_bound_sub
     have hg : Function.Injective g := by
       intro F F' hFF
       funext i
-      have h := List.map_inj_left.1 hFF i.val ((Finset.mem_sort _).2 i.2)
-      simpa [i.2] using h
+      have h := List.map_inj_left.1 hFF i.val ((Finset.mem_sort _).2 i.property)
+      simpa [i.property] using h
     have hY : Y = g ∘ subtuple X I := by
       funext ω
       refine List.map_congr_left fun i hi => ?_

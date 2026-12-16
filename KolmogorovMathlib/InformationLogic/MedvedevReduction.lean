@@ -58,7 +58,7 @@ private theorem exists_subst_provable_imp_criticalData_tree {m : ℕ} (Φ : PFor
   let W : Type := exists_subst_provable_imp_criticalData_tree_World r0
   have hWfin : Finite W :=
     Finite.of_injective (fun c : W => (c : {c : Finset W0 //
-      exists_subst_provable_imp_criticalData_tree_Ch r0 c}).1)
+      exists_subst_provable_imp_criticalData_tree_Ch r0 c}).val)
       (fun a b h => Subtype.ext h)
   have hLe_refl : ∀ c : Finset W0,
       exists_subst_provable_imp_criticalData_tree_Le c c := fun c =>
@@ -77,17 +77,19 @@ private theorem exists_subst_provable_imp_criticalData_tree {m : ℕ} (Φ : PFor
       exists_subst_provable_imp_criticalData_tree_Le b a → a = b :=
     fun a b h1 h2 => Finset.Subset.antisymm h1.1 h2.1
   let : PartialOrder W :=
-    { le := fun a b => exists_subst_provable_imp_criticalData_tree_Le a.1 b.1
-      le_refl := fun a => hLe_refl a.1
+    { le := fun a b => exists_subst_provable_imp_criticalData_tree_Le a.val b.val
+      le_refl := fun a => hLe_refl a.val
       le_trans := fun a b c h1 h2 => hLe_trans _ _ _ h1 h2
       le_antisymm := fun a b h1 h2 => Subtype.ext (hLe_antisymm _ _ h1 h2) }
   let last : W → W0 := fun c =>
-    Classical.choose (exists_subst_provable_imp_criticalData_tree_exists_last c.2)
-  have hlast_mem : ∀ c : W, last c ∈ c.1 := fun c =>
-    (Classical.choose_spec (exists_subst_provable_imp_criticalData_tree_exists_last c.2)).1
-  have hlast_max : ∀ c : W, ∀ y ∈ c.1, y ≤ last c := fun c =>
-    (Classical.choose_spec (exists_subst_provable_imp_criticalData_tree_exists_last c.2)).2
-  have hlast_unique : ∀ (c : W) (m : W0), m ∈ c.1 → (∀ y ∈ c.1, y ≤ m) → m = last c :=
+    Classical.choose (exists_subst_provable_imp_criticalData_tree_exists_last c.property)
+  have hlast_mem : ∀ c : W, last c ∈ c.val := fun c =>
+    (Classical.choose_spec
+      (exists_subst_provable_imp_criticalData_tree_exists_last c.property)).1
+  have hlast_max : ∀ c : W, ∀ y ∈ c.val, y ≤ last c := fun c =>
+    (Classical.choose_spec
+      (exists_subst_provable_imp_criticalData_tree_exists_last c.property)).2
+  have hlast_unique : ∀ (c : W) (m : W0), m ∈ c.val → (∀ y ∈ c.val, y ≤ m) → m = last c :=
     fun c m hm hmax => le_antisymm (hlast_max c m hm) (hmax _ (hlast_mem c))
   have hlast_mono : ∀ a b : W, a ≤ b → last a ≤ last b :=
     fun a b h => hlast_max b _ (h.1 (hlast_mem a))
@@ -111,15 +113,15 @@ private theorem exists_subst_provable_imp_criticalData_tree {m : ℕ} (Φ : PFor
         · subst heq
           exact (ihB c).1 (h c le_rfl ((ihA c).2 hA))
         · have hlt : last c < w' := lt_of_le_of_ne hw' (Ne.symm heq)
-          have hch : exists_subst_provable_imp_criticalData_tree_Ch r0 (insert w' c.1) := by
-            refine ⟨Finset.mem_insert_of_mem c.2.1, fun x hx y hy => ?_⟩
+          have hch : exists_subst_provable_imp_criticalData_tree_Ch r0 (insert w' c.val) := by
+            refine ⟨Finset.mem_insert_of_mem c.property.1, fun x hx y hy => ?_⟩
             rw [Finset.mem_insert] at hx hy
             rcases hx with rfl | hx <;> rcases hy with rfl | hy
             · exact Or.inl le_rfl
             · exact Or.inr ((hlast_max c y hy).trans hw')
             · exact Or.inl ((hlast_max c x hx).trans hw')
-            · exact c.2.2 x hx y hy
-          let c' : W := ⟨insert w' c.1, hch⟩
+            · exact c.property.2 x hx y hy
+          let c' : W := ⟨insert w' c.val, hch⟩
           have hcc' : c ≤ c' := by
             refine ⟨Finset.subset_insert _ _, fun x hx hxn y hy => ?_⟩
             rw [Finset.mem_insert] at hx
@@ -139,16 +141,16 @@ private theorem exists_subst_provable_imp_criticalData_tree {m : ℕ} (Φ : PFor
   refine ⟨W, hWfin, inferInstance, ⟨{r0}, hroot⟩, V, ?_, hVm, ?_, ?_⟩
   · intro w
     refine ⟨fun x hx => ?_, fun x hx hxn y hy => ?_⟩
-    · rw [Finset.mem_singleton] at hx; subst hx; exact w.2.1
+    · rw [Finset.mem_singleton] at hx; subst hx; exact w.property.1
     · rw [Finset.mem_singleton] at hy; subst hy; exact hr0 x
   · intro a b w ha hb
-    by_cases hab : a.1 ⊆ b.1
+    by_cases hab : a.val ⊆ b.val
     · left
       refine ⟨hab, fun x hx hxn y hy => ?_⟩
       exact ha.2 x (hb.1 hx) hxn y hy
     · right
       obtain ⟨x, hxa, hxb⟩ := Finset.not_subset.1 hab
-      have hba : b.1 ⊆ a.1 := by
+      have hba : b.val ⊆ a.val := by
         intro z hz
         by_contra hza
         have h1 := ha.2 z (hb.1 hz) hza x hxa

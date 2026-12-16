@@ -784,7 +784,7 @@ theorem pendingHitL_eq (I : Input) {rsL : ReqStateL} {rs : ReqState}
     (h : TracksReq rsL rs) (t : ℕ) : pendingHitL I rsL t = pendingHit I rs t := by
   apply Bool.eq_iff_iff.mpr
   simp [pendingHitL, pendingHit, boardOfL, boardOf, Arena.board, h.tables, h.lastVisit,
-    Finset.nonempty_iff_ne_empty,
+    ← Finset.ne_empty_iff_nonempty,
     Finset.filter_eq_empty_iff]
 
 /-- Erasing accounting does not change the reset test. -/

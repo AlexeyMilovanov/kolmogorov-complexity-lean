@@ -461,7 +461,7 @@ theorem not_isMartinLofRandomReal_of_ratioTendstoZero {m : ℕ → ℝ≥0∞}
         ≤ ∑' i : ({i : ℕ |
               ENNReal.ofReal ((r i : ℝ)) < ENNReal.ofReal ((ε : ℝ) / 2) * m i} : Set ℕ),
             ENNReal.ofReal ((ε : ℝ) / 2) * m (i : ℕ) :=
-          tsum_le_tsum (fun i => le_of_lt i.2)
+          tsum_le_tsum (fun i => le_of_lt i.property)
       _ ≤ ∑' i : ℕ, ENNReal.ofReal ((ε : ℝ) / 2) * m i :=
           tsum_comp_le_tsum_of_injective Subtype.val_injective
             (fun i : ℕ => ENNReal.ofReal ((ε : ℝ) / 2) * m i)

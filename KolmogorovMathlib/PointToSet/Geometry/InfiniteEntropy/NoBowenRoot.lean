@@ -39,7 +39,7 @@ private lemma outerMeasure_inter_le_of_ediam_eq_zero [MetricSpace (ℕ → ℕ)]
     have hz : μ ∅ = 0 := μ.empty
     rw [hz]
     exact zero_le
-  · obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hV
+  · obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hV
     have hV_sub : V ⊆ {x} := by
       intro y hy
       have h_dist : edist y x = 0 := by

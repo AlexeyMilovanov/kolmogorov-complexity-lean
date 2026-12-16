@@ -320,7 +320,7 @@ theorem not_isCode_zero : isCode 0 = false := by
 
 /-- The least structural code is `1`. -/
 theorem coe_bot_eq_one : ((⊥ : Set.range ratCode) : ℕ) = 1 := by
-  have h1 : ((⊥ : Set.range ratCode) : ℕ) ∈ Set.range ratCode := (⊥ : Set.range ratCode).2
+  have h1 : ((⊥ : Set.range ratCode) : ℕ) ∈ Set.range ratCode := (⊥ : Set.range ratCode).property
   have hone : (1 : ℕ) ∈ Set.range ratCode := (mem_range_ratCode_iff 1).2 isCode_one
   have hle : ((⊥ : Set.range ratCode) : ℕ) ≤ 1 :=
     Subtype.coe_le_coe.2 (bot_le (a := (⟨1, hone⟩ : Set.range ratCode)))
@@ -338,7 +338,7 @@ theorem coe_succ_eq_nextCode (x : Set.range ratCode) :
   obtain ⟨hlt, hcode, hmin⟩ := nextCode_spec (x : ℕ)
   have h1 : (x : ℕ) < ((Nat.Subtype.succ x : Set.range ratCode) : ℕ) := Nat.Subtype.lt_succ_self x
   have h2 : isCode ((Nat.Subtype.succ x : Set.range ratCode) : ℕ) = true :=
-    (mem_range_ratCode_iff _).1 (Nat.Subtype.succ x).2
+    (mem_range_ratCode_iff _).1 (Nat.Subtype.succ x).property
   have hmem : nextCode (x : ℕ) ∈ Set.range ratCode := (mem_range_ratCode_iff _).2 hcode
   have h3 : ((Nat.Subtype.succ x : Set.range ratCode) : ℕ) ≤ nextCode (x : ℕ) :=
     Subtype.coe_le_coe.2 (Nat.Subtype.succ_le_of_lt

@@ -270,7 +270,7 @@ theorem univStopProb_eq_tsum_stoppingMachine (z : BitString) :
     univStopProb z = ∑' e, (2 : ℝ≥0∞)⁻¹ ^ (e + 1) * stopProb (stoppingMachine e) z := by
   let f : (Σ e, {q : BitString // Witness (stoppingMachine e) z q}) →
       {p : BitString // Witness univStopping z p} := fun s =>
-    ⟨natCode s.1 ++ s.2, (witness_univStopping_iff z _).mpr ⟨s.1, s.2, rfl, s.2.2⟩⟩
+    ⟨natCode s.1 ++ s.2, (witness_univStopping_iff z _).mpr ⟨s.1, s.2, rfl, s.2.property⟩⟩
   have hf : Function.Bijective f := by
     constructor
     · rintro ⟨e, q, hq⟩ ⟨e', q', hq'⟩ hs

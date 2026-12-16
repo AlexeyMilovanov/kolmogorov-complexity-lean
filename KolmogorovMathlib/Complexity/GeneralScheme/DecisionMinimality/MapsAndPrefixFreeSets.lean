@@ -242,9 +242,9 @@ theorem encard_lt_two_pow_of_isPrefixFree_KROf_lt (M : DecisionDecompressor)
     {S : Set BitString} (hS : IsPrefixFree S) (n : ℕ) (h : ∀ x ∈ S, KROf M x < n) :
     S.encard < 2 ^ n := by
   classical
-  have hex : ∀ x : S, ∃ p : BitString, M.rel p x.1 ∧ p.length < n := by
+  have hex : ∀ x : S, ∃ p : BitString, M.rel p x.val ∧ p.length < n := by
     intro x
-    have hx := h x.1 x.2
+    have hx := h x.val x.property
     simp only [KROf, modeComplexity, sInf_lt_iff, Set.mem_ofPred_eq] at hx
     obtain ⟨l, ⟨p, hp, rfl⟩, hl⟩ := hx
     exact ⟨p, hp, by exact_mod_cast hl⟩
@@ -252,10 +252,10 @@ theorem encard_lt_two_pow_of_isPrefixFree_KROf_lt (M : DecisionDecompressor)
   have hinj : Set.InjOn (fun x : S => f x) Set.univ := by
     intro x _ y _ hxy
     have hc := M.regular (hf1 x) (hf1 y) (by simpa [StrRel.Holds] using hxy)
-    have : x.1 = y.1 := by
+    have : x.val = y.val := by
       rcases hc with hc | hc
-      · exact hS x.2 y.2 hc
-      · exact (hS y.2 x.2 hc).symm
+      · exact hS x.property y.property hc
+      · exact (hS y.property x.property hc).symm
     exact Subtype.ext this
   have h1 : (Set.univ : Set S).encard ≤ ({p : BitString | p.length < n} : Set BitString).encard :=
       by

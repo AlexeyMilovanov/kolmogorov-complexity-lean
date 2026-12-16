@@ -436,7 +436,7 @@ theorem lowerBSMass_antitone_radius_dimension (T : X → X) (u : X → ℝ) (Z :
   intro r₁ hr₁ r₂ hr₂ h
   unfold lowerBSDimensionAt
   refine iInf_mono fun s ↦ iInf_mono fun hs ↦ iInf_mono' fun h₀ ↦ ⟨?_, le_rfl⟩
-  exact le_zero_iff.1
+  exact nonpos_iff_eq_zero.1
     ((lowerBSMass_antitone_radius_limit T u Z s hs hr₁ hr₂ h).trans_eq h₀)
 
 /-- The cutoff supremum is the increasing limit of lower masses.

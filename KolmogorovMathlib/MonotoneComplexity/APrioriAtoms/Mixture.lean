@@ -192,13 +192,13 @@ private theorem tsum_decode₂_elim {ι : Type} [Encodable ι] (F : ι → ℝ�
           exact hn ⟨i, Encodable.mem_decode₂.mp hi⟩
         simp [hnone]
     _ = ∑' j : Set.range (@Encodable.encode ι _),
-        (Encodable.decode₂ ι j.1).elim 0 F :=
+        (Encodable.decode₂ ι j.val).elim 0 F :=
       (tsum_subtype (Set.range (@Encodable.encode ι _))
         (fun n => (Encodable.decode₂ ι n).elim 0 F)).symm
     _ = ∑' j : Set.range (@Encodable.encode ι _), F (e.symm j) := by
       refine tsum_congr fun j => ?_
-      have henc : Encodable.encode (e.symm j) = j.1 := by
-        change (e (e.symm j)).1 = j.1
+      have henc : Encodable.encode (e.symm j) = j.val := by
+        change (e (e.symm j)).val = j.val
         exact congr_arg Subtype.val (e.apply_symm_apply j)
       rw [Encodable.decode₂_eq_some.mpr henc]
       rfl

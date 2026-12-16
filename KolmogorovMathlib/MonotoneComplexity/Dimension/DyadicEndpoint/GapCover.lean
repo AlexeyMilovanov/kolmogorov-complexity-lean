@@ -106,14 +106,14 @@ lemma tsum_cantorMass_le_volume_of_antichain (μ : Measure CantorSeq) [IsProbabi
     refine hyz ?_
     rcases prefix_or_prefix_of_mem_treeIco (isContinuousTreeSemimeasure_cantorMass μ) hry hrz
       with h | h
-    · exact Subtype.ext (hanti _ y.2 _ z.2 h)
-    · exact Subtype.ext (hanti _ z.2 _ y.2 h).symm
+    · exact Subtype.ext (hanti _ y.property _ z.property h)
+    · exact Subtype.ext (hanti _ z.property _ y.property h).symm
   calc ∑' x : T, cantorMass μ (x : BitString)
       = ∑' x : T, volume (treeIco (cantorMass μ) (x : BitString)) :=
         tsum_congr fun x => (volume_treeIco_cantorMass μ _).symm
     _ = volume (⋃ x : T, treeIco (cantorMass μ) (x : BitString)) :=
         (measure_iUnion hdisj fun _ => measurableSet_Ico).symm
-    _ ≤ volume A := measure_mono (Set.iUnion_subset fun x => hsub x x.2)
+    _ ≤ volume A := measure_mono (Set.iUnion_subset fun x => hsub x x.property)
 
 /-- The total mass of a prefix-free family of strings whose intervals lie in a
 fixed window is at most the length of the window. -/

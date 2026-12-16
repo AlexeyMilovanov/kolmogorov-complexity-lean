@@ -467,7 +467,7 @@ theorem plainK_flipBit_le_add_log (U : Map) (hU : isOptimalConditional U) :
     by_cases hK : condK U x y = ⊤
     · rw [hK, top_add]; exact le_top
     · have hne : (candidateLengths U x y).Nonempty := by
-        rw [Set.nonempty_iff_ne_empty]
+        rw [← Set.ne_empty_iff_nonempty]
         intro he
         have : condK U x y = ⊤ := by change sInf (candidateLengths U x y) = ⊤; rw [he, sInf_empty]
         exact hK this

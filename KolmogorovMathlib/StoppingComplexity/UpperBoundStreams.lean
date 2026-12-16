@@ -91,7 +91,7 @@ theorem univStopProb_eq_iSup_univStopProbNum (z : BitString) :
   · rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     choose tW htW using fun p : {p : BitString // Witness univStopping z p} =>
-      (univWitness_iff_exists_univWitnessWithin z p.1).1 p.2
+      (univWitness_iff_exists_univWitnessWithin z p.val).1 p.property
     refine le_iSup_of_le (s.sup fun p => max (tW p) (p : BitString).length) ?_
     calc ∑ p ∈ s, (2 : ℝ≥0∞)⁻¹ ^ (p : BitString).length
         = ∑ p ∈ s.image Subtype.val, (2 : ℝ≥0∞)⁻¹ ^ p.length :=

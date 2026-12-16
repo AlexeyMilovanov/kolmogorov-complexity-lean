@@ -78,7 +78,7 @@ private lemma partitionSum_le_externalCoveringNumber (Z : Set X) {r s : ℝ} (hs
   have : Nonempty {C : Set X // Metric.IsCover s.toNNReal Z C} :=
     ⟨⟨Set.univ, fun z _ ↦ ⟨z, Set.mem_univ z, by simp⟩⟩⟩
   obtain ⟨⟨C, hC⟩, hCmin⟩ := ENat.exists_eq_iInf
-    (fun C : {C : Set X // Metric.IsCover s.toNNReal Z C} ↦ C.1.encard)
+    (fun C : {C : Set X // Metric.IsCover s.toNNReal Z C} ↦ C.val.encard)
   have hcard : Metric.externalCoveringNumber s.toNNReal Z = C.encard := by
     rw [Metric.externalCoveringNumber, iInf_subtype']
     exact hCmin.symm
@@ -222,7 +222,7 @@ private lemma card_le_two_pow_of_oracleNatComplexity_le (A : Set ℕ) (b : ℕ) 
     (sum_le_tsum S).trans (oracle_kraft A)
   have hterm : ∑ i ∈ S, ((2 : ℝ≥0∞)⁻¹) ^ b ≤
       ∑ i ∈ S, ((2 : ℝ≥0∞)⁻¹) ^ oracleNatComplexity A i :=
-    Finset.sum_le_sum fun i hi ↦ pow_le_pow_right_of_le_one' (by norm_num) (hS i hi)
+    Finset.sum_le_sum fun i hi ↦ pow_le_pow_right_of_le_one (by norm_num) (hS i hi)
   rw [Finset.sum_const, nsmul_eq_mul] at hterm
   have hcard : (S.card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ b)⁻¹ ≤ 1 := by
     rw [ENNReal.inv_pow]

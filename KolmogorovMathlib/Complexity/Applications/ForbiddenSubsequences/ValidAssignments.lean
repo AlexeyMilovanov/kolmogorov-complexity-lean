@@ -31,7 +31,7 @@ namespace Kolmogorov.Applications
 def IsValidAssignment (R : Set Restriction) (I : Finset ℕ) (a : I → Bool) : Prop :=
   ∀ r ∈ R, ∀ h : r.indices ⊆ I,
     (r.indices.sort (· ≤ ·)).attach.map (fun i =>
-      a ⟨i.1, h ((Finset.mem_sort (· ≤ ·)).1 i.2)⟩) ≠ r.values
+      a ⟨i.val, h ((Finset.mem_sort (· ≤ ·)).1 i.property)⟩) ≠ r.values
 
 open Classical in
 /-- **SUV p. 250.**  The number `c(I)` of valid partial assignments on `I`.  One has `c(∅) = 1`
@@ -83,12 +83,12 @@ private def exists_threshold_validCount_lost_bound_tot (J : Finset ℕ) (a : J �
 /-- The extension of an assignment on `I` by the value `b` at `i`. -/
 private def exists_threshold_validCount_lost_bound_ext {I : Finset ℕ} (i : ℕ)
     (a : I → Bool) (b : Bool) : ↥(insert i I) → Bool :=
-  fun j => if h : j.1 ∈ I then a ⟨j.1, h⟩ else b
+  fun j => if h : j.val ∈ I then a ⟨j.val, h⟩ else b
 
 /-- The restriction of an assignment to a subset. -/
 private def exists_threshold_validCount_lost_bound_res {I J : Finset ℕ} (h : J ⊆ I)
     (a : I → Bool) : J → Bool :=
-  fun j => a ⟨j.1, h j.2⟩
+  fun j => a ⟨j.val, h j.property⟩
 
 private lemma exists_threshold_validCount_lost_bound_tot_ext {I : Finset ℕ} {i : ℕ}
     (hi : i ∉ I) (a : I → Bool) (b : Bool) :
@@ -113,7 +113,7 @@ private lemma exists_threshold_validCount_lost_bound_valid_iff {R : Set Restrict
           r.values := by
   have key : ∀ (r : Restriction) (h : r.indices ⊆ J),
       (r.indices.sort (· ≤ ·)).attach.map (fun i =>
-        a ⟨i.1, h ((Finset.mem_sort (· ≤ ·)).1 i.2)⟩) =
+        a ⟨i.val, h ((Finset.mem_sort (· ≤ ·)).1 i.property)⟩) =
         restrictBits (exists_threshold_validCount_lost_bound_tot J a) r.indices := by
     intro r h
     unfold restrictBits
@@ -122,7 +122,7 @@ private lemma exists_threshold_validCount_lost_bound_valid_iff {R : Set Restrict
     apply List.map_congr_left
     intro x _
     simp [exists_threshold_validCount_lost_bound_tot,
-      h ((Finset.mem_sort (· ≤ ·)).1 x.2)]
+      h ((Finset.mem_sort (· ≤ ·)).1 x.property)]
   unfold IsValidAssignment
   constructor
   · intro h r hr hrJ
@@ -723,8 +723,8 @@ private theorem exists_filling_avoiding_rectangles_isBounded {α : ℝ}
       rw [hp, ← hq, Equiv.symm_apply_apply]
     have h1 : p.1 = r.x + q.1 := by rw [hpq]
     have h2 : p.2 = r.y + q.2 := by rw [hpq]
-    have q1 := q.1.2
-    have q2 := q.2.2
+    have q1 := q.1.isLt
+    have q2 := q.2.isLt
     refine Set.mem_biUnion (x := r) ?_ ⟨s, hs, rfl⟩
     refine ⟨hsz, by omega, by omega, by omega, by omega⟩
   have hfinU : (⋃ r ∈ Rc, exists_filling_avoiding_rectangles_restrictCellRect r '' forbidden

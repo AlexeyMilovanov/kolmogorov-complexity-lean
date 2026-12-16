@@ -45,7 +45,7 @@ private def largeCostSlice (P : Presentation X) (T : X → X) (u : X → ℝ)
 private lemma tsum_largeCostSlice_le_nullBSMass (P : Presentation X) (T : X → X) (u : X → ℝ)
     {s : ℝ} {t : ℚ} (hst : s < (t : ℝ)) (E : Set (ℕ × ℕ × ℕ)) (p N : ℕ) {ρ : ℚ} (hρ : 0 < ρ) :
     (∑' a : largeCostSlice P T u E p N ρ,
-      (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.1.2 (P.ι a.1.1))))
+      (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.val.2 (P.ι a.val.1))))
       ≤ nullBSMass P T u s E := by
   classical
   let w : ℕ × ℕ × ℕ → ℝ≥0∞ := fun z ↦ (2 : ℝ≥0∞) ^ (-s * birkhoffSum T u z.2.1 (P.ι z.1))
@@ -159,7 +159,7 @@ private lemma exists_oracleNatComplexity_le (P : Presentation X) (T : X → X) (
     {A : Set ℕ} (hA : IsAdmissible P T (fun _ : Fin 1 ↦ u) A) (t : ℚ)
     {E : Set (ℕ × ℕ × ℕ)} (hRE : IsREIn A (· ∈ E)) (p N : ℕ) (ρ : ℚ)
     (hmass : (∑' a : largeCostSlice P T u E p N ρ,
-      (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.1.2 (P.ι a.1.1)))) < ⊤) :
+      (2 : ℝ≥0∞) ^ (-((t : ℝ) * birkhoffSum T u a.val.2 (P.ι a.val.1)))) < ⊤) :
     ∃ c : ℝ, ∀ i n, (i, n, p) ∈ E → N ≤ n → (ρ : ℝ) * n / 2 < birkhoffSum T u n (P.ι i) →
       (oracleNatComplexity A i : ℝ) ≤ (t : ℝ) * birkhoffSum T u n (P.ι i) + c := by
   let v : ℕ × ℕ → ℝ := fun a ↦ birkhoffSum T u a.2 (P.ι a.1)

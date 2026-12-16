@@ -111,14 +111,14 @@ private lemma exists_section_power_high_complexity (D : Map)
     simpa [S, maxSection] using hp.symm
   have hS : S.Nonempty := Finset.card_pos.1 (lt_of_lt_of_le (by omega) (hcardS ▸ hmax))
   have hwitness : ∀ s : {s // s ∈ S},
-      ∃ a ∈ A.filter fun a => restrictTo I₀ a = p, restrictTo J₀ a = s.1 := by
+      ∃ a ∈ A.filter fun a => restrictTo I₀ a = p, restrictTo J₀ a = s.val := by
     intro s
     apply Finset.mem_image.mp
     simpa only [S, sectionOver] using s.property
   let lift : {s // s ∈ S} → (∀ i, Y i) := fun s => (hwitness s).choose
   have hlift (s : {s // s ∈ S}) :
       lift s ∈ A.filter (fun a => restrictTo I₀ a = p) ∧
-        restrictTo J₀ (lift s) = s.1 := by
+        restrictTo J₀ (lift s) = s.val := by
     exact (hwitness s).choose_spec
   have hsymbol (i : Fin n) :
       Function.Injective (@finiteSymbolCode (Y i) (inferInstance)) := by
@@ -156,10 +156,10 @@ private lemma exists_section_power_high_complexity (D : Map)
     have hout := listCode_injective hvu
     have hrestrict : restrictTo J₀ (lift (v t)) = restrictTo J₀ (lift (u t)) := by
       funext j
-      have hrow := List.map_inj_left.mp hout j.1 ((Finset.mem_sort _).2 j.2)
+      have hrow := List.map_inj_left.mp hout j.val ((Finset.mem_sort _).2 j.property)
       have htimes := listCode_injective hrow
       have hcode := congrFun (List.ofFn_injective htimes) t
-      exact hsymbol j.1 hcode
+      exact hsymbol j.val hcode
     exact (hlift (v t)).2.symm.trans (hrestrict.trans (hlift (u t)).2)
   let q := Nat.log 2 (S.card ^ N)
   have hex : ∃ v : Fin N → {s // s ∈ S},
@@ -587,7 +587,7 @@ private lemma exists_section_power_condK_upper_bound (D : Map)
         restrictTo I a.val = restrictTo I b.val := by
       intro a b hab
       funext i
-      have hh := List.map_inj_left.1 hab i.val ((Finset.mem_sort _).2 i.2)
+      have hh := List.map_inj_left.1 hab i.val ((Finset.mem_sort _).2 i.property)
       exact finiteSymbolCode_injective hh
     let M := maxSection A J I
     have hM : 0 < M := lt_of_le_of_lt (Nat.zero_le _)

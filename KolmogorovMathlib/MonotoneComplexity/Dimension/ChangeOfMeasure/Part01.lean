@@ -680,16 +680,16 @@ theorem exists_const_forall_exists_deficiency_le {μ ν : Measure CantorSeq}
       refine hC u _ ?_ ?_
       · intro w hw
         obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hw
-        exact x.2.1
+        exact x.property.1
       · intro w hw w' hw' hpre
         obtain ⟨x, -, rfl⟩ := Finset.mem_image.1 hw
         obtain ⟨x', -, rfl⟩ := Finset.mem_image.1 hw'
-        exact minimalPrefixElements_antichain S _ x.2 _ x'.2 hpre
+        exact minimalPrefixElements_antichain S _ x.property _ x'.property hpre
     have hstep : ∀ w : minimalPrefixElements S,
         (2 : ℝ≥0∞) ^ n * universalContinuousSemimeasure u * cantorMass μ (w : BitString)
           ≤ cantorMass ν u * universalContinuousSemimeasure (w : BitString) := by
       intro w
-      exact le_of_lt (hcon (w : BitString) w.2.1)
+      exact le_of_lt (hcon (w : BitString) w.property.1)
     have hchain : (2 : ℝ≥0∞) ^ n * universalContinuousSemimeasure u * cantorMass ν u
         < cantorMass ν u * ((2 : ℝ≥0∞) ^ n * universalContinuousSemimeasure u) := by
       calc (2 : ℝ≥0∞) ^ n * universalContinuousSemimeasure u * cantorMass ν u

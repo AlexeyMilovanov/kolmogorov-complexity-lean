@@ -134,7 +134,7 @@ theorem levelSet_randomness_deficiency_le_gate (U : Map) (hU : IsOptimalPrefixCo
       _ ≤ (2 : ℝ≥0∞) ^ (beta + C + 2) * A.mass x := by
         have h_exp : beta + C + 1 ≤ beta + C + 2 := by omega
         have h_pow : (2 : ℝ≥0∞) ^ (beta + C + 1) ≤ (2 : ℝ≥0∞) ^ (beta + C + 2) :=
-          pow_le_pow_right' (by norm_num : (1 : ℝ≥0∞) ≤ 2) h_exp
+          pow_le_pow_right (by norm_num : (1 : ℝ≥0∞) ≤ 2) h_exp
         gcongr
   · unfold logSlack
     have h1 : 2 ≤ c_rem + c_map + cNat + 2 := by omega
@@ -359,7 +359,7 @@ private theorem uniform_deficiency_le_delta_add_soi (U : Map) (hU : IsOptimalPre
   have h2_pow : (2 : ℝ≥0∞) ^ j ≤ (2 : ℝ≥0∞) ^ (delta + c_soi) * (2 : ℝ≥0∞) ^
       (KP U x (codedUniformOn A hA).code).toNat := by
     rw [← pow_add]
-    apply pow_le_pow_right' (by norm_num)
+    apply pow_le_pow_right (by norm_num)
     omega
   have h3_inv :
       ((2 : ℝ≥0∞) ^ (delta + c_soi) * (2 : ℝ≥0∞) ^ (KP U x (codedUniformOn A hA).code).toNat)⁻¹ ≤

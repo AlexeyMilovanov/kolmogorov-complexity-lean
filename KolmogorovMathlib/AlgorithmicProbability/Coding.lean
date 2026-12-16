@@ -73,7 +73,7 @@ theorem complexityWeight_le_one (n : ENat) : complexityWeight n ≤ 1 := by
   | top => rw [complexityWeight_top]; exact bot_le
   | coe k =>
       rw [complexityWeight_coe]
-      exact pow_le_one' (ENNReal.inv_le_one.mpr one_le_two) k
+      exact pow_le_one (ENNReal.inv_le_one.mpr one_le_two) k
 
 /-- **Additivity in the exponent.** Adding a finite cost `c` to a complexity
 `n : ENat` multiplies the weight by `2^{-c}`. This is the algebraic core that
@@ -99,7 +99,7 @@ theorem complexityWeight_le_of_le {a b : ENat} (h : a ≤ b) :
       | top => simp at h
       | coe k =>
           rw [complexityWeight_coe, complexityWeight_coe]
-          exact pow_le_pow_right_of_le_one'
+          exact pow_le_pow_right_of_le_one
             (ENNReal.inv_le_one.mpr one_le_two) (by exact_mod_cast h)
 
 /-- **Antitonicity**, packaged as `Antitone`: longer programs (larger `KP`) carry
@@ -136,7 +136,7 @@ theorem inv_two_pow_strictAnti {a b : ℕ} (hab : a < b) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hab
   have hsurplus : (2 : ℝ≥0∞)⁻¹ ^ (k + 1) < 1 :=
     lt_of_le_of_lt
-      (pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two) (Nat.le_add_left 1 k))
+      (pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two) (Nat.le_add_left 1 k))
       (by rw [pow_one]; exact ENNReal.inv_lt_one.mpr ENNReal.one_lt_two)
   have hmul : (2 : ℝ≥0∞)⁻¹ ^ (k + 1) * (2 : ℝ≥0∞)⁻¹ ^ a
       < 1 * (2 : ℝ≥0∞)⁻¹ ^ a :=
@@ -150,7 +150,7 @@ theorem inv_two_pow_strictAnti {a b : ℕ} (hab : a < b) :
     _ < (2 : ℝ≥0∞)⁻¹ ^ a := hmul
 
 /-- A `≤` between two inverse-two powers reverses to a `≤` between the exponents.
-The strict companion of `pow_le_pow_right_of_le_one'`. -/
+The strict companion of `pow_le_pow_right_of_le_one`. -/
 theorem inv_two_pow_exponent_le {a b : ℕ}
     (h : (2 : ℝ≥0∞)⁻¹ ^ a ≤ (2 : ℝ≥0∞)⁻¹ ^ b) : b ≤ a := by
   by_contra hlt

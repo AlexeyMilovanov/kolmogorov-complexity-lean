@@ -141,12 +141,12 @@ lemma dyadicEnum_spec {approx : ℕ → BitString → ℕ} (q : ℚ) (s : ℕ) (
   · intro hlt
     have h_lst : x ∈ bitStringsOfLength s := by rw [mem_bitStringsOfLength_iff]; exact hx
     rcases List.mem_iff_get.mp h_lst with ⟨k, h_get⟩
-    use Nat.pair s k.1
+    use Nat.pair s k.val
     unfold dyadicEnum
     dsimp only
     rw [Nat.unpair_pair]
-    rw [dite_eq_left k.2]
-    have h_eq : (bitStringsOfLength s).get ⟨k.1, k.2⟩ = x := h_get
+    rw [dite_eq_left k.isLt]
+    have h_eq : (bitStringsOfLength s).get ⟨k.val, k.isLt⟩ = x := h_get
     rw [h_eq]
     rw [ite_eq_left hlt]
   · intro h

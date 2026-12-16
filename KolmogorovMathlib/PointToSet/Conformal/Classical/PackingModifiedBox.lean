@@ -145,9 +145,10 @@ private lemma tsum_one_shell_le_coverCount {Z : Set X} {F : Set (X × ℝ)}
     ∑' _ : shell F n, (1 : ℝ≥0∞) ≤ coverCount Z (dyadicRadius (n + 3)) := by
   rw [coverCount_eq_iInf]
   refine le_iInf₂ fun C hC ↦ ?_
-  exact tsum_one_le_encard_of_separated (c := fun a : shell F n ↦ a.1.1)
-    (fun a ↦ (hF.2.1 a.1 a.2.1).1)
-    (fun a b hab ↦ dyadicRadius_lt_dist_of_mem_shell hF a.2 b.2 fun h ↦ hab (Subtype.ext h))
+  exact tsum_one_le_encard_of_separated (c := fun a : shell F n ↦ a.val.1)
+    (fun a ↦ (hF.2.1 a.val a.property.1).1)
+    (fun a b hab ↦ dyadicRadius_lt_dist_of_mem_shell hF a.property b.property
+      fun h ↦ hab (Subtype.ext h))
     hC.2
 
 /-! ### Zero packing premeasure below the upper box dimension -/
@@ -186,7 +187,7 @@ private lemma tsum_shell_le {Z : Set X} {s t : ℝ} (hts : t < s) (ht : 0 ≤ t)
   calc ∑' a : shell F n, ENNReal.ofReal (2 * a.val.2) ^ s
       ≤ ∑' _ : shell F n, ENNReal.ofReal (2 * dyadicRadius n) ^ s :=
         tsum_le_tsum fun a ↦ ENNReal.rpow_le_rpow
-          (ENNReal.ofReal_le_ofReal (by linarith [a.2.2.2])) hs
+          (ENNReal.ofReal_le_ofReal (by linarith [a.property.2.2])) hs
     _ = (∑' _ : shell F n, (1 : ℝ≥0∞)) * ENNReal.ofReal (2 * dyadicRadius n) ^ s := by
         simp only [ENNReal.tsum_set_const, mul_one]
     _ ≤ ENNReal.ofReal (2 ^ (t * (n + 3))) * ENNReal.ofReal (2 * dyadicRadius n) ^ s := by
@@ -258,7 +259,8 @@ private lemma exists_pos_cutoff_of_premeasure_lt_top {Z : Set X} {s : ℝ}
   exact ⟨δ, hpos, hC⟩
 
 private lemma bowenDist_id_one (x y : X) : bowenDist id 1 x y = dist x y := by
-  simp [bowenDist, Finset.sup_singleton]
+  simp only [bowenDist, Finset.range_one, Finset.sup_singleton, Function.iterate_zero, id_eq]
+  exact coe_nnDist x y
 
 /-- A countable family of centers in `Z` that is `2r`-separated, with `r ≤ δ`, gives a packing
 by equal balls of radius `r`, so its total mass is at most the packing content. -/

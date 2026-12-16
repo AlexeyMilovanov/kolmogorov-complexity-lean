@@ -169,7 +169,7 @@ theorem exists_optimal_decisionDecompressor : ∃ R : DecisionDecompressor, R.Is
   by_cases hne : {l : ℕ∞ | ∃ p, M.rel p x ∧ l = p.length} = ∅
   · rw [hne, sInf_empty, top_add]
     exact le_top
-  · obtain ⟨p, hp, hpl⟩ := csInf_mem (Set.nonempty_iff_ne_empty.mpr hne)
+  · obtain ⟨p, hp, hpl⟩ := csInf_mem (Set.ne_empty_iff_nonempty.mp hne)
     rw [hpl]
     refine (modeComplexity_le_length (R := R.rel) (p := natCode i ++ p) (x := x)
       (Or.inr ⟨i, p, rfl, (hi p x).mp hp⟩)).trans ?_

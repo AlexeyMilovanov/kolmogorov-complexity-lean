@@ -646,9 +646,9 @@ lemma geomReq_crossed_kraft_perOutput {f : BitString → BitString → ℝ≥0�
             intro x y hxy
             have h_eq : x.val = y.val := by
               linarith [ Nat.sub_add_cancel
-                  ( show L ≤ x.val from by by_contra hc; exact x.2 (ite_eq_right hc) ),
+                  ( show L ≤ x.val from by by_contra hc; exact x.property (ite_eq_right hc) ),
                 Nat.sub_add_cancel
-                  ( show L ≤ y.val from by by_contra hc; exact y.2 (ite_eq_right hc) ) ]
+                  ( show L ≤ y.val from by by_contra hc; exact y.property (ite_eq_right hc) ) ]
             exact Subtype.ext h_eq;
           · exact fun x _ => ⟨⟨x + L, by simp⟩, by simp⟩
           · rintro ⟨x, hx⟩

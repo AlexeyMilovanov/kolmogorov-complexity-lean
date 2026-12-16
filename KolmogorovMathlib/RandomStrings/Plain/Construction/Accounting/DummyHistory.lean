@@ -580,7 +580,7 @@ private lemma find?_filter_of_imp {α : Type} (p q : α → Bool) (L : List α)
     (hpq : ∀ x, p x = true → q x = true) :
     List.find? p (List.filter q L) = List.find? p L := by
   rw [List.find?_filter]
-  apply List.find?_congr
+  refine List.find?_congr rfl ?_
   intro x _
   by_cases hx : p x = true <;> simp_all
 
@@ -800,7 +800,7 @@ lemma activeAt_putPhase_eq (d : ℕ) (state : FighterState) (phase : FighterPhas
   by_cases hl : phase.level = l
   · simp only [hl, beq_self_eq_true, ↓reduceIte]
   · simp only [beq_eq_false_iff_ne.mpr hl, hl, ↓reduceIte, List.find?_filter]
-    apply List.find?_congr
+    refine List.find?_congr rfl ?_
     intro p _
     by_cases hp : p.level = l <;> simp [hp, Ne.symm hl]
 

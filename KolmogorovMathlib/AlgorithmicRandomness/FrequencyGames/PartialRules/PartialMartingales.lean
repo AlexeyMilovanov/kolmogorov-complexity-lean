@@ -3012,7 +3012,7 @@ theorem exists_isPartialComputablyRandom_plainK_le {f : ℕ → ℕ} (hf : Compu
   refine ⟨w, ?_, hc⟩
   intro m hm hmart hwins
   apply hw m hm
-  · exact ⟨hmart.1, hmart.2⟩
+  · exact ⟨hmart.nonneg, hmart.fair⟩
   · exact hwins
 
 /-- Step 1 of the proof of `isComputablyRandom_of_isPartialComputablyRandom`: the uniform

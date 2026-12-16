@@ -513,12 +513,12 @@ private lemma lowerContent_empty (T : X → X) (s r : ℝ) (N : ℕ) :
   refine le_antisymm ?_ bot_le
   let C : BowenCoverFamily X :=
     { index := ∅
-      center := fun j ↦ j.2.elim
-      order := fun j ↦ j.2.elim }
-  have hC : IsBowenCover T ∅ r N C := ⟨fun j ↦ j.2.elim, fun x hx ↦ hx.elim⟩
+      center := fun j ↦ j.property.elim
+      order := fun j ↦ j.property.elim }
+  have hC : IsBowenCover T ∅ r N C := ⟨fun j ↦ j.property.elim, fun x hx ↦ hx.elim⟩
   have hc : bowenCoverCost T (fun _ ↦ 0) .centered s r C = 0 := by
     dsimp only [bowenCoverCost]
-    exact tsum_eq_zero_iff.mpr fun j ↦ j.2.elim
+    exact tsum_eq_zero_iff.mpr fun j ↦ j.property.elim
   exact iInf_le_of_le C (iInf_le_of_le hC hc.le)
 
 /-- The empty set has zero lower content limit at every exponent and scale. -/

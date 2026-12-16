@@ -160,8 +160,8 @@ lemma isSemimeasure_embedFirst {m : BitString → ℝ≥0∞} (hm : IsSemimeasur
   have h_sum : (∑' z : BitString, embedFirst m z) = ∑' x : BitString, m x := by
     rw [← tsum_subtype_eq_of_support_subset h_support]
     have h_eq : (fun (z : {z : BitString // z ∈ Set.range (fun x => pairCode x [])}) =>
-          embedFirst m z.1)
-        = (fun z => m (decodeFirst z.1)) := by
+          embedFirst m z.val)
+        = (fun z => m (decodeFirst z.val)) := by
       ext ⟨z, x, hx⟩
       unfold embedFirst
       have h_eq : z = pairCode (decodeFirst z) [] := by

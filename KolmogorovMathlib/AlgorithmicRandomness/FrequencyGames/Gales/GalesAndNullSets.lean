@@ -720,7 +720,7 @@ private lemma isAlphaNull_iff_exists_martingale_sum_gales (α : ℝ) (I : ℕ �
       fun k => (isAlphaNull_iff_exists_martingale_gk_prop α I k).2.2
   have hgk_growth : ∀ k y, gk k y ≤ (2 : ℝ) ^ (α * y.length) * gk k [] :=
       fun k y => isAlphaNull_iff_exists_martingale_growth α (gk k) (hgk_gale k) y
-  have hgk_nonneg : ∀ k y, 0 ≤ gk k y := fun k y => (hgk_gale k).1 y
+  have hgk_nonneg : ∀ k y, 0 ≤ gk k y := fun k y => (hgk_gale k).nonneg y
   -- Step 3: pointwise summability, as `gk k y ≤ 2 ^ (α |y|) * gk k []` and the initial values
   -- `gk k []` are the masses of the cover, whose sum is finite
   have h_summable : ∀ y, Summable (fun k => gk k y) := by

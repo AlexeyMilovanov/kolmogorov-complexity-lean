@@ -481,7 +481,7 @@ theorem plainK_pair_self_plainK_eq (U : Map) (hU : isOptimalConditional U) :
   · by_cases htop : plainK U x = ⊤
     · rw [htop]; exact le_top
     · have hne : (candidateLengths U x []).Nonempty := by
-        rw [Set.nonempty_iff_ne_empty]
+        rw [← Set.ne_empty_iff_nonempty]
         intro he
         have : plainK U x = ⊤ := by change sInf (candidateLengths U x []) = ⊤; rw [he, sInf_empty]
         exact htop this

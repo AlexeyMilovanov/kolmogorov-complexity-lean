@@ -226,7 +226,7 @@ private lemma bowenDist_self (T : X → X) (n : ℕ) (x : X) : bowenDist T n x x
 /-- Every finite-order Bowen distance is symmetric. -/
 lemma bowen_dist_comm (T : X → X) (n : ℕ) (x y : X) : bowenDist T n x y = bowenDist T n y x := by
   dsimp [bowenDist]
-  simp [nndist_comm]
+  simp [nnDist_comm]
 
 /-- A point lies in a Bowen ball iff its first `n` iterates stay `ε`-close to those of the
 center. Blueprint node `metric:bowen`. -/
@@ -263,9 +263,9 @@ theorem bowen_ball_dense_triangle (T : X → X) (n : ℕ) (x y z : X) :
   rw [← NNReal.coe_add, NNReal.coe_le_coe]
   apply Finset.sup_le
   intro k hk
-  exact (nndist_triangle (T^[k] x) (T^[k] y) (T^[k] z)).trans
-    (add_le_add (Finset.le_sup (f := fun j ↦ nndist (T^[j] x) (T^[j] y)) hk)
-      (Finset.le_sup (f := fun j ↦ nndist (T^[j] y) (T^[j] z)) hk))
+  exact (nnDist_triangle (T^[k] x) (T^[k] y) (T^[k] z)).trans
+    (add_le_add (Finset.le_sup (f := fun j ↦ nnDist (T^[j] x) (T^[j] y)) hk)
+      (Finset.le_sup (f := fun j ↦ nnDist (T^[j] y) (T^[j] z)) hk))
 
 /-- Bowen balls are open for continuous dynamics. Blueprint node `metric:bowen`. -/
 theorem bowen_ball_dense_open (T : X → X) (hT : Continuous T) (n : ℕ) (x : X) (ε : ℝ) :
@@ -300,7 +300,7 @@ theorem bowen_ball_dense_iff (T : X → X) (n : ℕ) (hn : 1 ≤ n) (x y : X) (�
       have h2 := dist_nonneg (x := x) (y := y)
       linarith
     · intro h
-      have h1 : ↑((Finset.range n).sup fun k ↦ nndist (T^[k] x) (T^[k] y)) ≥ (0:ℝ) :=
+      have h1 : ↑((Finset.range n).sup fun k ↦ nnDist (T^[k] x) (T^[k] y)) ≥ (0:ℝ) :=
         NNReal.coe_nonneg _
       linarith
 
@@ -308,7 +308,7 @@ theorem bowen_ball_dense_iff (T : X → X) (n : ℕ) (hn : 1 ≤ n) (x y : X) (�
 private lemma dist_le_bowenDist (T : X → X) (n : ℕ) (hn : 1 ≤ n) (x y : X) :
     dist x y ≤ bowenDist T n x y := by
   exact NNReal.coe_le_coe.mpr
-    (Finset.le_sup (f := fun k ↦ nndist (T^[k] x) (T^[k] y))
+    (Finset.le_sup (f := fun k ↦ nnDist (T^[k] x) (T^[k] y))
       (Finset.mem_range.mpr hn))
 
 /-- Bowen distance neighborhoods characterize the original open sets. -/

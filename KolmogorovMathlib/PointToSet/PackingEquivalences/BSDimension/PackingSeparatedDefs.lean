@@ -502,7 +502,7 @@ private lemma lowerBSMassLimit_eq_zero_of_positive_pieces (T : X → X) (u : X �
   let I := {N : ℕ // 1 ≤ N} × {ρ : ℚ // 0 < ρ}
   have hI : Nonempty I := ⟨⟨⟨1, le_rfl⟩, ⟨1, by norm_num⟩⟩⟩
   obtain ⟨e, he⟩ := @exists_surjective_nat I hI inferInstance
-  let Y : ℕ → Set X := fun j ↦ positiveAveragePiece T u Z (e j).1.1 (e j).2.1
+  let Y : ℕ → Set X := fun j ↦ positiveAveragePiece T u Z (e j).1.val (e j).2.val
   have hZ_Y : Z = ⋃ j, Y j := by
     ext x
     simp only [Set.mem_iUnion]
@@ -518,7 +518,7 @@ private lemma lowerBSMassLimit_eq_zero_of_positive_pieces (T : X → X) (u : X �
       rw [heq]
       exact hx
     · rintro ⟨j, hj⟩
-      exact ⟨(e j).1.1, (e j).1.2, (e j).2.1, (e j).2.2, hj⟩
+      exact ⟨(e j).1.val, (e j).1.property, (e j).2.val, (e j).2.property, hj⟩
   rw [hZ_Y]
   have h_le := lowerBSCountableSubadditive_limit T u Y b r
   apply le_antisymm
@@ -528,7 +528,7 @@ private lemma lowerBSMassLimit_eq_zero_of_positive_pieces (T : X → X) (u : X �
         congr 1
         ext j
         dsimp [Y]
-        exact h_pieces (e j).1.1 (e j).1.2 (e j).2.1 (e j).2.2
+        exact h_pieces (e j).1.val (e j).1.property (e j).2.val (e j).2.property
       _ = 0 := tsum_zero
   · exact bot_le
 
@@ -557,7 +557,7 @@ private lemma iInf_zero_eq_iSup_top_of_dichotomy {f : ℝ → ℝ≥0∞}
     set L_real := L.toReal
     have h_L_eq : L = ENNReal.ofReal L_real := by rw [ENNReal.ofReal_toReal h_L_ne_top]
     set s := L_real + (ε : ℝ)
-    have hs : 0 ≤ s := add_nonneg L_toReal_pos ε.2
+    have hs : 0 ≤ s := add_nonneg L_toReal_pos ε.val_nonneg
     have h_fs_zero : f s = 0 := by
       set a := L_real + (ε : ℝ) / 2
       have ha : 0 ≤ a := add_nonneg L_toReal_pos (half_pos (NNReal.coe_pos.mpr hε)).le
@@ -587,7 +587,7 @@ private lemma iInf_zero_eq_iSup_top_of_dichotomy {f : ℝ → ℝ≥0∞}
         exact (ENNReal.ofReal_coe_nnreal).symm
       rw [h_L_eq, h_eps_eq]
       have h_add : ENNReal.ofReal s = ENNReal.ofReal L_real + ENNReal.ofReal (ε : ℝ) := by
-        apply ENNReal.ofReal_add L_toReal_pos ε.2
+        apply ENNReal.ofReal_add L_toReal_pos ε.val_nonneg
       rw [h_add]
     calc (⨅ s : ℝ, ⨅ (_ : 0 ≤ s), ⨅ (_ : f s = 0), ENNReal.ofReal s)
       _ ≤ ⨅ (_ : 0 ≤ s), ⨅ (_ : f s = 0), ENNReal.ofReal s := iInf_le _ s

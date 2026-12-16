@@ -923,7 +923,7 @@ private lemma plk_aux_light (n : ℕ → ℕ)
     by_contra hge
     push Not at hge
     have hne : (S k).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro h
       rw [h] at hge
       simp only [Finset.card_empty, mul_zero] at hge

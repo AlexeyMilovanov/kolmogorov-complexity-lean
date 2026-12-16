@@ -358,7 +358,7 @@ private lemma ae_tendsto_ones_sub_condSum_summable_exp (ε : ℝ) (hε : 0 < ε)
     congr 1
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp
-    · rw [hr, ← Real.exp_nat_mul]
+    · rw [hr, ← Real.exp_natCast_mul]
       congr 1
       have : (n : ℝ) ≠ 0 := by positivity
       field_simp

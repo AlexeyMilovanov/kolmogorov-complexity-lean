@@ -190,7 +190,7 @@ lemma fighterCloseLevel_closureAt_failed_eq_false
         (fun e he ↦ (hevent e he).trans ht.symm)
         (fun _ _ _ ↦ hls j (by simp)) hs
       exact ih (fun k hk ↦ hls k (List.mem_cons_of_mem j hk)) _
-        (hj.1.trans ht) hj.2
+        (hj.tick_eq.trans ht) hj.active
   have hpref : ∀ p ∈ (fighterBeforeLevel P d tick l).active, p.level ∈ levels := by
     apply (hsupport (traversal.takeWhile (· < l)) ?_ current rfl ?_).2
     · intro j hj

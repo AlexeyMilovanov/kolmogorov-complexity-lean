@@ -66,14 +66,14 @@ theorem condEntropy_subtuple_union_le {n : ℕ} (μ : FiniteProbSpace Ω) (Z : �
     (X : Fin n → Ω → α) (I K : Finset (Fin n)) :
     condEntropy μ Z (subtuple X (I ∪ K)) ≤ condEntropy μ Z (subtuple X I) := by
   set g : (↥(I ∪ K) → α) → (↥I → α) × (↥K → α) :=
-    fun h => (fun i : ↥I => h ⟨i.1, Finset.mem_union_left K i.2⟩,
-      fun j : ↥K => h ⟨j.1, Finset.mem_union_right I j.2⟩) with hg_def
+    fun h => (fun i : ↥I => h ⟨i.val, Finset.mem_union_left K i.property⟩,
+      fun j : ↥K => h ⟨j.val, Finset.mem_union_right I j.property⟩) with hg_def
   have hg : Function.Injective g := by
     intro h₁ h₂ hh
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun (congrArg Prod.fst hh) ⟨i.1, hi⟩
-    · exact congrFun (congrArg Prod.snd hh) ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun (congrArg Prod.fst hh) ⟨i.val, hi⟩
+    · exact congrFun (congrArg Prod.snd hh) ⟨i.val, hi⟩
   have hcomp : pairRV (subtuple X I) (subtuple X K) = g ∘ subtuple X (I ∪ K) := rfl
   rw [← condEntropy_comp_of_injective μ Z (subtuple X (I ∪ K)) Function.injective_id hg,
     ← hcomp]
@@ -91,7 +91,7 @@ theorem entropySub_insert {n : ℕ} (μ : FiniteProbSpace Ω) (X : Fin n → Ω 
     exact congrFun h ⟨i, Finset.mem_singleton_self i⟩
   have hcomp : subtuple X {i} = (fun a : α => fun _ : ↥({i} : Finset (Fin n)) => a) ∘ X i := by
     funext ω j
-    exact congrArg (fun t => X t ω) (Finset.mem_singleton.1 j.2)
+    exact congrArg (fun t => X t ω) (Finset.mem_singleton.1 j.property)
   have e := condEntropy_comp_of_injective μ (X i) (subtuple X I) hg Function.injective_id
   rw [hcomp]
   exact e

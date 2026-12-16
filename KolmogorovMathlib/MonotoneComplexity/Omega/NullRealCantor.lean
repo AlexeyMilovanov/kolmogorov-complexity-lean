@@ -392,8 +392,8 @@ theorem tsum_inv_two_pow_length_le_of_antichain {P : BitString → Prop} [Decida
       (fun p : {p : BitString | P p} => dyIco (p : BitString))) := by
     intro a b hab
     have hne : (a : BitString) ≠ (b : BitString) := fun h => hab (Subtype.ext h)
-    exact dyIco_disjoint_of_incomparable (hanti _ a.2 _ b.2 hne)
-      (hanti _ b.2 _ a.2 hne.symm)
+    exact dyIco_disjoint_of_incomparable (hanti _ a.property _ b.property hne)
+      (hanti _ b.property _ a.property hne.symm)
   calc (∑' p : BitString, if P p then (2 : ℝ≥0∞)⁻¹ ^ p.length else 0)
       = ∑' p : BitString, Set.indicator {p : BitString | P p}
           (fun p => volume (dyIco p)) p := tsum_congr hterm
@@ -403,7 +403,7 @@ theorem tsum_inv_two_pow_length_le_of_antichain {P : BitString → Prop} [Decida
         (measure_iUnion hdisj (fun p => measurableSet_dyIco _)).symm
     _ ≤ volume (Set.Ioo l r) := by
         refine measure_mono (Set.iUnion_subset fun p => ?_)
-        exact (dyIco_subset_binaryClosedInterval _).trans (hin _ p.2)
+        exact (dyIco_subset_binaryClosedInterval _).trans (hin _ p.property)
     _ = ENNReal.ofReal (r - l) := Real.volume_Ioo
 
 

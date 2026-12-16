@@ -137,7 +137,7 @@ lemma isClosed_cantorCylinder (x : BitString) :
       Set.mem_preimage, Set.mem_singleton_iff]
     constructor
     · intro h i
-      exact h i.1 i.2
+      exact h i.val i.isLt
     · intro h i hi
       exact h ⟨i, hi⟩
   rw [h]

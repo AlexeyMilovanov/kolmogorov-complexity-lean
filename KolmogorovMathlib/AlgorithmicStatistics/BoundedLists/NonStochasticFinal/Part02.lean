@@ -300,7 +300,7 @@ theorem prop_nonstochastic_counting_improved
         ≤ (2 : ℝ≥0∞)⁻¹ ^ S * 1 := by gcongr
       _ = (2 : ℝ≥0∞)⁻¹ ^ S := mul_one _
       _ ≤ (2 : ℝ≥0∞)⁻¹ ^ alpha :=
-          pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two) hcase1
+          pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two) hcase1
   · push Not at hcase1
     by_cases hcase2b : n + SD < alpha
     · -- `alpha` beyond `n + O(log n)`: every `n`-bit string is stochastic, so the
@@ -353,7 +353,7 @@ theorem prop_nonstochastic_counting_improved
               rw [hνdef]; exact hrare (omegaFixedCode c n) d'
           _ = (2 : ℝ≥0∞)⁻¹ ^ ((S - Crare) + d') := by rw [← pow_add]
           _ ≤ (2 : ℝ≥0∞)⁻¹ ^ alpha :=
-              pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two) (by omega)
+              pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two) (by omega)
       calc (2 : ℝ≥0∞)⁻¹ ^ S * μ
           ≤ (2 : ℝ≥0∞)⁻¹ ^ S * ν := by gcongr
         _ ≤ (2 : ℝ≥0∞)⁻¹ ^ alpha := hSν

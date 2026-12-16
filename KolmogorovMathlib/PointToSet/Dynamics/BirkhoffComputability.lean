@@ -36,7 +36,7 @@ variable {X : Type*} [MetricSpace X]
 /-- The finite orbit distance is the maximum of distances at times strictly below `n`;
 the empty maximum is zero. Blueprint node `metric:birkhoff`. -/
 noncomputable def bowenDist (T : X → X) (n : ℕ) (x y : X) : ℝ :=
-  ↑((Finset.range n).sup (fun k ↦ nndist (T^[k] x) (T^[k] y)))
+  ↑((Finset.range n).sup (fun k ↦ nnDist (T^[k] x) (T^[k] y)))
 
 /-- A Bowen ball is the section of Mathlib's dynamical entourage at its center. In
 particular its order-zero value is the whole space. Blueprint node `metric:bowen`. -/

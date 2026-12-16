@@ -53,7 +53,7 @@ lemma complexityWeight_KMOf_le_generatedTreeSemimeasure {D : BitStream → BitSt
       conv_lhs => rw [← ENat.natCast_toNat h]
       rw [complexityWeight_coe]
     calc complexityWeight (KMOf D x) = (2 : ℝ≥0∞)⁻¹ ^ (KMOf D x).toNat := hcw
-      _ ≤ (2 : ℝ≥0∞)⁻¹ ^ p.length := pow_le_pow_right_of_le_one' (by norm_num) hple
+      _ ≤ (2 : ℝ≥0∞)⁻¹ ^ p.length := pow_le_pow_right_of_le_one (by norm_num) hple
       _ ≤ generatedTreeSemimeasure (streamMapGenerator D hD) x :=
           inv_two_pow_le_generatedTreeSemimeasure_streamMapGenerator hD hp
 

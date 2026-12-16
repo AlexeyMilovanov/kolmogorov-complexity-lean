@@ -173,7 +173,7 @@ private lemma dist_iterate_point_le {n j l k : ℕ} (hj : ¬ j ≤ n) (hl : ¬ l
 distance of order `n`. -/
 private lemma bowenDist_point_le {n j l : ℕ} (hj : ¬ j ≤ n) (hl : ¬ l ≤ n) :
     bowenDist T₀ n (z₀ j) (z₀ l) ≤ 1 / 4 := by
-  have hsup : (Finset.range n).sup (fun k ↦ nndist (T₀^[k] (z₀ j)) (T₀^[k] (z₀ l))) ≤
+  have hsup : (Finset.range n).sup (fun k ↦ nnDist (T₀^[k] (z₀ j)) (T₀^[k] (z₀ l))) ≤
       (⟨1 / 4, by norm_num⟩ : NNReal) := by
     refine Finset.sup_le fun k hk ↦ ?_
     have h := dist_iterate_point_le hj hl (Finset.mem_range.mp hk)

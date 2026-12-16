@@ -215,12 +215,13 @@ theorem familyGrayMass_ge_of_reserves_finset
     (X.card : ℚ) * (1 / 2 : ℚ) ^ epsDepth ≤
       familyGrayMass epsDepth deltaDepth n T A sm := by
   classical
-  choose R hR using fun y : {y // y ∈ X} => hres y.1 y.2
+  choose R hR using fun y : {y // y ∈ X} => hres y.val y.property
   have hcard : Fintype.card {y // y ∈ X} = X.card := Fintype.card_coe X
   have hmain := familyGrayMass_ge_of_reserves (deltaDepth := deltaDepth) hed hcoh hi
-    (ι := {y // y ∈ X}) (fun y => y.1) R
-    (fun j => hnodes j.1 j.2)
-    (fun j l hjl => hincomp j.1 j.2 l.1 l.2 (fun h => hjl (Subtype.ext h)))
+    (ι := {y // y ∈ X}) (fun y => y.val) R
+    (fun j => hnodes j.val j.property)
+    (fun j l hjl => hincomp j.val j.property l.val l.property
+      (fun h => hjl (Subtype.ext h)))
     hR
   rwa [hcard] at hmain
 

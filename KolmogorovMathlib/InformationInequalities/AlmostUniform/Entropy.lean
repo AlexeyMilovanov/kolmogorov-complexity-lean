@@ -32,7 +32,7 @@ variable {X : Fin n → Type} [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
 private theorem my_maxSection_empty_left_le (A : Finset (∀ i, X i)) (I : Finset (Fin n)) :
     maxSection A ∅ I ≤ 1 :=
   Finset.sup_le fun _ _ => Finset.card_le_one.2 fun _ _ _ _ =>
-    funext fun i => (Finset.notMem_empty i.val i.2).elim
+    funext fun i => (Finset.notMem_empty i.val i.property).elim
 
 /-- The coordinates listed in the first `l` positions of the ordering `σ`; `earlierIndices`
 with a natural-number cut-off, so that `l = n` (all coordinates) is allowed. -/
@@ -408,7 +408,7 @@ private theorem entropySub_uniformProbOn_enc_bounds_of_isCUniform {c : ℝ}
     simp only [rangeFinset, proj, Finset.mem_image, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨ω, rfl⟩
-      exact ⟨restrictTo I ω.val, ⟨ω.val, ω.2, rfl⟩, rfl⟩
+      exact ⟨restrictTo I ω.val, ⟨ω.val, ω.property, rfl⟩, rfl⟩
     · rintro ⟨q, ⟨a, ha, rfl⟩, rfl⟩
       exact ⟨⟨a, ha⟩, rfl⟩
   have h_card : (rangeFinset (subtuple Z I)).card = projCard A I := by
@@ -604,8 +604,8 @@ private theorem condEntropyGiven_le_logb_card_eventRange {Ω β : Type*} [Fintyp
     condEntropyGiven μ X E ≤ Real.logb 2 ((E.image X).card : ℝ) := by
   by_cases hE : 0 < μ.probOf E
   · let S := E.image X
-    let p : S → ℝ := fun a => μ.condDist X E a.1
-    have hp : ∀ a, 0 ≤ p a := fun a => μ.condDist_nonneg X E a.1
+    let p : S → ℝ := fun a => μ.condDist X E a.val
+    have hp : ∀ a, 0 ≤ p a := fun a => μ.condDist_nonneg X E a.val
     have hsum_finset : ∑ a ∈ S, μ.condDist X E a = 1 := by
       simp only [FiniteProbSpace.condDist, ← Finset.sum_div]
       rw [div_eq_one_iff_eq hE.ne']

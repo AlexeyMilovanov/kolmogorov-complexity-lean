@@ -612,12 +612,12 @@ lemma exists_incidenceCapacityShearCoverCode_rank (n b c : Nat)
     (e : ConcreteIncidentEdge n) :
     ∃ rank,
       rank < (incidenceCapacityShearCoverCode n b c).length ∧
-      e.1.1 ∈ (concreteIncidenceRectangleDecode n
+      e.val.1 ∈ (concreteIncidenceRectangleDecode n
         ((incidenceCapacityShearCoverCode n b c).getD rank [])).1 ∧
-      e.1.2 ∈ (concreteIncidenceRectangleDecode n
+      e.val.2 ∈ (concreteIncidenceRectangleDecode n
         ((incidenceCapacityShearCoverCode n b c).getD rank [])).2 := by
   classical
-  have heCover := incidenceCapacityShearCover_covers n b c e.2
+  have heCover := incidenceCapacityShearCover_covers n b c e.property
   let : DecidableEq (Point (ConcreteField n) × Line (ConcreteField n)) :=
     @instDecidableEqProd _ _ (Classical.decEq _) (Classical.decEq _)
   rw [rectangleFamilyEdges, Finset.mem_biUnion] at heCover
@@ -664,7 +664,7 @@ lemma incidence_capacity_sufficient
         2 ^ (3 * n) ≤ 2 ^ α * concreteIncidenceCapacity n (2 ^ β) (2 ^ γ) →
         commonInformationTripleInflate (logSlack C' n) (α, β, γ) ∈
           CommonInformationRegion V
-            (concretePointCode n e.1.1) (concreteLineCode n e.1.2) := by
+            (concretePointCode n e.val.1) (concreteLineCode n e.val.2) := by
   obtain ⟨Cplain, hplain⟩ := plainK_incidenceCapacityCoverRank_le V hV
   obtain ⟨Cpoint, hpoint⟩ := condK_concretePoint_given_coverRank_le V hV
   obtain ⟨Cline, hline⟩ := condK_concreteLine_given_coverRank_le V hV
@@ -689,8 +689,8 @@ lemma incidence_capacity_sufficient
         incidenceCapacityShearCoverCode_length_lt_pow n α β γ hcap)
   let z := incidenceCapacityCoverRankInput n β' γ' (fixedWidthNatCode rank s)
   have hzBound := hplain n β' γ' s rank hrank hrankPow
-  have hxBound := hpoint n β' γ' s rank e.1.1 hrank hpointMem
-  have hyBound := hline n β' γ' s rank e.1.2 hrank hlineMem
+  have hxBound := hpoint n β' γ' s rank e.val.1 hrank hpointMem
+  have hyBound := hline n β' γ' s rank e.val.2 hrank hlineMem
   have hnM : n ≤ 2 * n + 2 := by omega
   have hβM : β' ≤ 2 * n + 2 := by
     dsimp only [β']
@@ -759,9 +759,9 @@ lemma incidence_capacity_sufficient
     nlinarith [Nat.zero_le ((Nat.bits n).length)]
   change ∃ witness,
     plainK V witness < ((α + logSlack Cfinal n : Nat) : ENat) ∧
-    condK V (concretePointCode n e.1.1) witness <
+    condK V (concretePointCode n e.val.1) witness <
       ((β + logSlack Cfinal n : Nat) : ENat) ∧
-    condK V (concreteLineCode n e.1.2) witness <
+    condK V (concreteLineCode n e.val.2) witness <
       ((γ + logSlack Cfinal n : Nat) : ENat)
   refine ⟨z, ?_, ?_, ?_⟩
   · calc
@@ -774,7 +774,7 @@ lemma incidence_capacity_sufficient
       _ < ((α + logSlack Cfinal n : Nat) : ENat) := by
             exact_mod_cast (Nat.add_lt_add_left hbaseFinal α)
   · calc
-      condK V (concretePointCode n e.1.1) z ≤
+      condK V (concretePointCode n e.val.1) z ≤
           ((β' + 2 * (Nat.bits β').length + Cpoint : Nat) : ENat) := hxBound
       _ ≤ ((β + logSlack Cbase n : Nat) : ENat) := by
             exact_mod_cast (by
@@ -783,7 +783,7 @@ lemma incidence_capacity_sufficient
       _ < ((β + logSlack Cfinal n : Nat) : ENat) := by
             exact_mod_cast (Nat.add_lt_add_left hbaseFinal β)
   · calc
-      condK V (concreteLineCode n e.1.2) z ≤
+      condK V (concreteLineCode n e.val.2) z ≤
           ((γ' + 2 * (Nat.bits γ').length + Cline : Nat) : ENat) := hyBound
       _ ≤ ((γ + logSlack Cbase n : Nat) : ENat) := by
             exact_mod_cast (by
@@ -803,17 +803,17 @@ lemma incidence_region_capacity_criterion
     ∃ C N, ∀ n, N ≤ n →
       ∀ (e : ConcreteIncidentEdge n) (kxy : Nat),
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy →
+          (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy →
         3 * n ≤ kxy + logSlack d n →
         ∀ (α β γ : Nat),
         ((α, β, γ) ∈ CommonInformationRegion V
-            (concretePointCode n e.1.1) (concreteLineCode n e.1.2) →
+            (concretePointCode n e.val.1) (concreteLineCode n e.val.2) →
           2 ^ (3 * n) ≤ 2 ^ (α + logSlack C n) *
             concreteIncidenceCapacity n (2 ^ β) (2 ^ γ)) ∧
         (2 ^ (3 * n) ≤ 2 ^ α * concreteIncidenceCapacity n (2 ^ β) (2 ^ γ) →
           commonInformationTripleInflate (logSlack C n) (α, β, γ) ∈
             CommonInformationRegion V
-              (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) := by
+              (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) := by
   obtain ⟨Cnec, Nnec, hnec⟩ := incidence_region_capacity_necessary V hV d
   obtain ⟨Csuf, Nsuf, hsuf⟩ := incidence_capacity_sufficient V hV
   refine ⟨Cnec + Csuf, max Nnec Nsuf, ?_⟩
@@ -847,21 +847,21 @@ lemma incidence_region_uniformity
     ∃ C N, ∀ n, N ≤ n →
       ∀ (e₁ e₂ : ConcreteIncidentEdge n) (kxy₁ kxy₂ : Nat),
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e₁.1.1) (concreteLineCode n e₁.1.2)) kxy₁ →
+          (pairCode (concretePointCode n e₁.val.1) (concreteLineCode n e₁.val.2)) kxy₁ →
         3 * n ≤ kxy₁ + logSlack d n →
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e₂.1.1) (concreteLineCode n e₂.1.2)) kxy₂ →
+          (pairCode (concretePointCode n e₂.val.1) (concreteLineCode n e₂.val.2)) kxy₂ →
         3 * n ≤ kxy₂ + logSlack d n →
         (∀ t, t ∈ CommonInformationRegion V
-            (concretePointCode n e₁.1.1) (concreteLineCode n e₁.1.2) →
+            (concretePointCode n e₁.val.1) (concreteLineCode n e₁.val.2) →
           commonInformationTripleInflate (logSlack C n) t ∈
             CommonInformationRegion V
-              (concretePointCode n e₂.1.1) (concreteLineCode n e₂.1.2)) ∧
+              (concretePointCode n e₂.val.1) (concreteLineCode n e₂.val.2)) ∧
         (∀ t, t ∈ CommonInformationRegion V
-            (concretePointCode n e₂.1.1) (concreteLineCode n e₂.1.2) →
+            (concretePointCode n e₂.val.1) (concreteLineCode n e₂.val.2) →
           commonInformationTripleInflate (logSlack C n) t ∈
             CommonInformationRegion V
-              (concretePointCode n e₁.1.1) (concreteLineCode n e₁.1.2)) := by
+              (concretePointCode n e₁.val.1) (concreteLineCode n e₁.val.2)) := by
   obtain ⟨Cnec, Nnec, hnec⟩ := incidence_region_capacity_necessary V hV d
   obtain ⟨Csuf, Nsuf, hsuf⟩ := incidence_capacity_sufficient V hV
   refine ⟨Cnec + Csuf, max Nnec Nsuf, ?_⟩
@@ -871,13 +871,13 @@ lemma incidence_region_uniformity
   -- One directional transport, applied twice (source `ea` → target `eb`).
   have step : ∀ (ea eb : ConcreteIncidentEdge n) (kxya : Nat),
       HasPlainComplexityValue V
-        (pairCode (concretePointCode n ea.1.1) (concreteLineCode n ea.1.2)) kxya →
+        (pairCode (concretePointCode n ea.val.1) (concreteLineCode n ea.val.2)) kxya →
       3 * n ≤ kxya + logSlack d n →
       ∀ t, t ∈ CommonInformationRegion V
-          (concretePointCode n ea.1.1) (concreteLineCode n ea.1.2) →
+          (concretePointCode n ea.val.1) (concreteLineCode n ea.val.2) →
         commonInformationTripleInflate (logSlack (Cnec + Csuf) n) t ∈
           CommonInformationRegion V
-            (concretePointCode n eb.1.1) (concreteLineCode n eb.1.2) := by
+            (concretePointCode n eb.val.1) (concreteLineCode n eb.val.2) := by
     intro ea eb kxya hkxya hhigha t ht
     obtain ⟨α, β, γ⟩ := t
     -- Necessity for the source edge yields the capacity criterion at level `α`.

@@ -352,7 +352,7 @@ theorem cantorOpenMass_isLSC_of_isComputableMeasure {μ : Measure CantorSeq}
           exact dyadicValue_mul_two_pow 1 u' 2
         have h6 : dyadicValue 1 u' ≤ ((2 : ℝ≥0∞)⁻¹) ^ u := by
           rw [dyadicValue_one_eq_inv_two_pow']
-          exact pow_le_pow_right_of_le_one' (by norm_num) hu'le
+          exact pow_le_pow_right_of_le_one (by norm_num) hu'le
         exact ((h4.trans (le_of_eq h5)).trans h6).trans hu.le
       have hmono : openPartialMass μ D s₀ x ≤ openPartialMass μ D (max s₀ (u + 2)) x := by
         refine Finset.sum_le_sum_of_subset ?_

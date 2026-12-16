@@ -199,13 +199,13 @@ theorem incidence_weighted_profile_values
   ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n)
       kxy kx ky z kz kxz kyz,
     HasPlainComplexityValue V
-      (pairCode (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2)) kxy →
-    HasPlainComplexityValue V (concretePointCode n e.1.1) kx →
-    HasPlainComplexityValue V (concreteLineCode n e.1.2) ky →
+      (pairCode (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2)) kxy →
+    HasPlainComplexityValue V (concretePointCode n e.val.1) kx →
+    HasPlainComplexityValue V (concreteLineCode n e.val.2) ky →
     HasPlainComplexityValue V z kz →
-    HasPlainConditionalComplexityValue V (concretePointCode n e.1.1) z kxz →
-    HasPlainConditionalComplexityValue V (concreteLineCode n e.1.2) z kyz →
+    HasPlainConditionalComplexityValue V (concretePointCode n e.val.1) z kxz →
+    HasPlainConditionalComplexityValue V (concreteLineCode n e.val.2) z kyz →
     3 * n ≤ kxy + logSlack d n →
     NatCloseWithin kx (2 * n) (logSlack d n) →
     NatCloseWithin ky (2 * n) (logSlack d n) →
@@ -227,15 +227,15 @@ theorem incidence_weighted_profile_values
   let C := cFold_env + cFold + d + cCond + 1
   refine ⟨C, ?_⟩
   intro n e kxy kx ky z kz kxz kyz hkxy hkx hky hz hkxz hkyz hHigh hxClose hyClose
-  obtain ⟨kzx, hkzx⟩ := exists_plainConditionalComplexityValue V hV z (concretePointCode n e.1.1)
-  obtain ⟨kzy, hkzy⟩ := exists_plainConditionalComplexityValue V hV z (concreteLineCode n e.1.2)
+  obtain ⟨kzx, hkzx⟩ := exists_plainConditionalComplexityValue V hV z (concretePointCode n e.val.1)
+  obtain ⟨kzy, hkzy⟩ := exists_plainConditionalComplexityValue V hV z (concreteLineCode n e.val.2)
   have h_env_up :
       (kz + 1 + logSlack C (n + kz + 1),
        kxz + 1 + logSlack C (n + kz + 1),
        kyz + 1 + logSlack C (n + kz + 1)) ∈ IncidenceRegionEnvelope n := by
     have ht_in_region :
         (kz + 1, kxz + 1, kyz + 1) ∈ CommonInformationRegion V
-          (concretePointCode n e.1.1) (concreteLineCode n e.1.2) := by
+          (concretePointCode n e.val.1) (concreteLineCode n e.val.2) := by
       dsimp [CommonInformationRegion]
       use z
       refine ⟨?_, ?_, ?_⟩
@@ -244,11 +244,11 @@ theorem incidence_weighted_profile_values
       · rw [hkyz]; exact_mod_cast Nat.lt_succ_self _
     have hEnv_app := hEnv n e kxy hkxy hHigh (kz + 1, kxz + 1, kyz + 1) ht_in_region
     have h_kxz : kxz ≤ kx + cCond := by
-      have h := hCond (concretePointCode n e.1.1) z
+      have h := hCond (concretePointCode n e.val.1) z
       rw [hkxz, hkx] at h
       exact_mod_cast h
     have h_kyz : kyz ≤ ky + cCond := by
-      have h := hCond (concreteLineCode n e.1.2) z
+      have h := hCond (concreteLineCode n e.val.2) z
       rw [hkyz, hky] at h
       exact_mod_cast h
     have hM_arg_env : n + kz + 1 + kxz + 1 + kyz + 1 + 1 ≤ a_env * (n + kz + 1) + b_env := by
@@ -267,10 +267,10 @@ theorem incidence_weighted_profile_values
       (Nat.add_le_add_left hxLog_C _) (Nat.add_le_add_left hxLog_C _)
       (Nat.add_le_add_left hxLog_C _)
   have h2x := incidence_weighted_profile_marginal_bound V d cBal cCond cFold C ⟨hBal, hCond, hFold⟩
-    (by dsimp [C]; omega) n (concretePointCode n e.1.1) z kx kz kxz kzx
+    (by dsimp [C]; omega) n (concretePointCode n e.val.1) z kx kz kxz kzx
     hkx hz hkxz hkzx hxClose.2 hxClose.1
   have h2y := incidence_weighted_profile_marginal_bound V d cBal cCond cFold C ⟨hBal, hCond, hFold⟩
-    (by dsimp [C]; omega) n (concreteLineCode n e.1.2) z ky kz kyz kzy
+    (by dsimp [C]; omega) n (concreteLineCode n e.val.2) z ky kz kyz kzy
     hky hz hkyz hkzy hyClose.2 hyClose.1
   let α := kz + 1 + logSlack C (n + kz + 1)
   let β := kxz + 1 + logSlack C (n + kz + 1)
@@ -288,17 +288,17 @@ theorem incidence_nonextractability_core
     (V : Map) (hV : isOptimalConditional V) :
   ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n) kxy kx ky,
     HasPlainComplexityValue V
-      (pairCode (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2)) kxy →
-    HasPlainComplexityValue V (concretePointCode n e.1.1) kx →
-    HasPlainComplexityValue V (concreteLineCode n e.1.2) ky →
+      (pairCode (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2)) kxy →
+    HasPlainComplexityValue V (concretePointCode n e.val.1) kx →
+    HasPlainComplexityValue V (concreteLineCode n e.val.2) ky →
     3 * n ≤ kxy + logSlack d n →
     NatCloseWithin kx (2 * n) (logSlack d n) →
     NatCloseWithin ky (2 * n) (logSlack d n) →
     ∀ z kz kzx kzy,
       HasPlainComplexityValue V z kz →
-      HasPlainConditionalComplexityValue V z (concretePointCode n e.1.1) kzx →
-      HasPlainConditionalComplexityValue V z (concreteLineCode n e.1.2) kzy →
+      HasPlainConditionalComplexityValue V z (concretePointCode n e.val.1) kzx →
+      HasPlainConditionalComplexityValue V z (concreteLineCode n e.val.2) kzy →
       kz ≤ 2 * kzx + 2 * kzy + logSlack C (n + kz + 1) := by
   intro d
   obtain ⟨C_w, hW⟩ := incidence_weighted_profile_values V hV d
@@ -310,23 +310,23 @@ theorem incidence_nonextractability_core
   let C := 4 * cFold + 11 * C_w + 11 * d + 7
   refine ⟨C, ?_⟩
   intro n e kxy kx ky hkxy hkx hky hHigh hxClose hyClose z kz kzx kzy hz hkzx hkzy
-  obtain ⟨kxz, hkxz⟩ := exists_plainConditionalComplexityValue V hV (concretePointCode n e.1.1) z
-  obtain ⟨kyz, hkyz⟩ := exists_plainConditionalComplexityValue V hV (concreteLineCode n e.1.2) z
+  obtain ⟨kxz, hkxz⟩ := exists_plainConditionalComplexityValue V hV (concretePointCode n e.val.1) z
+  obtain ⟨kyz, hkyz⟩ := exists_plainConditionalComplexityValue V hV (concreteLineCode n e.val.2) z
   have hW_app := hW n e kxy kx ky z kz kxz kyz hkxy hkx hky hz hkxz hkyz hHigh hxClose hyClose
   have h_kxz : kxz ≤ kx + cCond := by
-    have h := hCond (concretePointCode n e.1.1) z
+    have h := hCond (concretePointCode n e.val.1) z
     rw [hkxz, hkx] at h
     exact_mod_cast h
   have h_kyz : kyz ≤ ky + cCond := by
-    have h := hCond (concreteLineCode n e.1.2) z
+    have h := hCond (concreteLineCode n e.val.2) z
     rw [hkyz, hky] at h
     exact_mod_cast h
   have h_kzx : kzx ≤ kz + cCond := by
-    have h := hCond z (concretePointCode n e.1.1)
+    have h := hCond z (concretePointCode n e.val.1)
     rw [hkzx, hz] at h
     exact_mod_cast h
   have h_kzy : kzy ≤ kz + cCond := by
-    have h := hCond z (concreteLineCode n e.1.2)
+    have h := hCond z (concreteLineCode n e.val.2)
     rw [hkzy, hz] at h
     exact_mod_cast h
     
@@ -340,7 +340,7 @@ theorem incidence_nonextractability_core
   let M := n + kz + 1
   let ex := logSlack cBal (kx + kz + kzx + kxz + 1)
   have hBalX : kz + kxz ≤ kx + kzx + ex :=
-    hBal (concretePointCode n e.1.1) z kx kz kzx kxz hkx hz hkzx hkxz
+    hBal (concretePointCode n e.val.1) z kx kz kzx kxz hkx hz hkzx hkxz
   have hxArg : kx + kz + kzx + kxz + 1 ≤ a * M + b_const := by
     dsimp [a, b_const, M]
     nlinarith [h_kxz, h_kzx, h_kx_bound, hdLinear]
@@ -348,7 +348,7 @@ theorem incidence_nonextractability_core
   
   let ey := logSlack cBal (ky + kz + kzy + kyz + 1)
   have hBalY : kz + kyz ≤ ky + kzy + ey :=
-    hBal (concreteLineCode n e.1.2) z ky kz kzy kyz hky hz hkzy hkyz
+    hBal (concreteLineCode n e.val.2) z ky kz kzy kyz hky hz hkzy hkyz
   have hyArg : ky + kz + kzy + kyz + 1 ≤ a * M + b_const := by
     dsimp [a, b_const, M]
     nlinarith [h_kyz, h_kzy, h_ky_bound, hdLinear]
@@ -399,17 +399,17 @@ theorem incidence_nonextractability_of_profile_values
     (V : Map) (hV : isOptimalConditional V) :
   ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n) kxy kx ky,
     HasPlainComplexityValue V
-      (pairCode (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2)) kxy →
-    HasPlainComplexityValue V (concretePointCode n e.1.1) kx →
-    HasPlainComplexityValue V (concreteLineCode n e.1.2) ky →
+      (pairCode (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2)) kxy →
+    HasPlainComplexityValue V (concretePointCode n e.val.1) kx →
+    HasPlainComplexityValue V (concreteLineCode n e.val.2) ky →
     3 * n ≤ kxy + logSlack d n →
     NatCloseWithin kx (2 * n) (logSlack d n) →
     NatCloseWithin ky (2 * n) (logSlack d n) →
     ∀ z kz kzx kzy,
       HasPlainComplexityValue V z kz →
-      HasPlainConditionalComplexityValue V z (concretePointCode n e.1.1) kzx →
-      HasPlainConditionalComplexityValue V z (concreteLineCode n e.1.2) kzy →
+      HasPlainConditionalComplexityValue V z (concretePointCode n e.val.1) kzx →
+      HasPlainConditionalComplexityValue V z (concreteLineCode n e.val.2) kzy →
       kz ≤ 2 * kzx + 2 * kzy + logSlack C n := by
   intro d
   obtain ⟨Ccore, hcore⟩ := incidence_nonextractability_core V hV d
@@ -423,7 +423,7 @@ theorem incidence_nonextractability_of_profile_values
     z kz kzx kzy hz hkzx hkzy
   by_cases hLarge : L * n + logSlack Clarge n ≤ kz
   · have h := hlarge n
-      (concretePointCode n e.1.1) (concreteLineCode n e.1.2)
+      (concretePointCode n e.val.1) (concreteLineCode n e.val.2)
       kx ky z kz kzx kzy hkx hky hz hkzx hkzy
       hxClose.1 hyClose.1 hLarge
     have hSlack : logSlack Clarge n ≤ logSlack C n := by
@@ -454,15 +454,15 @@ theorem incidence_nonextractability
     (V : Map) (hV : isOptimalConditional V) :
   ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n) kxy,
     HasPlainComplexityValue V
-      (pairCode (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2)) kxy →
+      (pairCode (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2)) kxy →
     3 * n ≤ kxy + logSlack d n →
     ∀ z kz kzx kzy,
       HasPlainComplexityValue V z kz →
       HasPlainConditionalComplexityValue V z
-        (concretePointCode n e.1.1) kzx →
+        (concretePointCode n e.val.1) kzx →
       HasPlainConditionalComplexityValue V z
-        (concreteLineCode n e.1.2) kzy →
+        (concreteLineCode n e.val.2) kzy →
       kz ≤ 2 * kzx + 2 * kzy + logSlack C n := by
   intro d
   obtain ⟨Cprofile, hprofile⟩ := incident_edge_profile V hV d

@@ -190,7 +190,7 @@ lemma infinite_compl_two_mul_plainK_lt_length (U : Map) :
       exact ⟨s0, hs0, hs0_len⟩
     rw [hS] at h0
     cases h0
-  · let M := S.max' (Finset.nonempty_iff_ne_empty.mpr hS)
+  · let M := S.max' (Finset.ne_empty_iff_nonempty.mp hS)
     obtain ⟨sM, hsM_len, hsM_K⟩ := exists_incompressible_string U [] (M + 1)
     have hsM : sM ∈ Aᶜ := by
       simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt, A]

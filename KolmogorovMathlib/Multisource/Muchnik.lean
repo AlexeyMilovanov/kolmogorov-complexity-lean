@@ -129,7 +129,7 @@ private lemma mapGraph_degree {a m : ℕ} (g : Finset (BoolVec a × BoolVec m))
 private lemma mapGraph_neighborSet {a m : ℕ} (g : Finset (BoolVec a × BoolVec m))
     (T : Finset BitString) (hT : ∀ A ∈ T, A.length = a) :
     neighborSet (mapGraph g) T =
-      (neighborSet g (T.attach.image (fun A => toBoolVec A.1 (hT A.1 A.2)))).image
+      (neighborSet g (T.attach.image (fun A => toBoolVec A.val (hT A.val A.property)))).image
         (fun v => fromBoolVec v) := by
   ext X
   simp only [neighborSet, Finset.mem_biUnion, Finset.mem_image]
@@ -184,8 +184,8 @@ private theorem exists_muchnik_graph_on_strings (a m : ℕ) (hm : 0 < m) (hma : 
     exact Finset.Nonempty.image h_pos _
   · intro T hT1 hT2 hT3
     rw [mapGraph_neighborSet g0 T hT2]
-    have h_card_eq : T.card = (T.attach.image (fun A => toBoolVec A.1 (hT2 A.1 A.2))).card
-        := by
+    have h_card_eq :
+        T.card = (T.attach.image (fun A => toBoolVec A.val (hT2 A.val A.property))).card := by
       rw [Finset.card_image_of_injective]
       · rw [Finset.card_attach]
       · intro ⟨A, hA⟩ ⟨B, hB⟩ h_eq
@@ -196,7 +196,7 @@ private theorem exists_muchnik_graph_on_strings (a m : ℕ) (hm : 0 < m) (hma : 
         rw [fromBoolVec_toBoolVec, fromBoolVec_toBoolVec] at this
         exact Subtype.ext this
     rw [Finset.card_image_of_injective]
-    · have h_exp := hg0_exp (T.attach.image (fun A => toBoolVec A.1 (hT2 A.1 A.2)))
+    · have h_exp := hg0_exp (T.attach.image (fun A => toBoolVec A.val (hT2 A.val A.property)))
       rw [← h_card_eq] at h_exp
       apply h_exp
       · obtain ⟨A, hA⟩ := hT1

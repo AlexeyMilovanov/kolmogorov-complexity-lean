@@ -472,19 +472,19 @@ lemma highComplexity_incident_edge_muchnik_obstruction
     ∃ C N, ∀ n, N ≤ n →
       ∀ (e : ConcreteIncidentEdge n) (kxy : Nat),
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy →
+          (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy →
         3 * n ≤ kxy + logSlack d n →
         ∃ kx ky,
-          HasPlainComplexityValue V (concretePointCode n e.1.1) kx ∧
-          HasPlainComplexityValue V (concreteLineCode n e.1.2) ky ∧
+          HasPlainComplexityValue V (concretePointCode n e.val.1) kx ∧
+          HasPlainComplexityValue V (concreteLineCode n e.val.2) ky ∧
           NatCloseWithin kx (2 * n) (logSlack C n) ∧
           NatCloseWithin ky (2 * n) (logSlack C n) ∧
           NatCloseWithin kxy (3 * n) (logSlack C n) ∧
           MutualInformationWithin V
-            (concretePointCode n e.1.1) (concreteLineCode n e.1.2) n (logSlack C n) ∧
+            (concretePointCode n e.val.1) (concreteLineCode n e.val.2) n (logSlack C n) ∧
           (muchnikThreshold n, muchnikThreshold n, muchnikThreshold n) ∉
             CommonInformationRegion V
-              (concretePointCode n e.1.1) (concreteLineCode n e.1.2) := by
+              (concretePointCode n e.val.1) (concreteLineCode n e.val.2) := by
   obtain ⟨Cprofile, hprofile⟩ :=
     incident_edge_profile V hV d
   obtain ⟨Ccoding, hcoding⟩ :=
@@ -499,8 +499,8 @@ lemma highComplexity_incident_edge_muchnik_obstruction
   refine ⟨kx, ky, hkx, hky, hkxClose, hkyClose,
     hkxyClose, hmi, ?_⟩
   intro hregion
-  let x := concretePointCode n e.1.1
-  let y := concreteLineCode n e.1.2
+  let x := concretePointCode n e.val.1
+  let y := concreteLineCode n e.val.2
   let t := muchnikThreshold n - 1
   let s := 3 * n - n / 8
   let overhead := 4 * ((Nat.bits n).length + (Nat.bits t).length +
@@ -567,8 +567,8 @@ lemma exists_incidence_muchnik_counterexample
     (V : Map) (hV : isOptimalConditional V) :
     ∃ C N, ∀ n, N ≤ n →
       ∃ (e : ConcreteIncidentEdge n) (kx ky kxy : Nat),
-        let x := concretePointCode n e.1.1
-        let y := concreteLineCode n e.1.2
+        let x := concretePointCode n e.val.1
+        let y := concreteLineCode n e.val.2
         x.length = 2 * (n + 1) ∧
         y.length = 2 * (n + 1) ∧
         HasPlainComplexityValue V (pairCode x y) kxy ∧
@@ -597,7 +597,7 @@ lemma exists_incidence_muchnik_counterexample
     hExercise n hN e kxy hkxy hhighZero
   refine ⟨e, kx, ky, kxy, ?_, ?_, hkxy, hkx, hky,
     hkxyClose, hkxClose, hkyClose, hmi, hregion⟩
-  · exact concretePointCode_length n e.1.1
-  · exact concreteLineCode_length n e.1.2
+  · exact concretePointCode_length n e.val.1
+  · exact concreteLineCode_length n e.val.2
 
 end Kolmogorov

@@ -55,8 +55,8 @@ private lemma exists_isKurtzRandom_not_isBalanced_countable_computable :
   have hex : ∀ f : {f : ℕ → List BitString | Computable f},
       ∃ c : Nat.Partrec.Code, Nat.Partrec.Code.eval c =
         fun n => Part.bind (Encodable.decode (α := ℕ) n) fun a =>
-          (((f.1 a : List BitString) : Part (List BitString))).map Encodable.encode :=
-    fun f => Nat.Partrec.Code.exists_code.mp f.2.partrec
+          (((f.val a : List BitString) : Part (List BitString))).map Encodable.encode :=
+    fun f => Nat.Partrec.Code.exists_code.mp f.property.partrec
   choose g hg using hex
   have hinj : Function.Injective g := by
     intro f₁ f₂ h
@@ -184,20 +184,20 @@ private lemma exists_isKurtzRandom_not_isBalanced_assembly :
     exists_isKurtzRandom_not_isBalanced_countable_computable.mono (fun f hf => hf.1)
   have : Countable S := hS.to_subtype
   let U : ℕ → Set CantorSeq := fun N => {w | ∃ n ≥ N, (3 / 4 : ℝ) ≤ (Kolmogorov.freqOne w n : ℝ)}
-  let F : ℕ ⊕ S → Set CantorSeq := Sum.elim U (fun f => (⋂ n, ⋃ x ∈ f.1 n,
+  let F : ℕ ⊕ S → Set CantorSeq := Sum.elim U (fun f => (⋂ n, ⋃ x ∈ f.val n,
                                                           {w | IsCantorPrefix x w})ᶜ)
   have hopen : ∀ i, IsOpen (F i) := by
     rintro (N | f)
     · exact (exists_isKurtzRandom_not_isBalanced_dense_freq N).2
-    · change IsOpen (⋂ n, ⋃ x ∈ f.1 n, {w | IsCantorPrefix x w})ᶜ
-      have hc : IsClosed (⋂ n, ⋃ x ∈ f.1 n, {w | IsCantorPrefix x w}) :=
+    · change IsOpen (⋂ n, ⋃ x ∈ f.val n, {w | IsCantorPrefix x w})ᶜ
+      have hc : IsClosed (⋂ n, ⋃ x ∈ f.val n, {w | IsCantorPrefix x w}) :=
         isClosed_iInter fun n =>
-          (List.finite_toSet (f.1 n)).isClosed_biUnion (fun x _ => isClosed_cantorCylinder x)
+          (List.finite_toSet (f.val n)).isClosed_biUnion (fun x _ => isClosed_cantorCylinder x)
       exact hc.isOpen_compl
   have hdense : ∀ i, Dense (F i) := by
     rintro (N | f)
     · exact (exists_isKurtzRandom_not_isBalanced_dense_freq N).1
-    · exact exists_isKurtzRandom_not_isBalanced_dense_compl f.1 f.2.2
+    · exact exists_isKurtzRandom_not_isBalanced_dense_compl f.val f.property.2
   obtain ⟨w, hw⟩ := (dense_iInter_of_isOpen hopen hdense).nonempty
   rw [Set.mem_iInter] at hw
   refine ⟨w, ?_, ?_⟩

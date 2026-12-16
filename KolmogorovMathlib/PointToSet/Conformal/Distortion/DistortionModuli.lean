@@ -70,7 +70,7 @@ private lemma abs_zeta_sub_potential_lt (C : UniformConformalData X) {ε δ : �
 theorem distortionModuli (C : UniformConformalData X) :
     UniformContinuous C.potential :=
   C.uniformContinuous_ζ.comp
-    ((uniformContinuous_id.prodMk uniformContinuous_id).subtype_mk fun x ↦ diagPair C x |>.2)
+    ((uniformContinuous_id.prodMk uniformContinuous_id).subtype_mk fun x ↦ diagPair C x |>.property)
 
 /-- Every positive error has a uniform one-step distance bound at a smaller radius.
 Blueprint node `conf:moduli`. -/

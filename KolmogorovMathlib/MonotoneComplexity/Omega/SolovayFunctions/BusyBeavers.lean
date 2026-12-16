@@ -108,7 +108,7 @@ theorem plainKNatSublevel_subset {V : Map} {a b : ℕ} (h : a ≤ b) :
 theorem BP_mono (U : Map) : Monotone (BP U) := by
   intro a b hab
   rcases Set.eq_empty_or_nonempty (kpNatSublevel U a) with he | hne
-  · rw [BP, he, csSup_empty]
+  · rw [BP, he, sSup_empty]
     exact Nat.zero_le _
   · exact csSup_le_csSup (kpNatSublevel_finite U b).bddAbove hne (kpNatSublevel_subset hab)
 
@@ -116,7 +116,7 @@ theorem BP_mono (U : Map) : Monotone (BP U) := by
 theorem BPlain_mono (V : Map) : Monotone (BPlain V) := by
   intro a b hab
   rcases Set.eq_empty_or_nonempty (plainKNatSublevel V a) with he | hne
-  · rw [BPlain, he, csSup_empty]
+  · rw [BPlain, he, sSup_empty]
     exact Nat.zero_le _
   · exact csSup_le_csSup (plainKNatSublevel_finite V b).bddAbove hne
       (plainKNatSublevel_subset hab)
@@ -148,7 +148,7 @@ lower bounds `BP(k - c) ≤ …` of Theorems 114–115 are established. -/
 theorem BP_le_of_forall {U : Map} {n b : ℕ} (h : ∀ k, KPNat U k ≤ (n : ENat) → k ≤ b) :
     BP U n ≤ b := by
   rcases Set.eq_empty_or_nonempty (kpNatSublevel U n) with he | hne
-  · rw [BP, he, csSup_empty]
+  · rw [BP, he, sSup_empty]
     exact Nat.zero_le _
   · exact csSup_le hne h
 
@@ -183,7 +183,7 @@ theorem kpNatSublevel_zero_eq_empty {U : Map} (hU : IsOptimalPrefixConditional U
 
 /-- `BP U 0 = 0` for an optimal prefix-free machine. -/
 theorem BP_zero {U : Map} (hU : IsOptimalPrefixConditional U) : BP U 0 = 0 := by
-  rw [BP, kpNatSublevel_zero_eq_empty hU, csSup_empty]
+  rw [BP, kpNatSublevel_zero_eq_empty hU, sSup_empty]
   rfl
 
 /-- **SUV p. 171.** `C(x) ≤ K(x) + O(1)` makes the *plain* busy beaver at least as
@@ -199,7 +199,7 @@ theorem exists_const_BP_le_BPlain {U V : Map} (hU : IsOptimalPrefixConditional U
   obtain ⟨c₂, h₂⟩ := exists_const_KPNat_natBits_equiv U hU
   refine ⟨c₁ + c₂, fun n => ?_⟩
   rcases Set.eq_empty_or_nonempty (kpNatSublevel U n) with he | hne
-  · rw [BP, he, csSup_empty]
+  · rw [BP, he, sSup_empty]
     exact Nat.zero_le _
   · have hmem : KPNat U (BP U n) ≤ (n : ENat) := (BP_mem_and_le hne).1
     refine le_BPlain_of_plainKNat_le (V := V) (n := n + (c₁ + c₂)) ?_
@@ -224,7 +224,7 @@ theorem exists_const_BPlain_le_BP {U V : Map} (hU : IsOptimalPrefixConditional U
   obtain ⟨c₃, h₃⟩ := KPPlain_le_two_mul_length U hU
   refine ⟨max 2 (2 + c₁ + c₂ + c₃), fun n => ?_⟩
   rcases Set.eq_empty_or_nonempty (plainKNatSublevel V n) with he | hne
-  · rw [BPlain, he, csSup_empty]
+  · rw [BPlain, he, sSup_empty]
     exact Nat.zero_le _
   · have hmem : plainKNat V (BPlain V n) ≤ (n : ENat) := (BPlain_mem_and_le hne).1
     have hfin : plainKNat V (BPlain V n) ≠ ⊤ := by
@@ -327,7 +327,7 @@ theorem BPprime_ne_top {m : ℕ → ℝ≥0∞} (hm : IsUniversalSemimeasureNat 
   have hfin : (∑' n, m n) ≠ ⊤ := ne_top_of_le_ne_top one_ne_top hm.tsum_le_one
   obtain ⟨N, hN⟩ := exists_tsum_tail_lt hfin hpos
   rw [BPprime, Ne, natSInfTop_eq_top_iff]
-  exact Set.nonempty_iff_ne_empty.1 ⟨N, hN⟩
+  exact Set.ne_empty_iff_nonempty.2 ⟨N, hN⟩
 
 /-- **SUV p. 170.** The two definitions of `BP` agree up to an `O(1)` shift of the
 argument. -/
@@ -409,7 +409,7 @@ theorem convergenceModulus_ne_top {a : ℕ → ℚ} {α : ℝ}
     convergenceModulus a α ε ≠ ⊤ := by
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 h ε hε
   rw [convergenceModulus, Ne, natSInfTop_eq_top_iff]
-  refine Set.nonempty_iff_ne_empty.1 ⟨N, fun n hn => ?_⟩
+  refine Set.ne_empty_iff_nonempty.2 ⟨N, fun n hn => ?_⟩
   have := hN n (le_of_lt hn)
   rwa [Real.dist_eq, abs_sub_comm] at this
 
@@ -465,7 +465,7 @@ theorem convergenceModulus_ge_busyBeaverPrefix_of_isMartinLofRandomReal {U : Map
     convergenceModulus_ne_top hsum hεpos
   have hSne :
       {N : ℕ | ∀ n, N < n → |α - ((partialSums r n : ℚ) : ℝ)| < (2 : ℝ)⁻¹ ^ k}.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hemp
     exact hne ((natSInfTop_eq_top_iff _).2 hemp)
   have hmem := Nat.sInf_mem hSne

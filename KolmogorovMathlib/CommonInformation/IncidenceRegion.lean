@@ -81,13 +81,13 @@ lemma pairPlainK_incident_region_source_bounds
     (V : Map) (hV : isOptimalConditional V) :
   ∃ C, ∀ n (e : ConcreteIncidentEdge n) t,
     t ∈ CommonInformationRegion V
-      (concretePointCode n e.1.1) (concreteLineCode n e.1.2) →
-    pairPlainK V (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2) ≤
+      (concretePointCode n e.val.1) (concreteLineCode n e.val.2) →
+    pairPlainK V (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2) ≤
       ((t.1 + t.2.2 / 2 + max (t.2.2 / 2) t.2.1 +
         logSlack C (n + t.1 + t.2.1 + t.2.2 + 1) : Nat) : ENat) ∧
-    pairPlainK V (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2) ≤
+    pairPlainK V (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2) ≤
       ((t.1 + t.2.1 / 2 + max (t.2.1 / 2) t.2.2 +
         logSlack C (n + t.1 + t.2.1 + t.2.2 + 1) : Nat) : ENat) := by
   obtain ⟨C₀, hC₀⟩ := pairPlainK_incidentCommonWitness_source_bounds V hV
@@ -95,9 +95,9 @@ lemma pairPlainK_incident_region_source_bounds
   intro n e t ht
   obtain ⟨hα, hβ, hγ⟩ := commonInformationRegion_coords_pos ht
   have hinc : concreteIncidentCodeRel n
-      (concretePointCode n e.1.1) (concreteLineCode n e.1.2) :=
+      (concretePointCode n e.val.1) (concreteLineCode n e.val.2) :=
     concreteIncidentCodeRel_iff_exists_edge.mpr ⟨e, rfl, rfl⟩
-  have hmem : (concretePointCode n e.1.1, concreteLineCode n e.1.2) ∈
+  have hmem : (concretePointCode n e.val.1, concreteLineCode n e.val.2) ∈
       incidentCommonWitnessPairsLe V n (t.1 - 1) (t.2.1 - 1) (t.2.2 - 1) :=
     mem_incidentCommonWitnessPairsLe_of_mem_region hα hβ hγ hinc ht
   obtain ⟨hb1, hb2⟩ := hC₀ n (t.1 - 1) (t.2.1 - 1) (t.2.2 - 1) _ _ hmem
@@ -146,11 +146,11 @@ theorem incidence_region_containment
     (V : Map) (hV : isOptimalConditional V) :
   ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n) kxy,
     HasPlainComplexityValue V
-      (pairCode (concretePointCode n e.1.1)
-        (concreteLineCode n e.1.2)) kxy →
+      (pairCode (concretePointCode n e.val.1)
+        (concreteLineCode n e.val.2)) kxy →
     3 * n ≤ kxy + logSlack d n →
     ∀ t ∈ CommonInformationRegion V
-      (concretePointCode n e.1.1) (concreteLineCode n e.1.2),
+      (concretePointCode n e.val.1) (concreteLineCode n e.val.2),
       commonInformationTripleInflate
         (logSlack C (n + t.1 + t.2.1 + t.2.2 + 1)) t ∈
           IncidenceRegionEnvelope n := by
@@ -159,8 +159,8 @@ theorem incidence_region_containment
   refine ⟨Ch + d, ?_⟩
   intro n e kxy hkxy hhigh t ht
   obtain ⟨hb1, hb2⟩ := hCh n e t ht
-  have hpair : pairPlainK V (concretePointCode n e.1.1)
-      (concreteLineCode n e.1.2) = (kxy : ENat) := hkxy
+  have hpair : pairPlainK V (concretePointCode n e.val.1)
+      (concreteLineCode n e.val.2) = (kxy : ENat) := hkxy
   rw [hpair] at hb1 hb2
   have hb1' : kxy ≤ t.1 + t.2.2 / 2 + max (t.2.2 / 2) t.2.1 +
       logSlack Ch (n + t.1 + t.2.1 + t.2.2 + 1) := by exact_mod_cast hb1

@@ -162,7 +162,7 @@ lemma commonWitnessRectangle_interedges_card_le_capacity
       refine ⟨Finset.mem_image_of_mem _ hp1, Finset.mem_image_of_mem _ hp2, ?_⟩
       change Incident (concretePointDecode n p.1) (concreteLineDecode n p.2)
       rw [hex, hey, concretePointDecode_code, concreteLineDecode_code]
-      exact AffineIncidence.mem_incidentEdges_iff.mp e.2
+      exact AffineIncidence.mem_incidentEdges_iff.mp e.property
     · intro p hp p' hp' heq
       rw [Finset.mem_coe, Rel.mem_interedges_iff] at hp hp'
       obtain ⟨e, hex, hey⟩ := concreteIncidentCodeRel_iff_exists_edge.mp hp.2.2
@@ -252,19 +252,19 @@ lemma incidence_region_capacity_necessary
     ∃ C N, ∀ n, N ≤ n →
       ∀ (e : ConcreteIncidentEdge n) (kxy : Nat),
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy →
+          (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy →
         3 * n ≤ kxy + logSlack d n →
         ∀ (α β γ : Nat),
         (α, β, γ) ∈ CommonInformationRegion V
-          (concretePointCode n e.1.1) (concreteLineCode n e.1.2) →
+          (concretePointCode n e.val.1) (concreteLineCode n e.val.2) →
         2 ^ (3 * n) ≤ 2 ^ (α + logSlack C n) *
           concreteIncidenceCapacity n (2 ^ β) (2 ^ γ) := by
   obtain ⟨c₀, hclamp⟩ := incidentCommonWitness_cond_clamp V hV
   obtain ⟨cSel, hSel⟩ := pairPlainK_incidentCommonWitness_le V hV
   refine ⟨66 + 8 * (Nat.bits c₀).length + cSel + d, 1, ?_⟩
   intro n _hn e kxy hkxy hhigh α β γ hregion
-  set x := concretePointCode n e.1.1 with hx_def
-  set y := concreteLineCode n e.1.2 with hy_def
+  set x := concretePointCode n e.val.1 with hx_def
+  set y := concreteLineCode n e.val.2 with hy_def
   set K := concreteIncidenceCapacity n (2 ^ β) (2 ^ γ) with hK_def
   set C := 66 + 8 * (Nat.bits c₀).length + cSel + d with hC_def
   have hKpos : 0 < K :=
@@ -293,9 +293,9 @@ lemma incidence_region_capacity_necessary
     have hmem0 : (x, y) ∈ incidentCommonWitnessPairsLe V n (α - 1) (β - 1) (γ - 1) :=
       mem_incidentCommonWitnessPairsLe_of_mem_region hαpos hβpos hγpos hinc hregion
     have hxlen : x.length = 2 * (n + 1) := by
-      rw [hx_def]; exact concretePointCode_length n e.1.1
+      rw [hx_def]; exact concretePointCode_length n e.val.1
     have hylen : y.length = 2 * (n + 1) := by
-      rw [hy_def]; exact concreteLineCode_length n e.1.2
+      rw [hy_def]; exact concreteLineCode_length n e.val.2
     set β'' := min (β - 1) (x.length + c₀) with hβ''_def
     set γ'' := min (γ - 1) (y.length + c₀) with hγ''_def
     have hmem : (x, y) ∈ incidentCommonWitnessPairsLe V n (α - 1) β'' γ'' :=

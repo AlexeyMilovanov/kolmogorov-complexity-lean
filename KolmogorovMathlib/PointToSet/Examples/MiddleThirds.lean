@@ -627,7 +627,7 @@ theorem middleThirds_dimensions :
     _root_.dimH cantorSet = ENNReal.ofReal (Real.log 2 / Real.log 3) := by
   apply le_antisymm dimH_cantorSet_le
   have hd := Isometry.dimH_image (f := (Subtype.val : cantorSet → ℝ))
-    isometry_subtype_coe Set.univ
+    isometry_subtypeVal Set.univ
   rw [Set.image_univ, Subtype.range_coe] at hd
   obtain ⟨A, hA⟩ := hausdorffAchievingOracle middleThirdsPresentation Set.univ
   obtain ⟨x, hx⟩ := exists_point_le_staticPointDimensions_fst A

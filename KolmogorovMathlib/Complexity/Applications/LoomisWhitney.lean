@@ -158,7 +158,7 @@ private lemma sq_volume_le_volume_projections_integral_cauchy_schwarz
     {α : Type*} [MeasurableSpace α] (μ : MeasureTheory.Measure α) (u v : α → ENNReal)
     (hu : AEMeasurable u μ) (hv : AEMeasurable v μ) :
     (∫⁻ a, u a * v a ∂μ) ^ 2 ≤ (∫⁻ a, u a ^ 2 ∂μ) * (∫⁻ a, v a ^ 2 ∂μ) := by
-  have h := pow_le_pow_left'
+  have h := pow_le_pow_left
     (ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two hu hv) 2
   simpa [mul_pow, ← ENNReal.rpow_mul_natCast] using h
 
@@ -259,7 +259,7 @@ theorem sq_volume_le_volume_projections {V : Set (ℝ × ℝ × ℝ)} (hV : IsCo
       ((fun p : ℝ × ℝ × ℝ => p.2) '' V).indicator (1 : ℝ × ℝ → ENNReal) p.2 *
       ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V).indicator (1 : ℝ × ℝ → ENNReal) (p.1, p.2.2)) ^ 2
           :=
-    pow_le_pow_left' h_mono 2
+    pow_le_pow_left h_mono 2
   have hf_meas : Measurable (((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V).indicator (1 : ℝ × ℝ →
       ENNReal)) :=
     Measurable.indicator measurable_const hm1

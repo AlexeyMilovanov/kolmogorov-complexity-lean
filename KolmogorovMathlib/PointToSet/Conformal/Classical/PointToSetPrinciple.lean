@@ -133,7 +133,7 @@ private lemma exists_finite_isCover_encard_eq {ε : NNReal} {Y : Set X}
   have : Nonempty { s : Set X // Metric.IsCover ε Y s } := ⟨⟨C₀, hC₀⟩⟩
   obtain ⟨C, hC⟩ := ENat.exists_eq_iInf
     (fun C : { s : Set X // Metric.IsCover ε Y s } ↦ (C : Set X).encard)
-  refine ⟨C, ?_, C.2, ?_⟩
+  refine ⟨C, ?_, C.property, ?_⟩
   · refine Set.encard_lt_top_iff.mp ?_
     simp only [hC, iInf_lt_top, Set.encard_lt_top_iff, Subtype.exists, exists_prop]
     exact ⟨C₀, hC₀, Set.not_infinite.mp hfin₀⟩

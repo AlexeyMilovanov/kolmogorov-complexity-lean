@@ -424,11 +424,11 @@ theorem exists_largest_of_isUniversalAlphaTest {α : ℝ}
     ∃ A : Set CantorSeq, IsEffectiveAlphaNull α A ∧
       ∀ B : Set CantorSeq, IsEffectiveAlphaNull α B → B ⊆ A := by
   obtain ⟨I, hIc, hIsum, hIcov⟩ := h
-  refine ⟨⋂ q : {q : ℚ // 0 < q}, ⋃ k, (I q.1 k).elim ∅ cantorCylinder, ?_, ?_⟩
+  refine ⟨⋂ q : {q : ℚ // 0 < q}, ⋃ k, (I q.val k).elim ∅ cantorCylinder, ?_, ?_⟩
   · refine ⟨fun ε k => I (ε / 2) k,
       hIc.comp (computable_ratHalf.comp Computable.fst) Computable.snd, fun ε hε => ⟨?_, ?_⟩⟩
     · exact Set.iInter_subset
-        (fun q : {q : ℚ // 0 < q} => ⋃ k, (I q.1 k).elim ∅ cantorCylinder)
+        (fun q : {q : ℚ // 0 < q} => ⋃ k, (I q.val k).elim ∅ cantorCylinder)
         ⟨ε / 2, by linarith⟩
     · have hεR : (0 : ℝ) < (ε : ℝ) := by exact_mod_cast hε
       change (∑' k, coverAlphaMass α (I (ε / 2) k)) < ENNReal.ofReal (ε : ℝ)
@@ -437,7 +437,7 @@ theorem exists_largest_of_isUniversalAlphaTest {α : ℝ}
       push_cast
       linarith
   · intro B hB
-    exact Set.subset_iInter fun q => hIcov B hB q.1 q.2
+    exact Set.subset_iInter fun q => hIcov B hB q.val q.property
 
 /-- **SUV Theorem 117 (§5.8, p. 173).** For every rational `α > 0` there exists
 the largest (with respect to inclusion) effectively `α`-null set. -/

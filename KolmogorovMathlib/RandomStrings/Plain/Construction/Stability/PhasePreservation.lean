@@ -52,7 +52,7 @@ variable {P : FighterParams} {d : ℕ}
 
 private lemma PhaseInvariantStep.trans {s t u : FighterState} (h₁ : PhaseInvariantStep Q s t)
     (h₂ : PhaseInvariantStep Q t u) : PhaseInvariantStep Q s u :=
-  ⟨h₂.1.trans h₁.1, h₂.2⟩
+  ⟨h₂.tick_eq.trans h₁.tick_eq, h₂.active⟩
 
 private lemma PhaseInvariantStep.foldl {α : Type} (f : α → FighterState → FighterState)
     (hf : ∀ a s, ActivePhasesSatisfy Q s → PhaseInvariantStep Q s (f a s))
@@ -60,7 +60,7 @@ private lemma PhaseInvariantStep.foldl {α : Type} (f : α → FighterState → 
     PhaseInvariantStep Q s (xs.foldl (fun s a ↦ f a s) s) := by
   induction xs generalizing s with
   | nil => exact ⟨rfl, hs⟩
-  | cons a xs ih => exact (hf a s hs).trans (ih _ (hf a s hs).2)
+  | cons a xs ih => exact (hf a s hs).trans (ih _ (hf a s hs).active)
 
 private lemma satisfies_of_activeAt {s : FighterState} {j : ℕ} {phase : FighterPhase}
     (hs : ActivePhasesSatisfy Q s) (hp : s.activeAt d j = some phase) :
@@ -104,10 +104,10 @@ private lemma fighterAllocate_invariantStep (s : FighterState) (j : ℕ) (kind :
           !s.allocated.any (fun a => a.input == p))) with
     | none =>
       have h := fighterCancel_invariantStep (d := d) { s with failed := true } j .saturated j hs
-      exact ⟨h.1, h.2⟩
+      exact ⟨h.tick_eq, h.active⟩
     | some p =>
-      refine ⟨(fighterAbortAbove_invariantStep (d := d) (Q := Q) _ j ?_).1,
-        (fighterAbortAbove_invariantStep (d := d) (Q := Q) _ j ?_).2⟩ <;> exact hs
+      refine ⟨(fighterAbortAbove_invariantStep (d := d) (Q := Q) _ j ?_).tick_eq,
+        (fighterAbortAbove_invariantStep (d := d) (Q := Q) _ j ?_).active⟩ <;> exact hs
 
 private lemma fighterPayoff_invariantStep (s : FighterState) (j : ℕ) (q : Coordinate)
     (hs : ActivePhasesSatisfy Q s) : PhaseInvariantStep Q s (fighterPayoff P d j q s) := by
@@ -121,10 +121,10 @@ private lemma fighterPayoff_invariantStep (s : FighterState) (j : ℕ) (q : Coor
         simp only [he] at ha ⊢
         cases success <;> simp only [Bool.false_eq_true, ite_false, ite_true]
         · exact ha
-        · refine ⟨ha.1, ?_⟩
+        · refine ⟨ha.tick_eq, ?_⟩
           intro p hp
           obtain ⟨old, hold, rfl⟩ := List.mem_map.mp hp
-          exact ha.2 old hold
+          exact ha.active old hold
     · exact ⟨rfl, hs⟩
 
 private lemma fighterFulfillReady_invariantStep (s : FighterState) (j : ℕ)
@@ -150,7 +150,7 @@ private lemma fighterFuelUnit_invariantStep (s : FighterState) (j : ℕ) (q : Co
       let output := pairCode (triple q.1 (q.2 - d) phase.candidate.1) index
       have hc := putPhase_invariantStep (d := d) s charged hs hp
       have ha := fighterAllocate_invariantStep (d := d) (s.putPhase d charged) j .fuel
-        (levelUpper j + d) output hc.2
+        (levelUpper j + d) output hc.active
       have hbefore := hc.trans ha
       change PhaseInvariantStep Q s
         (match fighterAllocate d j .fuel (levelUpper j + d) output (s.putPhase d charged) with
@@ -164,8 +164,8 @@ private lemma fighterFuelUnit_invariantStep (s : FighterState) (j : ℕ) (q : Co
         cases success <;> simp only [Bool.false_eq_true, ite_false, ite_true]
         · exact hbefore
         · have hput := putPhase_invariantStep (d := d) next
-            ((charged.insertIndex d q index).fundRequests d next.fulfilled) hbefore.2 hp
-          exact hbefore.trans (hput.trans (fighterFulfillReady_invariantStep _ j hput.2))
+            ((charged.insertIndex d q index).fundRequests d next.fulfilled) hbefore.active hp
+          exact hbefore.trans (hput.trans (fighterFulfillReady_invariantStep _ j hput.active))
     · exact ⟨rfl, hs⟩
 
 private lemma fighterFuelUnits_invariantStep (s : FighterState) (j : ℕ) (q : Coordinate)
@@ -175,7 +175,7 @@ private lemma fighterFuelUnits_invariantStep (s : FighterState) (j : ℕ) (q : C
   | zero => exact ⟨rfl, hs⟩
   | succ count ih =>
     exact (fighterFuelUnit_invariantStep s j q hs).trans
-      (ih _ (fighterFuelUnit_invariantStep s j q hs).2)
+      (ih _ (fighterFuelUnit_invariantStep s j q hs).active)
 
 private lemma fighterOpponent_invariantStep (s : FighterState) (j : ℕ) (e : ProgramEvent)
     (hs : ActivePhasesSatisfy Q s) :
@@ -197,7 +197,7 @@ private lemma fighterOpponent_invariantStep (s : FighterState) (j : ℕ) (e : Pr
             opponentRemaining := phase.opponentRemaining - 1
             buffer := (phase.game d).addCounters phase.buffer (phase.unitVector d q) }
           have hput := putPhase_invariantStep (d := d) s (next.fundRequests d s.fulfilled) hs hp
-          exact hput.trans (fighterFulfillReady_invariantStep _ j hput.2)
+          exact hput.trans (fighterFulfillReady_invariantStep _ j hput.active)
 
 private lemma fighterDummy_invariantStep (s : FighterState) (j : ℕ)
     (hs : ActivePhasesSatisfy Q s) : PhaseInvariantStep Q s (fighterDummy d j s) := by
@@ -217,7 +217,7 @@ private lemma fighterDummy_invariantStep (s : FighterState) (j : ℕ)
           simp only [he] at ha ⊢
           cases success <;> simp only [Bool.false_eq_true, ite_false, ite_true]
           · exact ha
-          · exact ha.trans (putPhase_invariantStep (d := d) next _ ha.2 hp)
+          · exact ha.trans (putPhase_invariantStep (d := d) next _ ha.active hp)
 
 private lemma fighterFlushBuffer_invariantStep (s : FighterState) (j : ℕ)
     (hs : ActivePhasesSatisfy Q s) :
@@ -263,8 +263,8 @@ private lemma fighterStrategyMove_invariantStep (s : FighterState) (j : ℕ)
           cases hlive : next.activeAt d j with
           | none => exact hn
           | some live =>
-            have hq := satisfies_of_activeAt hn.2 hlive
-            exact hn.trans (putPhase_invariantStep (d := d) next _ hn.2 hq)
+            have hq := satisfies_of_activeAt hn.active hlive
+            exact hn.trans (putPhase_invariantStep (d := d) next _ hn.active hq)
         · exact ⟨rfl, hs⟩
     · exact ⟨rfl, hs⟩
 
@@ -300,7 +300,7 @@ private lemma fighterClosure_invariantStep (fuel : ℕ) (s : FighterState) (j : 
     | some next =>
       have hn := fighterLevelAction_invariantStep (P := P) (d := d) s j hs
       simp only [ha, Option.getD_some] at hn
-      exact hn.trans (ih next hn.2)
+      exact hn.trans (ih next hn.active)
 
 end Steps
 
@@ -321,23 +321,23 @@ theorem fighterProcessLevel_preserves_active (P : FighterParams) (d l : ℕ)
       PhaseInvariantStep Q t (fighterStartPhase P d l candidate t) := by
     let waiting := fighterAbortAbove d l (fighterCancel d l .replaced l t)
     have hc := fighterCancel_invariantStep (d := d) t l .replaced l hs
-    have hw := hc.trans (fighterAbortAbove_invariantStep (d := d) _ l hc.2)
+    have hw := hc.trans (fighterAbortAbove_invariantStep (d := d) _ l hc.active)
     have hp := putPhase_invariantStep (d := d) waiting
-      (fighter_construction P d l candidate waiting) hw.2
-      (hnew candidate waiting (ht.trans hw.1.symm))
-    exact ⟨hp.1.trans hw.1, hp.2⟩
+      (fighter_construction P d l candidate waiting) hw.active
+      (hnew candidate waiting (ht.trans hw.tick_eq.symm))
+    exact ⟨hp.tick_eq.trans hw.tick_eq, hp.active⟩
   unfold fighterProcessLevel
   have hc := fighterFulfillReady_invariantStep (P := P) (d := d) s l hs
   refine hc.trans ?_
   cases ev with
-  | none => exact fighterClosure_invariantStep _ _ l hc.2
+  | none => exact fighterClosure_invariantStep _ _ l hc.active
   | some e =>
     dsimp only
     split
-    · have hn := start _ (e.2.2.1, e.1) ((he e rfl).trans hc.1.symm) hc.2
-      exact hn.trans (fighterClosure_invariantStep _ _ l hn.2)
-    · have hn := fighterOpponent_invariantStep (P := P) (d := d) _ l e.2.2 hc.2
-      exact hn.trans (fighterClosure_invariantStep _ _ l hn.2)
+    · have hn := start _ (e.2.2.1, e.1) ((he e rfl).trans hc.tick_eq.symm) hc.active
+      exact hn.trans (fighterClosure_invariantStep _ _ l hn.active)
+    · have hn := fighterOpponent_invariantStep (P := P) (d := d) _ l e.2.2 hc.active
+      exact hn.trans (fighterClosure_invariantStep _ _ l hn.active)
 
 /-- A property of the frozen fields (level, candidate, initial allocations, game code) that holds
 of every phase at its construction holds of every active phase at every tick.
@@ -368,14 +368,14 @@ theorem active_phase_of_construction (P : FighterParams) (d : ℕ)
       | cons j ls ihls =>
         have hstep := fighterProcessLevel_preserves_active P d j event s Q
           (fun e he ↦ (hevent e he).trans ht.symm) (hnew j) hs
-        exact hstep.trans (ihls _ (hstep.1.trans ht) hstep.2)
+        exact hstep.trans (ihls _ (hstep.tick_eq.trans ht) hstep.active)
     dsimp [fighterState, fighter_actions]
     split
     · intro p hp
       simp [initialFighterState] at hp
     · let current : FighterState :=
         { fighterState P d tick with tick := tick + 1, schedule := masterState P.B (tick + 1) }
-      exact (hfold _ current rfl ih).2
+      exact (hfold _ current rfl ih).active
 
 /-- Every active phase satisfies any initialization property of its frozen fields, with the
 fields in the order level, candidate, game code, initial allocations: the form of

@@ -940,7 +940,7 @@ theorem exists_quadruples_profileClose_problemK_disjImp_gap (D : Map)
     by_cases hX : disjImpProblem P
         (exists_quadruples_profileClose_problemK_disjImp_gap_derived (u n)) = ∅
     · rw [hX]; simp
-    obtain ⟨π, hπX, hπeq⟩ := exists_mem_plainK_eq_problemK D (Set.nonempty_iff_ne_empty.mpr hX)
+    obtain ⟨π, hπX, hπeq⟩ := exists_mem_plainK_eq_problemK D (Set.ne_empty_iff_nonempty.mp hX)
     by_cases hpt : plainK D π = ⊤
     · rw [← hπeq, hpt]; simp
     obtain ⟨p, hp⟩ := ENat.ne_top_iff_exists.mp hpt

@@ -29,7 +29,7 @@ open scoped ENNReal
 Blueprint node `enum:score`. -/
 noncomputable def classComplexityENat (U : Map) (hU : IsOptimalPrefixConditional U)
     (A : EffectiveMixtureClass U hU) (Q : Measure CantorSeq) : ENat :=
-  ⨅ i : {i : ℕ // A.model i = Q}, KPNat U i.1
+  ⨅ i : {i : ℕ // A.model i = Q}, KPNat U i.val
 
 /-- The natural relative complexity, finite on the class carrier.
 Blueprint node `enum:score`. -/
@@ -48,11 +48,11 @@ theorem enum_relative_attained (U : Map) (hU : IsOptimalPrefixConditional U)
   have : Nonempty S := ⟨⟨j, hj⟩⟩
   have hle : classComplexityENat U hU A Q ≤ KPNat U j := by
     dsimp [classComplexityENat]
-    exact iInf_le (fun i : S => KPNat U i.1) ⟨j, hj⟩
+    exact iInf_le (fun i : S => KPNat U i.val) ⟨j, hj⟩
   have hfinite : classComplexityENat U hU A Q ≠ ⊤ :=
     ne_top_of_le_ne_top (KPNat_ne_top hU j) hle
-  obtain ⟨i, hi⟩ := ENat.exists_eq_iInf (fun i : S => KPNat U i.1)
-  refine ⟨hfinite, ⟨i.1, i.2, ?_⟩⟩
+  obtain ⟨i, hi⟩ := ENat.exists_eq_iInf (fun i : S => KPNat U i.val)
+  refine ⟨hfinite, ⟨i.val, i.property, ?_⟩⟩
   simpa [classComplexityENat] using hi
 
 /-- A relative-complexity sublevel contains at most `2^(a+1)` measures.
@@ -173,18 +173,18 @@ theorem enum_argmin (U : Map) (hU : IsOptimalPrefixConditional U)
   have hE : Nonempty E := by
     rcases hx with ⟨Q, hQ, hQpos⟩
     exact ⟨⟨Q, hQ, hQpos⟩⟩
-  let k (q : E) : ℕ := classComplexity U hU A q.1
-  let m (q : E) : ℝ := (cantorMass q.1 x).toReal
+  let k (q : E) : ℕ := classComplexity U hU A q.val
+  let m (q : E) : ℝ := (cantorMass q.val x).toReal
   have hm : ∀ q : E, 0 < m q ∧ m q ≤ 1 := by
     intro q
-    have h1 : 0 < cantorMass q.1 x := q.2.2
-    have h2 : cantorMass q.1 x ≤ 1 := by
-      rcases q.2.1 with ⟨i, hi⟩
+    have h1 : 0 < cantorMass q.val x := q.property.2
+    have h2 : cantorMass q.val x ≤ 1 := by
+      rcases q.property.1 with ⟨i, hi⟩
       have hp : IsProbabilityMeasure (A.model i) := (A.A i).probability
       rw [← hi]
       exact prob_le_one
     constructor
-    · have htop : cantorMass q.1 x ≠ ⊤ := ne_top_of_le_ne_top (by norm_num) h2
+    · have htop : cantorMass q.val x ≠ ⊤ := ne_top_of_le_ne_top (by norm_num) h2
       exact (ENNReal.toReal_pos h1.ne' htop)
     · apply ENNReal.toReal_le_of_le_ofReal zero_le_one
       rw [ENNReal.ofReal_one]
@@ -193,26 +193,26 @@ theorem enum_argmin (U : Map) (hU : IsOptimalPrefixConditional U)
     intro a
     let S := {Q : Measure CantorSeq | Q ∈ A.carrier ∧ classComplexity U hU A Q ≤ a}
     have hS : Set.Finite S := (enum_relative_finite U hU A a).1
-    have hsub : (fun (q : E) => q.1) '' {q : E | k q ≤ a} ⊆ S := by
+    have hsub : (fun (q : E) => q.val) '' {q : E | k q ≤ a} ⊆ S := by
       rintro _ ⟨q, hq, rfl⟩
-      exact ⟨q.2.1, hq⟩
-    have hinj : Set.InjOn (fun (q : E) => q.1) {q : E | k q ≤ a} := by
+      exact ⟨q.property.1, hq⟩
+    have hinj : Set.InjOn (fun (q : E) => q.val) {q : E | k q ≤ a} := by
       intro x hx y hy hxy
       exact Subtype.ext hxy
     exact Set.Finite.of_finite_image (Set.Finite.subset hS hsub) hinj
   have ⟨q_min, hq_min⟩ := @base_argmin_generic E k m hm hfin hE
-  use q_min.1
+  use q_min.val
   constructor
-  · exact q_min.2.1
+  · exact q_min.property.1
   · constructor
-    · exact q_min.2.2
+    · exact q_min.property.2
     · intro R hR hRpos
       have hR_E : R ∈ A.carrier ∧ 0 < cantorMass R x := ⟨hR, hRpos⟩
       let r : E := ⟨R, hR_E⟩
       have hq := hq_min r
       unfold classScore
       dsimp [k, m] at hq
-      have h1 : cantorMass (q_min.1) x ≠ 0 := q_min.2.2.ne'
+      have h1 : cantorMass (q_min.val) x ≠ 0 := q_min.property.2.ne'
       have h2 : cantorMass R x ≠ 0 := hRpos.ne'
       rw [ite_eq_right_iff.mpr (fun h => False.elim (h1 h)),
           ite_eq_right_iff.mpr (fun h => False.elim (h2 h))]

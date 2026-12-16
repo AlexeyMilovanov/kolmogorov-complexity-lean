@@ -61,8 +61,8 @@ theorem lowerBSMass_scale_limit (T : X → X) (u : X → ℝ) (Z : Set X) :
 `Nat.pair j k`. -/
 private def unionCoverFamily (C : ℕ → BowenCoverFamily X) : BowenCoverFamily X where
   index := {n | (Nat.unpair n).2 ∈ (C (Nat.unpair n).1).index}
-  center n := (C (Nat.unpair n.1).1).center ⟨(Nat.unpair n.1).2, n.2⟩
-  order n := (C (Nat.unpair n.1).1).order ⟨(Nat.unpair n.1).2, n.2⟩
+  center n := (C (Nat.unpair n.val).1).center ⟨(Nat.unpair n.val).2, n.property⟩
+  order n := (C (Nat.unpair n.val).1).order ⟨(Nat.unpair n.val).2, n.property⟩
 
 omit [MetricSpace X] in
 /-- At the index `Nat.pair j k` the union family has the order and center of the `k`-th ball
@@ -84,16 +84,17 @@ the summands. -/
 private noncomputable def unionCoverFamilyEquiv (C : ℕ → BowenCoverFamily X) :
     (Σ j, (C j).index) ≃ (unionCoverFamily C).index :=
   Equiv.ofBijective
-    (fun p ↦ ⟨Nat.pair p.1 p.2.1, by
-      change (Nat.unpair (Nat.pair p.1 p.2.1)).2 ∈ (C (Nat.unpair (Nat.pair p.1 p.2.1)).1).index
+    (fun p ↦ ⟨Nat.pair p.1 p.2.val, by
+      change (Nat.unpair (Nat.pair p.1 p.2.val)).2 ∈ (C (Nat.unpair (Nat.pair p.1 p.2.val)).1).index
       rw [Nat.unpair_pair]
-      exact p.2.2⟩)
+      exact p.2.property⟩)
     ⟨by
       rintro ⟨j, k, hk⟩ ⟨j', k', hk'⟩ h
       simp only [Subtype.mk.injEq, Nat.pair_eq_pair] at h
       obtain ⟨rfl, rfl⟩ := h
       rfl,
-    fun n ↦ ⟨⟨(Nat.unpair n.1).1, (Nat.unpair n.1).2, n.2⟩, Subtype.ext (Nat.pair_unpair n.1)⟩⟩
+    fun n ↦ ⟨⟨(Nat.unpair n.val).1, (Nat.unpair n.val).2, n.property⟩,
+      Subtype.ext (Nat.pair_unpair n.val)⟩⟩
 
 /-- The union family covers the union of the sets covered by the summands. -/
 private lemma isBowenCover_unionCoverFamily {T : X → X} {Z : ℕ → Set X} {r : ℝ} {N : ℕ}
@@ -105,7 +106,7 @@ private lemma isBowenCover_unionCoverFamily {T : X → X} {Z : ℕ → Set X} {r
   have hmem : Nat.pair j k ∈ (unionCoverFamily C).index := by
     change (Nat.unpair (Nat.pair j k)).2 ∈ (C (Nat.unpair (Nat.pair j k)).1).index
     rw [Nat.unpair_pair]
-    exact k.2
+    exact k.property
   refine Set.mem_iUnion.2 ⟨⟨Nat.pair j k, hmem⟩, ?_⟩
   obtain ⟨h_order, h_center⟩ := unionCoverFamily_pair C j k hmem
   rw [h_order, h_center]
@@ -117,7 +118,8 @@ private lemma bsCoverCost_unionCoverFamily (T : X → X) (u : X → ℝ) (s r : 
     bsCoverCost T u s r (unionCoverFamily C) = ∑' j, bsCoverCost T u s r (C j) := by
   rw [bsCoverCost, ← (unionCoverFamilyEquiv C).tsum_eq, tsum_sigma']
   refine tsum_congr fun j ↦ tsum_congr fun k ↦ ?_
-  obtain ⟨h_order, h_center⟩ := unionCoverFamily_pair C j k ((unionCoverFamilyEquiv C ⟨j, k⟩).2)
+  obtain ⟨h_order, h_center⟩ :=
+    unionCoverFamily_pair C j k ((unionCoverFamilyEquiv C ⟨j, k⟩).property)
   exact congrArg₂ (bsBallWeight T u s · · r) h_order h_center
 
 /-- A cover of cost below `c` exists whenever the covering infimum is below `c`. -/
@@ -198,16 +200,16 @@ private def restrictBowenCover (T : X → X) (r : ℝ) (S : Set X) (C : BowenCov
     BowenCoverFamily X where
   index := {j | ∃ hj : j ∈ C.index,
     ∃ z ∈ S, z ∈ bowenBall T (C.order ⟨j, hj⟩) (C.center ⟨j, hj⟩) r}
-  center j := C.center ⟨j.1, j.2.1⟩
-  order j := C.order ⟨j.1, j.2.1⟩
+  center j := C.center ⟨j.val, j.property.1⟩
+  order j := C.order ⟨j.val, j.property.1⟩
 
 /-- A cover of a set covers each of its subsets by the balls that meet the subset. -/
 private lemma isBowenCover_restrictBowenCover {T : X → X} {Z S : Set X} {r : ℝ} {N : ℕ}
     {C : BowenCoverFamily X} (hC : IsBowenCover T Z r N C) (hS : S ⊆ Z) :
     IsBowenCover T S r N (restrictBowenCover T r S C) := by
-  refine ⟨fun j ↦ hC.1 ⟨j.1, j.2.1⟩, fun z hz ↦ ?_⟩
+  refine ⟨fun j ↦ hC.1 ⟨j.val, j.property.1⟩, fun z hz ↦ ?_⟩
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hC.2 (hS hz))
-  exact Set.mem_iUnion.2 ⟨⟨j.1, j.2, z, hz, hj⟩, hj⟩
+  exact Set.mem_iUnion.2 ⟨⟨j.val, j.property, z, hz, hj⟩, hj⟩
 
 /-- If every ball meeting `S` has its `t`-cost bounded by `c` times its `s`-cost, the same
 holds for the total cost of the restricted cover. -/
@@ -217,11 +219,11 @@ private lemma bsCoverCost_restrictBowenCover_le (T : X → X) (u : X → ℝ) (r
       bsBallWeight T u t (C.order i) (C.center i) r ≤
         c * bsBallWeight T u s (C.order i) (C.center i) r) :
     bsCoverCost T u t r (restrictBowenCover T r S C) ≤ c * bsCoverCost T u s r C := by
-  let g : (restrictBowenCover T r S C).index → C.index := fun j ↦ ⟨j.1, j.2.1⟩
+  let g : (restrictBowenCover T r S C).index → C.index := fun j ↦ ⟨j.val, j.property.1⟩
   have hg : Function.Injective g := fun j₁ j₂ h ↦ Subtype.ext (Subtype.mk.inj h)
   calc bsCoverCost T u t r (restrictBowenCover T r S C)
       ≤ ∑' j, c * bsBallWeight T u s (C.order (g j)) (C.center (g j)) r :=
-        tsum_le_tsum fun j ↦ hS (g j) (by simpa using j.2.2)
+        tsum_le_tsum fun j ↦ hS (g j) (by simpa using j.property.2)
     _ = c * ∑' j, bsBallWeight T u s (C.order (g j)) (C.center (g j)) r :=
         ENNReal.tsum_mul_left
     _ ≤ c * bsCoverCost T u s r C :=
@@ -287,7 +289,7 @@ private lemma exists_seq_subset_iUnion_of_eq_iUnion {Z : Set X} {S : ℕ → ℚ
   let I := {p : ℕ × ℚ // 1 ≤ p.1 ∧ 0 < p.2}
   have : Nonempty I := ⟨⟨(1, 1), by norm_num⟩⟩
   obtain ⟨e, he⟩ := exists_surjective_nat I
-  refine ⟨fun j ↦ (e j).1.1, fun j ↦ (e j).1.2, fun j ↦ (e j).2.2, fun x hx ↦ ?_⟩
+  refine ⟨fun j ↦ (e j).val.1, fun j ↦ (e j).val.2, fun j ↦ (e j).property.2, fun x hx ↦ ?_⟩
   rw [h] at hx
   simp only [Set.mem_iUnion] at hx ⊢
   obtain ⟨N, hN, ρ, hρ, hx⟩ := hx

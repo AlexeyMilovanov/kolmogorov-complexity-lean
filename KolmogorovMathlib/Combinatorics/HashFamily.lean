@@ -53,23 +53,23 @@ private abbrev HashTable (N n : ℕ) := Fin N × ↥(stringsOfLength n) → ↥(
 /-- The hash family read off a table: the table value on arguments of length `n`, the zero
 string elsewhere. -/
 private def tableFamily (N n : ℕ) (f : HashTable N n) : Fin N → BitString → BitString :=
-  fun i x => if h : x ∈ stringsOfLength n then (f (i, ⟨x, h⟩)).1 else List.replicate n false
+  fun i x => if h : x ∈ stringsOfLength n then (f (i, ⟨x, h⟩)).val else List.replicate n false
 
 private lemma tableFamily_length (N n : ℕ) (f : HashTable N n) (i : Fin N) (x : BitString) :
     (tableFamily N n f i x).length = n := by
   unfold tableFamily
   split_ifs with h
-  · exact (mem_stringsOfLength n _).1 (f (i, ⟨x, h⟩)).2
+  · exact (mem_stringsOfLength n _).1 (f (i, ⟨x, h⟩)).property
   · simp
 
 private lemma tableFamily_apply (N n : ℕ) (f : HashTable N n) (i : Fin N)
-    (x : ↥(stringsOfLength n)) : tableFamily N n f i x.1 = (f (i, x)).1 := by
+    (x : ↥(stringsOfLength n)) : tableFamily N n f i x.val = (f (i, x)).val := by
   unfold tableFamily
-  rw [dite_eq_left x.2]
+  rw [dite_eq_left x.property]
 
 /-- The values of length `n` whose `m`-bit prefix lies in `U`. -/
 private def goodValues (n m : ℕ) (U : Finset BitString) : Finset ↥(stringsOfLength n) :=
-  univ.filter fun v => prefixBits m v.1 ∈ U
+  univ.filter fun v => prefixBits m v.val ∈ U
 
 /-- Each element of `U ⊆ 𝔹ᵐ` has `2^(n-m)` extensions of length `n`. -/
 private lemma card_goodValues_le (n m : ℕ) (U : Finset BitString) :
@@ -77,19 +77,19 @@ private lemma card_goodValues_le (n m : ℕ) (U : Finset BitString) :
   classical
   calc (goodValues n m U).card
       ≤ ((U ×ˢ stringsOfLength (n - m)).image fun p => p.1 ++ p.2).card := by
-        refine card_le_card_of_injOn (fun v => v.1) ?_ Subtype.val_injective.injOn
+        refine card_le_card_of_injOn (fun v => v.val) ?_ Subtype.val_injective.injOn
         intro v hv
         simp only [goodValues, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hv
         simp only [coe_image, coe_product, Set.mem_image, Set.mem_prod, mem_coe, Prod.exists]
-        refine ⟨v.1.take m, v.1.drop m, ⟨hv, ?_⟩, List.take_append_drop m v.1⟩
-        rw [mem_stringsOfLength, List.length_drop, (mem_stringsOfLength n _).1 v.2]
+        refine ⟨v.val.take m, v.val.drop m, ⟨hv, ?_⟩, List.take_append_drop m v.val⟩
+        rw [mem_stringsOfLength, List.length_drop, (mem_stringsOfLength n _).1 v.property]
     _ ≤ (U ×ˢ stringsOfLength (n - m)).card := card_image_le
     _ = U.card * 2 ^ (n - m) := by rw [card_product, card_stringsOfLength]
 
 /-- The constrained coordinates of a table: the pairs `(i, x)` with `x ∈ T` and `i ∈ X x`. -/
 private def constrained (N n : ℕ) (T : Finset BitString) (X : ↥T → Finset (Fin N)) :
     Finset (Fin N × ↥(stringsOfLength n)) :=
-  univ.filter fun p => ∃ h : p.2.1 ∈ T, p.1 ∈ X ⟨p.2.1, h⟩
+  univ.filter fun p => ∃ h : p.2.val ∈ T, p.1 ∈ X ⟨p.2.val, h⟩
 
 /-- There are at least `∑ x, |X x|` constrained coordinates. -/
 private lemma sum_card_le_card_constrained (N n : ℕ) (T : Finset BitString)
@@ -97,7 +97,7 @@ private lemma sum_card_le_card_constrained (N n : ℕ) (T : Finset BitString)
     ∑ x : ↥T, (X x).card ≤ (constrained N n T X).card := by
   classical
   let φ : (Σ x : ↥T, ↥(X x)) → Fin N × ↥(stringsOfLength n) :=
-    fun q => (q.2.1, ⟨q.1.1, hT q.1.2⟩)
+    fun q => (q.2.val, ⟨q.1.val, hT q.1.property⟩)
   have hcard : Fintype.card (Σ x : ↥T, ↥(X x)) = ∑ x : ↥T, (X x).card := by
     rw [Fintype.card_sigma]
     simp only [Fintype.card_coe]
@@ -105,7 +105,7 @@ private lemma sum_card_le_card_constrained (N n : ℕ) (T : Finset BitString)
   refine card_le_card_of_injOn φ ?_ ?_
   · intro q _
     simp only [constrained, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq]
-    exact ⟨q.1.2, q.2.2⟩
+    exact ⟨q.1.property, q.2.property⟩
   · rintro ⟨⟨x, hx⟩, ⟨i, hi⟩⟩ _ ⟨⟨x', hx'⟩, ⟨i', hi'⟩⟩ _ h
     simp only [φ, Prod.mk.injEq, Subtype.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
@@ -114,7 +114,7 @@ private lemma sum_card_le_card_constrained (N n : ℕ) (T : Finset BitString)
 /-- The tables in which, for every `x ∈ T` and every `i ∈ X x`, `[χ_i(x)]_m ∈ U`. -/
 private def constrainedTables (N n m : ℕ) (T : Finset BitString) (X : ↥T → Finset (Fin N))
     (U : Finset BitString) : Finset (HashTable N n) :=
-  univ.filter fun f => ∀ x : ↥T, ∀ i ∈ X x, prefixBits m (tableFamily N n f i x.1) ∈ U
+  univ.filter fun f => ∀ x : ↥T, ∀ i ∈ X x, prefixBits m (tableFamily N n f i x.val) ∈ U
 
 private lemma constrainedTables_subset_piFinset (N n m : ℕ) (T : Finset BitString)
     (X : ↥T → Finset (Fin N)) (U : Finset BitString) :
@@ -126,7 +126,7 @@ private lemma constrainedTables_subset_piFinset (N n m : ℕ) (T : Finset BitStr
   intro p
   split_ifs with hp
   · obtain ⟨h, hi⟩ := (mem_filter.1 hp).2
-    have := (mem_filter.1 hf).2 ⟨p.2.1, h⟩ p.1 hi
+    have := (mem_filter.1 hf).2 ⟨p.2.val, h⟩ p.1 hi
     rw [tableFamily_apply] at this
     simpa [goodValues] using this
   · exact mem_univ _
@@ -177,8 +177,8 @@ private lemma majorityTables_subset_biUnion (N n m : ℕ) (T U : Finset BitStrin
   classical
   intro f hf
   rw [mem_biUnion]
-  refine ⟨fun x => univ.filter fun i => prefixBits m (tableFamily N n f i x.1) ∈ U, ?_, ?_⟩
-  · exact mem_filter.2 ⟨mem_univ _, fun x => (mem_filter.1 hf).2 x.1 x.2⟩
+  refine ⟨fun x => univ.filter fun i => prefixBits m (tableFamily N n f i x.val) ∈ U, ?_, ?_⟩
+  · exact mem_filter.2 ⟨mem_univ _, fun x => (mem_filter.1 hf).2 x.val x.property⟩
   · exact mem_filter.2 ⟨mem_univ _, fun x i hi => (mem_filter.1 hi).2⟩
 
 /-- The number of `X : T → Finset (Fin N)` is `(2^N)^{|T|}`. -/

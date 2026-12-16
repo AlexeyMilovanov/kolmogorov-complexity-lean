@@ -360,7 +360,7 @@ lemma exists_fighterState_eq_foldl_fighterProcessLevel (P : FighterParams) (d l 
         (fun level _ _ _ ↦ level ∈ levels)
         (fun e he ↦ (hevent e he).trans ht.symm)
         (fun _ _ _ ↦ hls j (by simp)) hs
-      exact ih (fun k hk ↦ hls k (List.mem_cons_of_mem j hk)) _ (hj.1.trans ht) hj.2
+      exact ih (fun k hk ↦ hls k (List.mem_cons_of_mem j hk)) _ (hj.tick_eq.trans ht) hj.active
   have hpref : ∀ p ∈ (fighterBeforeLevel P d (tick + 1) l).active, p.level ∈ levels := by
     apply (hsupport (traversal.takeWhile (· < l)) ?_ current rfl ?_).2
     · intro j hj

@@ -492,10 +492,10 @@ private lemma natural_chain_prefix_excess (D : Map) (x : Fin n → BitString) (L
             ((tupleCondK D x (I ∪ J) ∅).toNat : ℝ) ≤ L) :
     ∀ m : ℕ, m ≤ n →
       (∑ k ∈ Finset.range m, (if hk : k < n then
-          ((tupleCondK D x {⟨k, hk⟩} (Finset.univ.filter fun j : Fin n => j.1 < k)).toNat : ℝ)
+          ((tupleCondK D x {⟨k, hk⟩} (Finset.univ.filter fun j : Fin n => j.val < k)).toNat : ℝ)
           else 0)) +
-        ((tupleCondK D x (Finset.univ.filter fun j : Fin n => j.1 < 0) ∅).toNat : ℝ) -
-        ((tupleCondK D x (Finset.univ.filter fun j : Fin n => j.1 < m) ∅).toNat : ℝ)
+        ((tupleCondK D x (Finset.univ.filter fun j : Fin n => j.val < 0) ∅).toNat : ℝ) -
+        ((tupleCondK D x (Finset.univ.filter fun j : Fin n => j.val < m) ∅).toNat : ℝ)
         ≤ m * L := by
   intro m
   induction m with
@@ -504,12 +504,12 @@ private lemma natural_chain_prefix_excess (D : Map) (x : Fin n → BitString) (L
     intro hm
     have hm_lt : m < n := by omega
     have h1 := ih (by omega)
-    have hdisj : Disjoint (Finset.univ.filter fun j : Fin n => j.1 < m) {⟨m, hm_lt⟩} := by
+    have hdisj : Disjoint (Finset.univ.filter fun j : Fin n => j.val < m) {⟨m, hm_lt⟩} := by
       rw [Finset.disjoint_singleton_right]
       simp
     have h2 := he _ _ hdisj
-    have hunion : (Finset.univ.filter fun j : Fin n => j.1 < m) ∪ {⟨m, hm_lt⟩} =
-        Finset.univ.filter fun j : Fin n => j.1 < m + 1 := by
+    have hunion : (Finset.univ.filter fun j : Fin n => j.val < m) ∪ {⟨m, hm_lt⟩} =
+        Finset.univ.filter fun j : Fin n => j.val < m + 1 := by
       ext y
       simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
         Finset.mem_singleton, Fin.ext_iff]
@@ -560,17 +560,17 @@ private lemma exists_natural_chain_excess_of_subtuple_budget
       ((tupleCondK D x {k} (Finset.univ.filter fun j => j < k)).toNat : ℝ)) =
       ∑ k ∈ Finset.range n,
         (if hk : k < n then
-        ((tupleCondK D x {⟨k, hk⟩} (Finset.univ.filter fun (j : Fin n) => j.1 < k)).toNat : ℝ)
+        ((tupleCondK D x {⟨k, hk⟩} (Finset.univ.filter fun (j : Fin n) => j.val < k)).toNat : ℝ)
         else 0) := by
     rw [← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [dite_eq_left k.2]
+    rw [dite_eq_left k.isLt]
     rfl
-  have huniv : (Finset.univ.filter fun j : Fin n => j.1 < n) = Finset.univ :=
-    Finset.filter_true_of_mem fun j _ => j.2
+  have huniv : (Finset.univ.filter fun j : Fin n => j.val < n) = Finset.univ :=
+    Finset.filter_true_of_mem fun j _ => j.isLt
   rw [huniv, tupleCondK_empty_eq_tuplePlainK D x Finset.univ] at haux
   have hnonneg : (0 : ℝ) ≤
-      ((tupleCondK D x (Finset.univ.filter fun (j : Fin n) => j.1 < 0) ∅).toNat : ℝ) :=
+      ((tupleCondK D x (Finset.univ.filter fun (j : Fin n) => j.val < 0) ∅).toNat : ℝ) :=
     Nat.cast_nonneg _
   have hslack : (n : ℝ) * (logSlack e (1 * B + (cx + 2)) : ℝ) =
       (logSlack (n * e) (1 * B + (cx + 2)) : ℝ) := by

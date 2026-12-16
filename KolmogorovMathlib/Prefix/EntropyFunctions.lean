@@ -407,12 +407,12 @@ private lemma requestKraftWeight_succ_le_one_of_isKraftFun_inj_le
     (req : ℕ → Option (BitString × ℕ)) (w : BitString × ℕ → ℝ≥0∞)
     (hinj : ∀ k k' p, req k = some p → req k' = some p → k = k') :
     (∑' k, match req k with | some p => w p | none => 0) ≤ ∑' p, w p := by
-  have hex : ∀ k : {k : ℕ // ∃ p, req k = some p}, ∃ p, req k.1 = some p := fun k => k.2
+  have hex : ∀ k : {k : ℕ // ∃ p, req k = some p}, ∃ p, req k.val = some p := fun k => k.property
   choose f hf using hex
   have hfi : Function.Injective f := by
     intro a b h
     apply Subtype.ext
-    exact hinj a.1 b.1 (f a) (hf a) (by rw [h]; exact hf b)
+    exact hinj a.val b.val (f a) (hf a) (by rw [h]; exact hf b)
   have hsupp : Function.support (fun k : ℕ => match req k with | some p => w p | none => 0) ⊆
       Set.range (Subtype.val : {k : ℕ // ∃ p, req k = some p} → ℕ) := by
     intro k hk
@@ -421,7 +421,7 @@ private lemma requestKraftWeight_succ_le_one_of_isKraftFun_inj_le
     | some p => exact ⟨⟨k, p, hreq⟩, rfl⟩
   calc (∑' k, match req k with | some p => w p | none => 0)
       = ∑' k : {k : ℕ // ∃ p, req k = some p},
-          (match req k.1 with | some p => w p | none => 0) :=
+          (match req k.val with | some p => w p | none => 0) :=
         (Subtype.val_injective.tsum_eq hsupp).symm
     _ = ∑' k : {k : ℕ // ∃ p, req k = some p}, w (f k) :=
         tsum_congr fun k => by simp [hf k]

@@ -56,14 +56,14 @@ private theorem entropySub_union_union (μ : FiniteProbSpace Ω) (X : Fin n → 
       = entropy μ (pairRV (pairRV (subtuple X I) (subtuple X J)) (subtuple X K)) := by
   rw [entropySub_union]
   set g : (↥(I ∪ J) → α) → (↥I → α) × (↥J → α) :=
-    fun h => (fun i : ↥I => h ⟨i.1, Finset.mem_union_left J i.2⟩,
-      fun j : ↥J => h ⟨j.1, Finset.mem_union_right I j.2⟩) with hg_def
+    fun h => (fun i : ↥I => h ⟨i.val, Finset.mem_union_left J i.property⟩,
+      fun j : ↥J => h ⟨j.val, Finset.mem_union_right I j.property⟩) with hg_def
   have hg : Function.Injective g := by
     intro h₁ h₂ hh
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun (congrArg Prod.fst hh) ⟨i.1, hi⟩
-    · exact congrFun (congrArg Prod.snd hh) ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun (congrArg Prod.fst hh) ⟨i.val, hi⟩
+    · exact congrFun (congrArg Prod.snd hh) ⟨i.val, hi⟩
   symm
   exact entropy_eq_of_comp μ (pairRV (subtuple X (I ∪ J)) (subtuple X K))
     (pairRV (pairRV (subtuple X I) (subtuple X J)) (subtuple X K)) (Prod.map g id)
@@ -815,14 +815,14 @@ omit [Fintype Ω] in
 private theorem subtuple_resampledTuple_fst (X : Fin n → Ω → ℕ) {I P₃ : Finset (Fin n)}
     (h : Disjoint I P₃) (ω : Ω × Ω) :
     subtuple (resampledTuple X P₃) I ω = subtuple X I ω.1 :=
-  funext fun i => ite_eq_right (Finset.disjoint_left.1 h i.2)
+  funext fun i => ite_eq_right (Finset.disjoint_left.1 h i.property)
 
 omit [Fintype Ω] in
 /-- A subtuple inside `P₃` is read off the second coordinate. -/
 private theorem subtuple_resampledTuple_snd (X : Fin n → Ω → ℕ) {I P₃ : Finset (Fin n)}
     (h : I ⊆ P₃) (ω : Ω × Ω) :
     subtuple (resampledTuple X P₃) I ω = subtuple X I ω.2 :=
-  funext fun i => ite_eq_left (h i.2)
+  funext fun i => ite_eq_left (h i.property)
 
 omit [Fintype Ω] in
 /-- Where `ξ_{P₁}` agrees on both coordinates, a subtuple disjoint from `P₂` is read off the
@@ -838,7 +838,7 @@ private theorem subtuple_resampledTuple_snd_of_disjoint (X : Fin n → Ω → �
       have hu := Finset.mem_univ i.val
       rw [← hcover] at hu
       simp only [Finset.mem_union] at hu
-      have := Finset.disjoint_left.1 h i.2
+      have := Finset.disjoint_left.1 h i.property
       tauto
     change (if i.val ∈ P₃ then X i.val ω.2 else X i.val ω.1) = X i.val ω.2
     rw [ite_eq_right hi]

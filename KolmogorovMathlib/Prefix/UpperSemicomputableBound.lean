@@ -131,7 +131,7 @@ private lemma kraft_weight_of_charged_requests {e : ℕ → BitString} {f : ℕ 
   rw [tsum_congr hterm, ← tsum_subtype]
   -- reindex the charged pairs by `⟨n, g s n - f n⟩`
   set ι : {k : ℕ // k ∈ {k : ℕ | chg k = true}} → ℕ := fun k =>
-    Nat.pair k.1.unpair.1 (g k.1.unpair.2 k.1.unpair.1 - f k.1.unpair.1) with hιdef
+    Nat.pair k.val.unpair.1 (g k.val.unpair.2 k.val.unpair.1 - f k.val.unpair.1) with hιdef
   have hιinj : Function.Injective ι := by
     rintro ⟨k, hk⟩ ⟨k', hk'⟩ hEq
     simp only [Set.mem_ofPred_eq] at hk hk'
@@ -159,9 +159,9 @@ private lemma kraft_weight_of_charged_requests {e : ℕ → BitString} {f : ℕ 
     exact Subtype.ext hkk
   set F : ℕ → ℝ≥0∞ := fun j => (2 : ℝ≥0∞)⁻¹ ^ (f j.unpair.1 + j.unpair.2 + d + 1) with hFdef
   have hcomp : ∀ k : {k : ℕ // k ∈ {k : ℕ | chg k = true}},
-      (2 : ℝ≥0∞)⁻¹ ^ (g k.1.unpair.2 k.1.unpair.1 + d + 1) = F (ι k) := by
+      (2 : ℝ≥0∞)⁻¹ ^ (g k.val.unpair.2 k.val.unpair.1 + d + 1) = F (ι k) := by
     intro k
-    have := hgge k.1.unpair.2 k.1.unpair.1
+    have := hgge k.val.unpair.2 k.val.unpair.1
     simp only [hFdef, hιdef, Nat.unpair_pair]
     congr 1
     omega

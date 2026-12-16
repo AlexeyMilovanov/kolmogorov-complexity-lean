@@ -85,7 +85,7 @@ private lemma exists_conditionalProfileModel (D : Map) (hD : isOptimalConditiona
       exact List.singleton_injective (listCode_injective hzw)
   let : Fintype S := hS.fintype
   let e : S ≃ Fin (Fintype.card S) := Fintype.equivFin S
-  let decode : Fin (Fintype.card S) → BitString := fun a => (e.symm a).1
+  let decode : Fin (Fintype.card S) → BitString := fun a => (e.symm a).val
   let A : Finset (Fin n → Fin (Fintype.card S)) :=
     Finset.univ.filter fun a => HasDominatedConditionalProfile D (decode ∘ a) x
   refine ⟨Fintype.card S, A, decode, ?_, ?_, ?_⟩
@@ -145,13 +145,13 @@ private lemma maxSection_conditionalProfileModel_lt_two_pow
   by_cases hS : S.Nonempty
   · obtain ⟨s₀, hs₀⟩ := hS
     have hwitness : ∀ s : {s // s ∈ S},
-        ∃ a ∈ A.filter fun a => restrictTo I a = p, restrictTo J a = s.1 := by
+        ∃ a ∈ A.filter fun a => restrictTo I a = p, restrictTo J a = s.val := by
       intro s
       apply Finset.mem_image.mp
       simpa only [S, sectionOver] using s.property
     let lift : {s // s ∈ S} → (Fin n → Fin m) := fun s => (hwitness s).choose
     have hlift (s : {s // s ∈ S}) :
-        (lift s ∈ A.filter fun a => restrictTo I a = p) ∧ restrictTo J (lift s) = s.1 := by
+        (lift s ∈ A.filter fun a => restrictTo I a = p) ∧ restrictTo J (lift s) = s.val := by
       exact (hwitness s).choose_spec
     let sBase : {s // s ∈ S} := ⟨s₀, hs₀⟩
     let f : {s // s ∈ S} → BitString := fun s => subtupleCode (decode ∘ lift s) J
@@ -166,7 +166,7 @@ private lemma maxSection_conditionalProfileModel_lt_two_pow
       have hrestrict : restrictTo J (lift s) = restrictTo J (lift t) := by
         funext j
         apply hdecode
-        exact (List.map_inj_left.mp hlists) j.1 ((Finset.mem_sort _).2 j.2)
+        exact (List.map_inj_left.mp hlists) j.val ((Finset.mem_sort _).2 j.property)
       exact (hlift s).2.symm.trans (hrestrict.trans (hlift t).2)
     let C := compressibleWords D (subtupleCode (decode ∘ lift sBase) I) k
     have hmaps : Set.MapsTo f (↑S.attach) (↑C) := by
@@ -195,14 +195,14 @@ private lemma maxSection_conditionalProfileModel_lt_two_pow
     simp
 
 private def typFinsets (n : ℕ) : List (Finset (Fin n)) :=
-  (exactLengthPrograms n).map fun w => Finset.univ.filter fun i => w.getD i.1 false
+  (exactLengthPrograms n).map fun w => Finset.univ.filter fun i => w.getD i.val false
 
 private def typProfilePairs : List (Finset (Fin n) × Finset (Fin n)) :=
   ((typFinsets n).flatMap fun I => (typFinsets n).map fun J => (I, J)).filter
     fun q => decide (Disjoint q.1 q.2)
 
 private def typSubtupleFromCode (I : Finset (Fin n)) (w : BitString) : BitString :=
-  listCode ((I.sort (· ≤ ·)).map fun i => (decodeListCode w).getD i.1 [])
+  listCode ((I.sort (· ≤ ·)).map fun i => (decodeListCode w).getD i.val [])
 
 private def typTupleFromCode (w : BitString) : BitString :=
   listCode ((List.range n).map fun i => (decodeListCode w).getD i [])
@@ -246,7 +246,7 @@ private lemma typSubtupleFromCode_primrec (I : Finset (Fin n)) :
     Primrec (typSubtupleFromCode I) := by
   unfold typSubtupleFromCode
   exact (listCode_primrec.comp
-    (typProfileMapGetD_primrec ((I.sort (· ≤ ·)).map fun i => i.1))).of_eq
+    (typProfileMapGetD_primrec ((I.sort (· ≤ ·)).map fun i => i.val))).of_eq
       (by
         intro w
         congr 1
@@ -417,7 +417,7 @@ private lemma mem_typFinsets (I : Finset (Fin n)) : I ∈ typFinsets n := by
   refine ⟨w, hw, ?_⟩
   ext i
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  have hi : i.1 < w.length := by simp [w]
+  have hi : i.val < w.length := by simp [w]
   rw [List.getD_eq_getElem _ _ hi]
   simp [w]
 
@@ -457,7 +457,7 @@ private lemma typSubtupleFromCode_tupleCode (x : Fin n → BitString)
   congr 1
   apply List.map_congr_left
   intro i hi
-  have hil : i.1 < (List.ofFn x).length := by simp
+  have hil : i.val <(List.ofFn x).length := by simp
   rw [List.getD_eq_getElem _ _ hil]
   simp
 
@@ -526,7 +526,7 @@ private lemma exists_mem_typProfileSnapshot {D : Map} {c : Nat.Partrec.Code}
 
 private lemma typTupleFromCode_eq_tupleCode (w : BitString) :
     typTupleFromCode (n := n) w =
-      tupleCode (fun i : Fin n => (decodeListCode w).getD i.1 []) := by
+      tupleCode (fun i : Fin n => (decodeListCode w).getD i.val []) := by
   unfold typTupleFromCode tupleCode
   congr 1
   apply List.ext_get
@@ -579,7 +579,7 @@ private lemma typProfileSnapshot_sound {D : Map} {c : Nat.Partrec.Code}
   dsimp only at hw
   rw [List.mem_filter] at hw
   obtain ⟨u, _, rfl⟩ := List.mem_map.mp hw.1
-  let y : Fin n → BitString := fun i => (decodeListCode u).getD i.1 []
+  let y : Fin n → BitString := fun i => (decodeListCode u).getD i.val []
   have heq : typTupleFromCode (n := n) u = tupleCode y := typTupleFromCode_eq_tupleCode u
   refine ⟨y, heq, ?_⟩
   rw [heq] at hw
@@ -619,12 +619,12 @@ private lemma typProfileStage_card_le_model {D : Map} {c : Nat.Partrec.Code}
   let L := typProfileStage (n := n) c (typProfileCode D x) t
   have hsound (w : {w // w ∈ L.toFinset}) :
       ∃ y : Fin n → BitString,
-        w.1 = tupleCode y ∧ HasDominatedConditionalProfile D y x :=
-    typProfileStage_sound hc hD x (List.mem_toFinset.mp w.2)
+        w.val = tupleCode y ∧ HasDominatedConditionalProfile D y x :=
+    typProfileStage_sound hc hD x (List.mem_toFinset.mp w.property)
   let y : {w // w ∈ L.toFinset} → (Fin n → BitString) :=
     fun w => (hsound w).choose
   have hy (w : {w // w ∈ L.toFinset}) :
-      w.1 = tupleCode (y w) ∧ HasDominatedConditionalProfile D (y w) x :=
+      w.val = tupleCode (y w) ∧ HasDominatedConditionalProfile D (y w) x :=
     (hsound w).choose_spec
   have hrep (w : {w // w ∈ L.toFinset}) : ∀ i, ∃ a, decode a = y w i :=
     hcomplete (y w) (hy w).2

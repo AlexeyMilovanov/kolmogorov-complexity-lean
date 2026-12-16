@@ -437,21 +437,21 @@ A free list with strictly descending lengths all `> l` has mass `< 2^{-l}`.
 private lemma isChain_get_fin {α} {R : α → α → Prop} {l : List α}
     (h : List.IsChain R l) (i : Fin l.length.pred) :
     R (l.get (Fin.cast (by
-        have hi : i.1 + 1 < l.length := Nat.succ_lt_of_lt_pred i.2
+        have hi : i.val + 1 < l.length := Nat.succ_lt_of_lt_pred i.isLt
         exact Nat.succ_pred_eq_of_pos (by omega)) i.castSucc))
       (l.get (Fin.cast (by
-        have hi : i.1 + 1 < l.length := Nat.succ_lt_of_lt_pred i.2
+        have hi : i.val + 1 < l.length := Nat.succ_lt_of_lt_pred i.isLt
         exact Nat.succ_pred_eq_of_pos (by omega)) i.succ)) := by
-  have hi : i.1 + 1 < l.length := Nat.succ_lt_of_lt_pred i.2
-  simpa using (List.isChain_iff_getElem.mp h i.1 hi)
+  have hi : i.val + 1 < l.length := Nat.succ_lt_of_lt_pred i.isLt
+  simpa using (List.isChain_iff_getElem.mp h i.val hi)
 
 private lemma isChain_iff_get_fin {α} {R : α → α → Prop} {l : List α} :
     List.IsChain R l ↔ ∀ i : Fin l.length.pred,
       R (l.get (Fin.cast (by
-          have hi : i.1 + 1 < l.length := Nat.succ_lt_of_lt_pred i.2
+          have hi : i.val + 1 < l.length := Nat.succ_lt_of_lt_pred i.isLt
           exact Nat.succ_pred_eq_of_pos (by omega)) i.castSucc))
         (l.get (Fin.cast (by
-          have hi : i.1 + 1 < l.length := Nat.succ_lt_of_lt_pred i.2
+          have hi : i.val + 1 < l.length := Nat.succ_lt_of_lt_pred i.isLt
           exact Nat.succ_pred_eq_of_pos (by omega)) i.succ)) := by
   constructor
   · intro h i
@@ -516,7 +516,7 @@ private lemma allocateOne_prefixFree (free : List BitString) (l : ℕ)
           have h_distinct : List.Pairwise (fun a b => a.length ≠ b.length) free := by
             rw [ List.pairwise_iff_get ];
             intro i j hij
-            exact ne_of_gt (descLengths_getElem_length_lt h_chain hij j.2)
+            exact ne_of_gt (descLengths_getElem_length_lt h_chain hij j.isLt)
           exact List.Pairwise.imp_of_mem ( by aesop ) h_distinct;
         exact h_distinct;
       intro h_eq

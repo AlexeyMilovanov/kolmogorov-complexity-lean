@@ -51,6 +51,7 @@ noncomputable def KLRule.revealed (ρ : KLRule) (w : CantorSeq) : ℕ → BitStr
 lemma KLRule.revealed_prefix (ρ : KLRule) (w : CantorSeq) (t : ℕ) :
     ρ.revealed w t <+: ρ.revealed w (t + 1) := by
   rw [KLRule.revealed]
+  dsimp only
   split_ifs
   · exact List.prefix_append _ _
   · exact List.prefix_rfl
@@ -1180,6 +1181,7 @@ private lemma isMisesKLRandomAt_iff_total_totalize_source_length
   | zero => simp [KLRule.revealed]
   | succ t ih =>
     rw [KLRule.revealed]
+    dsimp only
     split_ifs
     · simpa only [List.length_append, List.length_singleton] using Nat.add_le_add_right ih 1
     · exact ih.trans (Nat.le_succ _)
@@ -1200,6 +1202,7 @@ private lemma isMisesKLRandomAt_iff_total_totalize_source_snoc
   have hlen := isMisesKLRandomAt_iff_total_totalize_source_length ρ w x.length
   simp only [List.length_append, List.length_singleton] at hx
   rw [KLRule.revealed] at hx
+  dsimp only at hx
   split_ifs at hx with hd
   · obtain ⟨hprev, hbit⟩ := List.append_inj' hx rfl
     obtain ⟨n, hn, hbit⟩ : ∃ n, n ∈ ρ.next (ρ.revealed w x.length) ∧ w n = c :=
@@ -1232,6 +1235,7 @@ private lemma isMisesKLRandomAt_iff_total_totalize_source_fix
   | zero => rfl
   | succ t ih =>
     rw [KLRule.revealed]
+    dsimp only
     split_ifs with hd
     · exact isMisesKLRandomAt_iff_total_totalize_source_extend
         ρ w (ρ.revealed w t) _ ih (Part.get_mem hd)

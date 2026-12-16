@@ -253,9 +253,9 @@ private lemma card_disjoint_factorial_balls_le
     rw [h2] at hk_eq
     exact hk_eq
   obtain ⟨φ, hφ⟩ : ∃ φ : FactorialProduct × ℝ →
-      (∀ j : Fin n, Fin (factorialBranching j.1)),
-      ∀ a j, φ a j = a.1 j.1 :=
-    ⟨fun a j ↦ a.1 j.1, fun _ _ ↦ rfl⟩
+      (∀ j : Fin n, Fin (factorialBranching j.val)),
+      ∀ a j, φ a j = a.1 j.val :=
+    ⟨fun a j ↦ a.1 j.val, fun _ _ ↦ rfl⟩
   have hinj : Set.InjOn φ {a ∈ F | Metric.ediam (Metric.ball a.1 a.2) =
       ENNReal.ofReal (factorialScale n)} := by
     intro a ha b hb hab
@@ -275,7 +275,7 @@ private lemma card_disjoint_factorial_balls_le
     Set.Finite.of_injOn (Set.mapsTo_univ _ _) hinj Set.finite_univ
   refine ⟨hfin.toFinset, Set.Finite.coe_toFinset hfin, ?_⟩
   have hcard : hfin.toFinset.card ≤
-      (Finset.univ : Finset (∀ j : Fin n, Fin (factorialBranching j.1))).card := by
+      (Finset.univ : Finset (∀ j : Fin n, Fin (factorialBranching j.val))).card := by
     refine Finset.card_le_card_of_injOn φ (fun _ _ ↦ Finset.mem_univ _) ?_
     intro a ha b hb hab
     exact hinj (hfin.mem_toFinset.mp (Finset.mem_coe.mp ha))
@@ -304,12 +304,12 @@ private lemma tsum_disjoint_factorial_diameters_le
   have hr0 : ∀ n, 0 < factorialScale n := by
     intro n
     by_cases hn : n = 0 <;> simp [factorialScale, hn]
-  have h_d : ∀ a : F, ∃ n, Metric.ediam (Metric.ball a.1.1 a.1.2) = ENNReal.ofReal (factorialScale
-      n) := by
+  have h_d : ∀ a : F, ∃ n, Metric.ediam (Metric.ball a.val.1 a.val.2) = ENNReal.ofReal
+      (factorialScale n) := by
     intro a
-    have hF_0 : 0 < a.1.2 := (hF_disj.2.1 a.1 a.2).2
-    obtain ⟨n, hn_eq, hn_diam⟩ := exists_ball_eq_factorialCylinder_ediam m h_ultra h_dist a.1.1
-        a.1.2 hF_0
+    have hF_0 : 0 < a.val.2 := (hF_disj.2.1 a.val a.property).2
+    obtain ⟨n, hn_eq, hn_diam⟩ := exists_ball_eq_factorialCylinder_ediam m h_ultra h_dist a.val.1
+        a.val.2 hF_0
     exact ⟨n, hn_diam⟩
   choose d hd using h_d
   have h_rw : (∑' a : F, Metric.ediam (Metric.ball a.val.1 a.val.2) ^ s) = ∑' a : F, ENNReal.ofReal

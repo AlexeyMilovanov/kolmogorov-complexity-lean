@@ -261,30 +261,30 @@ private lemma nullPressureMass_recenteredTriples_le (D : PressureData X)
       (D.presentation.ι (i p k j)) < dyadicRadius (q p)) :
     nullPressureMass D.presentation D.T D.φ s (recenteredTriples C i D.p₀) ≤
       ∑' (p : ℕ) (k : ℕ), bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p)) (C p k) := by
-  let f : (Σ p : {p : ℕ // D.p₀ ≤ p}, Σ k : ℕ, (C p.1 k).index) →
+  let f : (Σ p : {p : ℕ // D.p₀ ≤ p}, Σ k : ℕ, (C p.val k).index) →
       recenteredTriples C i D.p₀ := fun w ↦
-    ⟨(i w.1.1 w.2.1 w.2.2, (C w.1.1 w.2.1).order w.2.2, w.1.1),
-      ⟨w.1.1, w.1.2, w.2.1, w.2.2, rfl⟩⟩
+    ⟨(i w.1.val w.2.1 w.2.2, (C w.1.val w.2.1).order w.2.2, w.1.val),
+      ⟨w.1.val, w.1.property, w.2.1, w.2.2, rfl⟩⟩
   have hsurj : Function.Surjective f := by
     rintro ⟨_, p, hp, k, j, rfl⟩
     exact ⟨⟨⟨p, hp⟩, ⟨k, j⟩⟩, rfl⟩
   let g : recenteredTriples C i D.p₀ → ℝ≥0∞ := fun t ↦ (2 : ℝ≥0∞) ^
     (-s * (t.val.2.1 : ℝ) + birkhoffSum D.T D.φ t.val.2.1 (D.presentation.ι t.val.1))
   have hcost (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ) :
-      ∑' j : (C p.1 k).index, g (f ⟨p, k, j⟩) ≤
-        bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.1)) (C p.1 k) := by
+      ∑' j : (C p.val k).index, g (f ⟨p, k, j⟩) ≤
+        bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.val)) (C p.val k) := by
     refine tsum_le_tsum fun j ↦ ?_
-    refine (two_rpow_neg_mul_add_birkhoffSum_le D a s (q p.1) (hq1 p.1) (hq2 p.1) _
-      (hC_order p.1 k j) _ _ (h_dist p.1 k j)).trans_eq ?_
+    refine (two_rpow_neg_mul_add_birkhoffSum_le D a s (q p.val) (hq1 p.val) (hq2 p.val) _
+      (hC_order p.val k j) _ _ (h_dist p.val k j)).trans_eq ?_
     simp only [pressureBallWeight]
     rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
   calc nullPressureMass D.presentation D.T D.φ s (recenteredTriples C i D.p₀)
       = ∑' t : recenteredTriples C i D.p₀, g t := rfl
     _ ≤ ∑' w, g (f w) := tsum_le_tsum_comp_of_surjective hsurj g
-    _ = ∑' (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ), ∑' j : (C p.1 k).index, g (f ⟨p, k, j⟩) := by
+    _ = ∑' (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ), ∑' j : (C p.val k).index, g (f ⟨p, k, j⟩) := by
         simp only [tsum_sigma']
     _ ≤ ∑' (p : {p : ℕ // D.p₀ ≤ p}) (k : ℕ),
-          bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.1)) (C p.1 k) :=
+          bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p.val)) (C p.val k) :=
         tsum_le_tsum fun p ↦ tsum_le_tsum (hcost p)
     _ ≤ _ := tsum_comp_le_tsum_of_injective (f := Subtype.val) Subtype.val_injective
         (fun p ↦ ∑' k : ℕ, bowenCoverCost D.T D.φ .centered a (dyadicRadius (q p)) (C p k))

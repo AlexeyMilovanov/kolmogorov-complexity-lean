@@ -348,7 +348,7 @@ theorem mem_listChunk_of_mem {α : Type*} (L : List α) (a b : ℕ)
     refine ⟨⟨k % b, ?_⟩, ?_⟩
     · simp only [List.length_take, List.length_drop, lt_inf_iff]
       exact ⟨Nat.mod_lt _ hb,
-        lt_tsub_iff_left.mpr (by linarith [Nat.mod_add_div k b, k.2])⟩
+        lt_tsub_iff_left.mpr (by linarith [Nat.mod_add_div k b, k.isLt])⟩
     · simp only [List.get_eq_getElem, List.getElem_take, List.getElem_drop]
       exact getElem_congr rfl (Nat.div_add_mod' k b) _
 

@@ -196,8 +196,8 @@ lemma codeRectangleEdgeCount_eq (n : Nat) {A B : List BitString}
       concreteIncidentEdgeCodePairs_mem_iff, mem_interedges_iff_of_decidable]
     constructor
     · rintro ⟨⟨e, rfl⟩, hmem1, hmem2⟩
-      refine ⟨e.1, ⟨(mem_decodedCodeSide n hA e.1.1).mpr hmem1,
-        (mem_decodedCodeSide n hB e.1.2).mpr hmem2, mem_incidentEdges_iff.mp e.2⟩, rfl⟩
+      refine ⟨e.val, ⟨(mem_decodedCodeSide n hA e.val.1).mpr hmem1,
+        (mem_decodedCodeSide n hB e.val.2).mpr hmem2, mem_incidentEdges_iff.mp e.property⟩, rfl⟩
     · rintro ⟨e, ⟨he1, he2, hinc⟩, rfl⟩
       exact ⟨⟨⟨e, mem_incidentEdges_iff.mpr hinc⟩, rfl⟩,
         (mem_decodedCodeSide n hA e.1).mp he1, (mem_decodedCodeSide n hB e.2).mp he2⟩

@@ -194,16 +194,19 @@ private lemma not_isRecognizedBy_palindromeBlocks_step2A_pairCounting {k m : ℕ
       have c1 : t i hi < t j hj := hlt (a i hi) _ _ (by omega)
       have c2 : t j hj < t i hi := hlt (a j hj) _ _ (by omega)
       omega
-  have hmaps : Set.MapsTo (fun i : {i // i ∈ S} => ({a i.1 i.2, b i.1 i.2} : Finset (Fin k)))
+  have hmaps : Set.MapsTo
+      (fun i : {i // i ∈ S} => ({a i.val i.property, b i.val i.property} : Finset (Fin k)))
       (S.attach : Set {i // i ∈ S})
       ((Finset.powersetCard 2 (Finset.univ : Finset (Fin k)) : Finset (Finset (Fin k))) :
         Set (Finset (Fin k))) := by
     intro i _
     rw [Finset.mem_coe]
-    exact Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, Finset.card_pair (hne i.1 i.2)⟩
-  have hinj' : Set.InjOn (fun i : {i // i ∈ S} => ({a i.1 i.2, b i.1 i.2} : Finset (Fin k)))
+    exact Finset.mem_powersetCard.mpr
+      ⟨Finset.subset_univ _, Finset.card_pair (hne i.val i.property)⟩
+  have hinj' : Set.InjOn
+      (fun i : {i // i ∈ S} => ({a i.val i.property, b i.val i.property} : Finset (Fin k)))
       (S.attach : Set {i // i ∈ S}) :=
-    fun i _ j _ h => Subtype.ext (hinj i.1 j.1 i.2 j.2 h)
+    fun i _ j _ h => Subtype.ext (hinj i.val j.val i.property j.property h)
   calc S.card = S.attach.card := Finset.card_attach.symm
     _ ≤ (Finset.powersetCard 2 (Finset.univ : Finset (Fin k))).card :=
         Finset.card_le_card_of_injOn _ hmaps hinj'

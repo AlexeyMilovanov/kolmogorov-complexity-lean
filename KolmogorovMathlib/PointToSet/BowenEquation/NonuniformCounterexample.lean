@@ -348,15 +348,15 @@ private theorem lowerContent_le_of_finset_cover (s t : ℝ) (p n N : ℕ) (hn : 
       (F : Set Space) n (dyadicRadius p) := by
   classical
   let e : {i : ℕ // i < F.card} ≃ (F : Set Space) := {
-    toFun i := F.equivFin.symm ⟨i.1, i.2⟩
-    invFun y := ⟨(F.equivFin y).1, (F.equivFin y).2⟩
+    toFun i := F.equivFin.symm ⟨i.val, i.property⟩
+    invFun y := ⟨(F.equivFin y).val, (F.equivFin y).isLt⟩
     left_inv i := by
       apply Subtype.ext
-      exact congrArg Fin.val (F.equivFin.apply_symm_apply ⟨i.1, i.2⟩)
+      exact congrArg Fin.val (F.equivFin.apply_symm_apply ⟨i.val, i.property⟩)
     right_inv y := F.equivFin.symm_apply_apply y }
   let C : BowenCoverFamily Space := {
     index := {i | i < F.card}
-    center i := (e i).1
+    center i := (e i).val
     order _ := n }
   have hC : IsBowenCover shift Z (dyadicRadius p) N C := by
     refine ⟨fun _ ↦ hn, ?_⟩
@@ -364,16 +364,16 @@ private theorem lowerContent_le_of_finset_cover (s t : ℝ) (p n N : ℕ) (hn : 
     obtain ⟨y, hy⟩ := Set.mem_iUnion.mp (hF hx)
     obtain ⟨hy, hxy⟩ := Set.mem_iUnion.mp hy
     refine Set.mem_iUnion.mpr ⟨e.symm ⟨y, hy⟩, ?_⟩
-    change x ∈ bowenBall shift n (e (e.symm ⟨y, hy⟩)).1 (dyadicRadius p)
+    change x ∈ bowenBall shift n (e (e.symm ⟨y, hy⟩)).val (dyadicRadius p)
     simpa using hxy
   apply (iInf_le_of_le C (iInf_le_of_le hC le_rfl)).trans_eq
   change (∑' i : {i : ℕ // i < F.card}, (2 : ℝ≥0∞) ^ (-t * n) *
-    pressureBallWeight shift (fun y ↦ -s * potential y) .centered n (e i).1
+    pressureBallWeight shift (fun y ↦ -s * potential y) .centered n (e i).val
       (dyadicRadius p)) = _
   rw [ENNReal.tsum_mul_left]
   congr 1
   exact e.tsum_eq (fun y ↦ pressureBallWeight shift (fun y ↦ -s * potential y) .centered
-    n y.1 (dyadicRadius p))
+    n y.val (dyadicRadius p))
 
 /-- Equal-order covers by the `2^(n+p)` binary cylinders make the lower content of a component
 vanish above the component rate. -/
@@ -491,7 +491,7 @@ private theorem le_upperCapacity_of_measure_pos (j p : ℕ) (s : ℝ) (Z : Set S
     rw [← ENNReal.tsum_mul_right]
     refine tsum_le_tsum fun y => ?_
     rw [uniformMeasure_bowenBall_slice j n p hn]
-    by_cases hy : y.1.1 = j
+    by_cases hy : y.val.1 = j
     · rw [ite_eq_left hy, inv_pow_eq_rpow_neg, pressureBallWeight, birkhoffSum_shift_potential,
         hy, ← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
       apply le_of_eq
@@ -552,7 +552,7 @@ private theorem pressure_component (j : ℕ) (s : ℝ) (σ : LimitSide) :
         push Not at h
         have hz : uniformMeasure (⋃ k, {a : ℕ → Bool | (j, a) ∈ Y k}) = 0 :=
           le_antisymm ((MeasureTheory.measure_iUnion_le _).trans
-            (by simp only [le_zero_iff.mp (h _), tsum_zero]; exact le_rfl)) bot_le
+            (by simp only [nonpos_iff_eq_zero.mp (h _), tsum_zero]; exact le_rfl)) bot_le
         have := (MeasureTheory.measure_mono hcov).trans_eq hz
         simp at this
       obtain ⟨k, hk⟩ := hpos

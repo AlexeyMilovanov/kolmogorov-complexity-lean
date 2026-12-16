@@ -490,7 +490,7 @@ theorem invLive_point {G : ResGame α} {evs : List (ResEvent α)} {st : Reservoi
     unfold ReservoirState.ordinaryCheck
     split_ifs
     · have H := reselect_invLive G s
-      exact ⟨H.1, H.2, H.3, H.4⟩
+      exact ⟨H.live_sphere, H.live_disjoint, H.live_epoch, H.light⟩
     · exact hs
   unfold ReservoirState.pointStep
   apply hOC
@@ -514,7 +514,7 @@ theorem invLive_set {G : ResGame α} {evs : List (ResEvent α)} {st : ReservoirS
     unfold ReservoirState.ordinaryCheck
     split_ifs
     · have H := reselect_invLive G s
-      exact ⟨H.1, H.2, H.3, H.4⟩
+      exact ⟨H.live_sphere, H.live_disjoint, H.live_epoch, H.light⟩
     · exact hs
   unfold ReservoirState.setStep
   split_ifs with hmark
@@ -529,7 +529,7 @@ theorem invLive_set {G : ResGame α} {evs : List (ResEvent α)} {st : ReservoirS
     · intro P hP Q' hQ' hℓ
       exact (Nat.mul_le_mul_left _ (Finset.card_le_card (Finset.inter_subset_inter
         (subset_refl _) Finset.sdiff_subset))).trans (hl.light P hP Q' hQ' hℓ)
-  · exact hOC _ ⟨hl.1, hl.2, hl.3, hl.4⟩
+  · exact hOC _ ⟨hl.live_sphere, hl.live_disjoint, hl.live_epoch, hl.light⟩
 
 /-- Live-set invariants after a table event: the forced choice, `reselect_invLive`. -/
 theorem invLive_table {G : ResGame α} (st : ReservoirState α) (P : List (Finset α)) :
@@ -558,7 +558,7 @@ theorem invSize_point {G : ResGame α} {K τ S : ℕ} {θ : ℝ} (hG : GameHyp G
     unfold ReservoirState.ordinaryCheck
     split_ifs with hreset
     · have H := reselect_invSize hG s h1 h2 h3
-      exact ⟨H.1, H.2, H.3⟩
+      exact ⟨H.center_mem, H.epoch_big, H.live_big⟩
     · exact ⟨h4, h5, not_lt.mp hreset⟩
   have hm := marks_bound hG hbook hv
   have ht : (st.pointStep G u).tables.length ≤ 2 ^ (S + 1) := by
@@ -589,7 +589,7 @@ theorem invSize_set {G : ResGame α} {K τ S : ℕ} {θ : ℝ} (hG : GameHyp G K
     unfold ReservoirState.ordinaryCheck
     split_ifs with hreset
     · have H := reselect_invSize hG s h1 h2 h3
-      exact ⟨H.1, H.2, H.3⟩
+      exact ⟨H.center_mem, H.epoch_big, H.live_big⟩
     · exact ⟨h4, h5, not_lt.mp hreset⟩
   have hm := marks_bound hG hbook hv
   have ht : (st.setStep G Q i).tables.length ≤ 2 ^ (S + 1) := by

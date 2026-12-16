@@ -44,7 +44,7 @@ theorem progWeight_translate_ge {t : BitString → BitString} {c : ℕ} {p : Bit
     (hlen : programLength (t p) ≤ programLength p + c) :
     (2 : ℝ≥0∞)⁻¹ ^ c * progWeight p ≤ progWeight (t p) := by
   rw [progWeight, progWeight, ← pow_add]
-  apply pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two)
+  apply pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two)
   omega
 
 /-- **Semimeasure domination from simulation (pointwise form).** If `N`'s programs

@@ -114,7 +114,7 @@ abbrev ConcreteIncidentEdge (n : Nat) :=
 
 /-- An incident edge is encoded by its line and the point's `x`-coordinate. -/
 def concreteIncidentEdgeCode (n : Nat) (e : ConcreteIncidentEdge n) : BitString :=
-  concreteLineCode n e.1.2 ++ concreteFieldCode n e.1.1.1
+  concreteLineCode n e.val.2 ++ concreteFieldCode n e.val.1.1
 
 /-- Reconstruct the unique incident point from a decoded line and `x`-coordinate. -/
 def concreteIncidentEdgeDecode (n : Nat) (w : BitString) : ConcreteIncidentEdge n :=
@@ -134,8 +134,8 @@ lemma concreteIncidentEdgeCode_length (n : Nat) (e : ConcreteIncidentEdge n) :
 @[simp]
 lemma concreteIncidentEdgeDecode_code (n : Nat) (e : ConcreteIncidentEdge n) :
     concreteIncidentEdgeDecode n (concreteIncidentEdgeCode n e) = e := by
-  have hinc : AffineIncidence.Incident e.1.1 e.1.2 :=
-    AffineIncidence.mem_incidentEdges_iff.mp e.2
+  have hinc : AffineIncidence.Incident e.val.1 e.val.2 :=
+    AffineIncidence.mem_incidentEdges_iff.mp e.property
   apply Subtype.ext
   apply Prod.ext
   · apply Prod.ext
@@ -166,8 +166,8 @@ the pair of point and line codes of some incident point–line pair. -/
 lemma concreteIncidentEdgeCodePairs_mem_iff (n : Nat) (pair : BitString × BitString) :
     pair ∈ concreteIncidentEdgeCodePairs n ↔
       ∃ e : ConcreteIncidentEdge n,
-        pair = (concretePointCode n e.1.1,
-                concreteLineCode n e.1.2) := by
+        pair = (concretePointCode n e.val.1,
+                concreteLineCode n e.val.2) := by
   constructor
   · intro h
     simp only [concreteIncidentEdgeCodePairs, List.mem_flatMap, List.mem_range,
@@ -181,24 +181,24 @@ lemma concreteIncidentEdgeCodePairs_mem_iff (n : Nat) (pair : BitString × BitSt
     refine ⟨⟨(pt, ell), AffineIncidence.mem_incidentEdges_iff.mpr hinc⟩, ?_⟩
     exact hp.symm
   · rintro ⟨e, rfl⟩
-    let m := e.1.2.1.val
-    let b := e.1.2.2.val
-    let x := e.1.1.1.val
+    let m := e.val.2.1.val
+    let b := e.val.2.2.val
+    let x := e.val.1.1.val
     have hm : m < concretePrime n := ZMod.val_lt _
     have hb : b < concretePrime n := ZMod.val_lt _
     have hx : x < concretePrime n := ZMod.val_lt _
     simp only [concreteIncidentEdgeCodePairs, List.mem_flatMap, List.mem_range,
       List.mem_map]
     refine ⟨m, hm, b, hb, x, hx, ?_⟩
-    have hinc : AffineIncidence.Incident e.1.1 e.1.2 :=
-      AffineIncidence.mem_incidentEdges_iff.mp e.2
+    have hinc : AffineIncidence.Incident e.val.1 e.val.2 :=
+      AffineIncidence.mem_incidentEdges_iff.mp e.property
     have hpoint :
         ((x : ConcreteField n),
-          (((m * x + b) % concretePrime n : ℕ) : ConcreteField n)) = e.1.1 := by
+          (((m * x + b) % concretePrime n : ℕ) : ConcreteField n)) = e.val.1 := by
       apply Prod.ext
       · simp [x]
       · simpa [m, b, x, ZMod.natCast_mod] using hinc.symm
-    have hline : ((m : ConcreteField n), (b : ConcreteField n)) = e.1.2 := by
+    have hline : ((m : ConcreteField n), (b : ConcreteField n)) = e.val.2 := by
       apply Prod.ext <;> simp [m, b]
     rw [hpoint, hline]
 
@@ -213,7 +213,7 @@ lemma concreteIncidentEdgeCodePairs_length (n : Nat) :
 lemma concreteIncidentEdgeCodePairs_nodup (n : Nat) :
     (concreteIncidentEdgeCodePairs n).Nodup := by
   let f : ConcreteIncidentEdge n → BitString × BitString := fun e =>
-    (concretePointCode n e.1.1, concreteLineCode n e.1.2)
+    (concretePointCode n e.val.1, concreteLineCode n e.val.2)
   have hf : Function.Injective f := by
     intro e₁ e₂ h
     apply Subtype.ext

@@ -154,7 +154,7 @@ private theorem indicator_mem_entropyRegion (S : Finset (Fin 3)) :
       funext ω i
       simp only [subtuple, ite_eq_right_iff]
       intro hiS
-      exact (h ⟨i.1, Finset.mem_inter.2 ⟨i.2, hiS⟩⟩).elim
+      exact (h ⟨i.val, Finset.mem_inter.2 ⟨i.property, hiS⟩⟩).elim
     rw [hconst, entropy_const]
 
 /-- The supports of the first seven generators: generator `k` is the vector with `1` on the
@@ -228,7 +228,7 @@ private theorem entropySub_singleton' {Ω : Type} [Fintype Ω] (μ : FiniteProbS
     exact congrFun h ⟨i, Finset.mem_singleton_self i⟩
   have hc : subtuple X {i} = (fun a : ℕ => fun _ : ({i} : Finset (Fin n)) => a) ∘ X i := by
     funext ω j
-    have hj : j.val = i := Finset.mem_singleton.1 j.2
+    have hj : j.val = i := Finset.mem_singleton.1 j.property
     simp [subtuple, hj]
   rw [entropySub, hc, entropy_comp_of_injective μ (X i) hg]
 

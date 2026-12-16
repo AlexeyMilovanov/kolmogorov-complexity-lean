@@ -830,7 +830,7 @@ private lemma exists_const_KROf_le_KA_card (n : ℕ) (S : Set BitString) (hS : I
   have ha := universalContinuousSemimeasure_isLowerSemicomputableContinuousSemimeasure.1
   have hsum := ha.tsum_antichain_le S (fun y hy z hz hyz => hS hy hz hyz)
   have hε : ∀ x : S, (2 : ENNReal)⁻¹ ^ (n - 1) < universalContinuousSemimeasure x :=
-    fun x => (exists_const_KROf_le_KA_floor_lt_iff x n).mp (h x x.2)
+    fun x => (exists_const_KROf_le_KA_floor_lt_iff x n).mp (h x x.property)
   have h1 : ∑' _ : S, (2 : ENNReal)⁻¹ ^ (n - 1) ≤ 1 :=
     le_trans (tsum_le_tsum fun x => (hε x).le) hsum
   rw [ENNReal.tsum_const] at h1

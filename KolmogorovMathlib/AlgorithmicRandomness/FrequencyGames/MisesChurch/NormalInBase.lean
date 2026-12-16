@@ -1427,10 +1427,11 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s1a_approx (ψ : ℝ → 
   have hpc : Function.Periodic (fun x : ℝ => (ψ x : ℂ)) 1 := fun x => by simp [hp x]
   let F : C(AddCircle (1 : ℝ), ℂ) :=
     ⟨hpc.lift, continuous_coinduced_dom.mpr (Complex.continuous_ofReal.comp hc)⟩
-  have hF : F ∈ (Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ))))).topologicalClosure := by
-    rw [span_fourier_closure_eq_top]
+  have hF : F ∈
+      (Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ))))).topologicalClosure := by
+    rw [AddCircle.span_fourier_closure_eq_top]
     trivial
-  have hF' : F ∈ closure ((Submodule.span ℂ (Set.range (fourier (T := (1 : ℝ))))) :
+  have hF' : F ∈ closure ((Submodule.span ℂ (Set.range (AddCircle.fourier (T := (1 : ℝ))))) :
       Set C(AddCircle (1 : ℝ), ℂ)) := hF
   obtain ⟨P, hP, hdist⟩ := Metric.mem_closure_iff.1 hF' ε hε
   obtain ⟨c, hcP⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).1 hP
@@ -1442,10 +1443,10 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s1a_approx (ψ : ℝ → 
   have h3 : P (x : AddCircle (1 : ℝ)) =
       ∑ h ∈ c.support, c h * exists_isNormalInBase_not_isNormalInBase_e ((h : ℝ) * x) := by
     rw [← hcP]
-    simp only [Finsupp.sum, ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply,
+    simp only [Finsupp.sum, FunLike.coe_sum, Finset.sum_apply, smul_apply,
       smul_eq_mul]
     refine Finset.sum_congr rfl fun h _ => ?_
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     simp only [exists_isNormalInBase_not_isNormalInBase_e]
     congr 2
     push_cast
@@ -2092,13 +2093,16 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s234_pi_true (m n : ℕ) 
   unfold uniformMeasure bernoulliMeasure
   rw [Measure.infinitePi_pi (fun (_ : ℕ) =>
       ProbabilityTheory.bernoulliMeasure true false
-        ⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).2, NNReal.coe_le_one.mpr (by norm_num)⟩)
+        ⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).val_nonneg,
+          NNReal.coe_le_one.mpr (by norm_num)⟩)
       (fun i _ => measurableSet_singleton true)]
   have hmass : ProbabilityTheory.bernoulliMeasure true false
-      (⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).2, NNReal.coe_le_one.mpr (by norm_num)⟩ :
+      (⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).val_nonneg,
+          NNReal.coe_le_one.mpr (by norm_num)⟩ :
         unitInterval) {true} = (2 : ENNReal)⁻¹ := by
     have hcoe : unitInterval.toNNReal
-        ⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).2, NNReal.coe_le_one.mpr (by norm_num)⟩
+        ⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).val_nonneg,
+          NNReal.coe_le_one.mpr (by norm_num)⟩
         = 1 / 2 := rfl
     rw [ProbabilityTheory.bernoulliMeasure_apply_of_mem_of_notMem _ (measurableSet_singleton _)
       rfl (by simp), hcoe]
@@ -2450,7 +2454,8 @@ private lemma exists_isNormalInBase_not_isNormalInBase_s6a6c_e_zero :
 /-- The fair coin on `Bool`: the law of one coordinate of `uniformMeasure`. -/
 private noncomputable abbrev exists_isNormalInBase_not_isNormalInBase_s6a6c_coin : Measure Bool :=
   ProbabilityTheory.bernoulliMeasure true false
-    (⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).2, NNReal.coe_le_one.mpr (by norm_num)⟩ :
+    (⟨((1 / 2 : NNReal) : ℝ), (1 / 2 : NNReal).val_nonneg,
+        NNReal.coe_le_one.mpr (by norm_num)⟩ :
       unitInterval)
 
 private lemma exists_isNormalInBase_not_isNormalInBase_s6a6c_integral_coin (g : Bool → ℂ) :
@@ -5035,12 +5040,12 @@ private lemma isNormalInBase_div_int_wsum_of_badic_aux_geom (M : ℕ) (h : ℤ)
   have hterm : ∀ v : ℕ, Complex.exp (2 * ↑Real.pi * Complex.I * (((h : ℝ) * ((v : ℝ) / M) : ℝ) : ℂ))
       = ζ ^ v := by
     intro v
-    rw [hζ, ← Complex.exp_nat_mul]
+    rw [hζ, ← Complex.exp_natCast_mul]
     congr 1
     push_cast; ring
   simp_rw [hterm]
   have hζM : ζ ^ M = 1 := by
-    rw [hζ, ← Complex.exp_nat_mul]
+    rw [hζ, ← Complex.exp_natCast_mul]
     have : (M : ℂ) * (2 * ↑Real.pi * Complex.I * ((h : ℂ) / M)) = (h : ℤ) *
         (2 * ↑Real.pi * Complex.I) := by
       field_simp
@@ -5311,17 +5316,18 @@ private lemma isNormalInBase_div_int_avg_of_wsum_aux_trig_approx
       funext x; simp [Function.Periodic.lift_coe]
     rw [e]; exact hf
   let F : C(AddCircle (1 : ℝ), ℂ) := ⟨hp.lift, hcont⟩
-  have hmem : F ∈ (Submodule.span ℂ (Set.range (@fourier (1 : ℝ)))).topologicalClosure := by
-    rw [span_fourier_closure_eq_top]; trivial
+  have hmem : F ∈
+      (Submodule.span ℂ (Set.range (@AddCircle.fourier (1 : ℝ)))).topologicalClosure := by
+    rw [AddCircle.span_fourier_closure_eq_top]; trivial
   obtain ⟨p, hpmem, hdist⟩ := Metric.mem_closure_iff.mp
-    (show F ∈ closure (Submodule.span ℂ (Set.range (@fourier (1 : ℝ))) :
+    (show F ∈ closure (Submodule.span ℂ (Set.range (@AddCircle.fourier (1 : ℝ))) :
       Set C(AddCircle (1 : ℝ), ℂ)) from hmem) ε hε
   obtain ⟨c, hc⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).mp hpmem
   refine ⟨c, fun x => ?_⟩
   have hx := (ContinuousMap.dist_lt_iff hε).mp hdist (x : AddCircle (1 : ℝ))
   rw [← hc] at hx
-  simp only [Finsupp.sum, ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply,
-    smul_eq_mul, fourier_coe_apply, F] at hx
+  simp only [Finsupp.sum, FunLike.coe_sum, Finset.sum_apply, smul_apply,
+    smul_eq_mul, AddCircle.fourier_coe_apply, F] at hx
   rw [dist_eq_norm] at hx
   convert hx using 3
   · simp [Function.Periodic.lift_coe]

@@ -95,7 +95,7 @@ theorem card_piAntidiag_le {α : Type*} [DecidableEq α] (s : Finset α) (n : �
     obtain ⟨hfsum, -⟩ := hf
     have hfsum' : (∑ j ∈ s, f j) = n := hfsum
     have hle : f i.val ≤ ∑ j ∈ s, f j :=
-      Finset.single_le_sum (fun j _ => Nat.zero_le _) i.2
+      Finset.single_le_sum (fun j _ => Nat.zero_le _) i.property
     change f i.val < n + 1
     omega
   · intro f hf g hg hfg

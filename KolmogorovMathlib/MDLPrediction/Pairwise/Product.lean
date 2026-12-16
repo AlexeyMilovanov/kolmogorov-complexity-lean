@@ -49,7 +49,7 @@ private lemma meanTree_sq_le_of_domination
     mean ^ 2 ≤ (2 : ℝ≥0∞) ^ (2 * (K + D)) * P * Q := by
   calc
     mean ^ 2 ≤ ((2 : ℝ≥0∞) ^ K * M) ^ 2 := by
-      exact pow_le_pow_left' h1 2
+      exact pow_le_pow_left h1 2
     _ = (2 : ℝ≥0∞) ^ (2 * K) * M ^ 2 := by
       rw [mul_pow, ←pow_mul]
       have : K * 2 = 2 * K := mul_comm K 2

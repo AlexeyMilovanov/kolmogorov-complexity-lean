@@ -319,18 +319,18 @@ private lemma ediam_ball_le (x : X) (r : ℝ) :
 its cost. -/
 private lemma tsum_ediam_ball_rpow_le (P : Presentation X) {s : ℝ} (hs : 0 ≤ s)
     (E : Set (ℕ × ℕ)) :
-    (∑' a : E, Metric.ediam (Metric.ball (P.ι a.1.1) (dyadicRadius a.1.2)) ^ s) ≤
+    (∑' a : E, Metric.ediam (Metric.ball (P.ι a.val.1) (dyadicRadius a.val.2)) ^ s) ≤
       (2 : ℝ≥0∞) ^ s * idealDyadicCoverCost s E := by
   rw [idealDyadicCoverCost, ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun a ↦ ?_
-  have h_rad : ENNReal.ofReal (dyadicRadius a.1.2) = (2 : ℝ≥0∞) ^ (-(a.1.2 : ℝ)) := by
+  have h_rad : ENNReal.ofReal (dyadicRadius a.val.2) = (2 : ℝ≥0∞) ^ (-(a.val.2 : ℝ)) := by
     rw [dyadicRadius, ENNReal.ofReal_pow (by norm_num),
       ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat, ← ENNReal.inv_pow,
       ENNReal.rpow_neg, ENNReal.rpow_natCast]
-  calc Metric.ediam (Metric.ball (P.ι a.1.1) (dyadicRadius a.1.2)) ^ s
-      ≤ (ENNReal.ofReal (2 * dyadicRadius a.1.2)) ^ s :=
+  calc Metric.ediam (Metric.ball (P.ι a.val.1) (dyadicRadius a.val.2)) ^ s
+      ≤ (ENNReal.ofReal (2 * dyadicRadius a.val.2)) ^ s :=
         ENNReal.rpow_le_rpow (ediam_ball_le _ _) hs
-    _ = (2 : ℝ≥0∞) ^ s * (2 : ℝ≥0∞) ^ (-s * a.1.2) := by
+    _ = (2 : ℝ≥0∞) ^ s * (2 : ℝ≥0∞) ^ (-s * a.val.2) := by
         rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, h_rad,
           ENNReal.mul_rpow_of_nonneg _ _ hs, ← ENNReal.rpow_mul]
         congr 2
@@ -369,7 +369,7 @@ private lemma hausdorffMeasure_eq_zero_of_ideal_covers (P : Presentation X) (Z :
       (Eventually.of_forall fun n ↦ tsum_ediam_ball_rpow_le P hs (E n))
   have hmeasure := hausdorffMeasure_le_liminf_tsum s Z r hr C (Eventually.of_forall hdiam)
     (Eventually.of_forall hcover)
-  exact le_zero_iff.mp (by simpa only [hsum.liminf_eq] using hmeasure)
+  exact nonpos_iff_eq_zero.mp (by simpa only [hsum.liminf_eq] using hmeasure)
 
 /-- Arbitrarily fine ideal dyadic covers of arbitrarily small cost bound Hausdorff dimension.
 Blueprint node `conf:hausdorff-interface`. -/

@@ -207,22 +207,22 @@ private theorem incidence_pairs_card_sq_le_core {Ln Pl Pt : Type} [Finite Ln] [F
 /-- Step 2 of the proof of `incidence_pairs_card_sq_le`: a line of `F³` has at most `|F|`
 points (in fact exactly `|F|`: it is `p + F v`). -/
 private theorem incidence_pairs_card_sq_le_line_points (F : Type) [Field F] [Fintype F]
-    (a : AffLine F) : {c : Fin 3 → F | c ∈ a.1}.ncard ≤ Fintype.card F := by
-  by_cases h : ∃ p, p ∈ a.1
+    (a : AffLine F) : {c : Fin 3 → F | c ∈ a.val}.ncard ≤ Fintype.card F := by
+  by_cases h : ∃ p, p ∈ a.val
   · obtain ⟨p, hp⟩ := h
-    have hcard : Nat.card (a.1.direction : Set (Fin 3 → F)) = Fintype.card F := by
-      have := Module.natCard_eq_pow_finrank (K := F) (V := a.1.direction)
-      rw [a.2, pow_one] at this
+    have hcard : Nat.card (a.val.direction : Set (Fin 3 → F)) = Fintype.card F := by
+      have := Module.natCard_eq_pow_finrank (K := F) (V := a.val.direction)
+      rw [a.property, pow_one] at this
       simpa [Nat.card_eq_fintype_card] using this
-    calc {c : Fin 3 → F | c ∈ a.1}.ncard
-        ≤ (a.1.direction : Set (Fin 3 → F)).ncard := by
+    calc {c : Fin 3 → F | c ∈ a.val}.ncard
+        ≤ (a.val.direction : Set (Fin 3 → F)).ncard := by
           refine Set.ncard_le_ncard_of_injOn (fun c => c - p) ?_ ?_ (Set.toFinite _)
           · intro c hc
             exact AffineSubspace.vsub_mem_direction hc hp
           · intro x _ y _ hxy
             simpa using hxy
       _ = Fintype.card F := by rw [← Nat.card_coe_set_eq]; exact hcard
-  · have : {c : Fin 3 → F | c ∈ a.1} = ∅ := by
+  · have : {c : Fin 3 → F | c ∈ a.val} = ∅ := by
       ext c; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       exact fun hc => h ⟨c, hc⟩
     rw [this]; simp
@@ -231,8 +231,8 @@ private theorem incidence_pairs_card_sq_le_line_points (F : Type) [Field F] [Fin
 have at most one common point. -/
 private theorem incidence_pairs_card_sq_le_lines_meet (F : Type) [Field F] [Finite F]
     (a b : AffLine F) (hab : a ≠ b) :
-    {c : Fin 3 → F | c ∈ a.1 ∧ c ∈ b.1}.ncard ≤ 1 := by
-  have : Finite {c : Fin 3 → F | c ∈ a.1 ∧ c ∈ b.1} := Set.toFinite _
+    {c : Fin 3 → F | c ∈ a.val ∧ c ∈ b.val}.ncard ≤ 1 := by
+  have : Finite {c : Fin 3 → F | c ∈ a.val ∧ c ∈ b.val} := Set.toFinite _
   rw [Set.ncard_le_one_iff_subsingleton]
   intro x hx y hy
   by_contra hne
@@ -241,15 +241,15 @@ private theorem incidence_pairs_card_sq_le_lines_meet (F : Type) [Field F] [Fini
     intro h
     rw [vsub_eq_sub, sub_eq_zero] at h
     exact hne h.symm
-  have hva : y -ᵥ x ∈ a.1.direction := AffineSubspace.vsub_mem_direction hy.1 hx.1
-  have hvb : y -ᵥ x ∈ b.1.direction := AffineSubspace.vsub_mem_direction hy.2 hx.2
+  have hva : y -ᵥ x ∈ a.val.direction := AffineSubspace.vsub_mem_direction hy.1 hx.1
+  have hvb : y -ᵥ x ∈ b.val.direction := AffineSubspace.vsub_mem_direction hy.2 hx.2
   have h1 : Module.finrank F (F ∙ (y -ᵥ x)) = 1 := finrank_span_singleton hv
-  have hda : F ∙ (y -ᵥ x) = a.1.direction :=
+  have hda : F ∙ (y -ᵥ x) = a.val.direction :=
     Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem _ _).2 hva)
-      (by rw [h1, a.2])
-  have hdb : F ∙ (y -ᵥ x) = b.1.direction :=
+      (by rw [h1, a.property])
+  have hdb : F ∙ (y -ᵥ x) = b.val.direction :=
     Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem _ _).2 hvb)
-      (by rw [h1, b.2])
+      (by rw [h1, b.property])
   exact Subtype.ext (AffineSubspace.ext_of_direction_eq (hda.symm.trans hdb)
     ⟨x, hx.1, hx.2⟩)
 
@@ -258,23 +258,24 @@ pass at most `|F| + 1` lines contained in a given plane `d` (exactly `|F| + 1` i
 otherwise). -/
 private theorem incidence_pairs_card_sq_le_plane_point_lines (F : Type) [Field F]
     [Fintype F] (d : AffPlane F) (c : Fin 3 → F) :
-    {a : AffLine F | a.1 ≤ d.1 ∧ c ∈ a.1}.ncard ≤ Fintype.card F + 1 := by
-  set V : Submodule F (Fin 3 → F) := d.1.direction with hV
-  have hle : ∀ a : AffLine F, a.1 ≤ d.1 → a.1.direction ≤ V :=
+    {a : AffLine F | a.val ≤ d.val ∧ c ∈ a.val}.ncard ≤ Fintype.card F + 1 := by
+  set V : Submodule F (Fin 3 → F) := d.val.direction with hV
+  have hle : ∀ a : AffLine F, a.val ≤ d.val → a.val.direction ≤ V :=
     fun a h => AffineSubspace.direction_le h
   let t : Set (Submodule F V) := {H | Module.finrank F H = 1}
   have hcard : t.ncard = Fintype.card F + 1 := by
-    have h1 := Projectivization.card_of_finrank_two F V d.2
+    have h1 := Projectivization.card_of_finrank_two F V d.property
     rw [Nat.card_congr (Projectivization.equivSubmodule F V)] at h1
     rw [Nat.card_eq_fintype_card (α := F)] at h1
     rw [← h1, ← Nat.card_coe_set_eq]
     rfl
   rw [← hcard]
-  refine Set.ncard_le_ncard_of_injOn (fun a => a.1.direction.comap V.subtype) ?_ ?_
+  refine Set.ncard_le_ncard_of_injOn (fun a => a.val.direction.comap V.subtype) ?_ ?_
     (Set.toFinite _)
   · rintro a ⟨ha, -⟩
-    change Module.finrank F (a.1.direction.comap V.subtype) = 1
-    exact (LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe (hle a ha))).trans a.2
+    change Module.finrank F (a.val.direction.comap V.subtype) = 1
+    exact (LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe (hle a ha))).trans
+      a.property
   · rintro a ⟨ha, hca⟩ b ⟨hb, hcb⟩ hab
     refine Subtype.ext (AffineSubspace.ext_of_direction_eq ?_ ⟨c, hca, hcb⟩)
     have h1 := hle a ha
@@ -321,36 +322,40 @@ private lemma incidence_pairs_card_sq_le_plane_lines_aux_nonempty (F : Type) [Fi
 most `|F|² + |F| + 1` lines (exactly that many). -/
 private theorem incidence_pairs_card_sq_le_plane_lines (F : Type) [Field F] [Fintype F]
     (d : AffPlane F) :
-    {a : AffLine F | a.1 ≤ d.1}.ncard ≤ Fintype.card F ^ 2 + Fintype.card F + 1 := by
+    {a : AffLine F | a.val ≤ d.val}.ncard ≤ Fintype.card F ^ 2 + Fintype.card F + 1 := by
   classical
   have : Finite (AffLine F) :=
-    Finite.of_injective (fun L : AffLine F => (L.1 : Set (Fin 3 → F)))
+    Finite.of_injective (fun L : AffLine F => (L.val : Set (Fin 3 → F)))
       (fun L L' h => Subtype.ext (SetLike.coe_injective h))
   have := Fintype.ofFinite (AffLine F)
   have hq : 0 < Fintype.card F := Fintype.card_pos
-  obtain ⟨p, hp⟩ := incidence_pairs_card_sq_le_plane_lines_aux_nonempty F d.1 1 d.2
-  have hd := incidence_pairs_card_sq_le_plane_lines_aux_ncard F d.1 2 d.2 p hp
-  set s : Finset (AffLine F) := Finset.univ.filter (fun a => a.1 ≤ d.1) with hs
-  set t : Finset (Fin 3 → F) := Finset.univ.filter (fun c => c ∈ d.1) with ht
+  obtain ⟨p, hp⟩ :=
+    incidence_pairs_card_sq_le_plane_lines_aux_nonempty F d.val 1 d.property
+  have hd := incidence_pairs_card_sq_le_plane_lines_aux_ncard F d.val 2 d.property p hp
+  set s : Finset (AffLine F) := Finset.univ.filter (fun a => a.val ≤ d.val) with hs
+  set t : Finset (Fin 3 → F) := Finset.univ.filter (fun c => c ∈ d.val) with ht
   have hdc : t.card = Fintype.card F ^ 2 := by
     rw [← hd, incidence_pairs_card_sq_le_ncard_eq_card]
-  have hS : {a : AffLine F | a.1 ≤ d.1}.ncard = s.card :=
+  have hS : {a : AffLine F | a.val ≤ d.val}.ncard = s.card :=
     incidence_pairs_card_sq_le_ncard_eq_card _
   have key := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
-    (s := s) (t := t) (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.1)
-  have hlow : ∀ a ∈ s, (t.bipartiteAbove (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.1) a).card
+    (s := s) (t := t) (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.val)
+  have hlow : ∀ a ∈ s,
+      (t.bipartiteAbove (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.val) a).card
       = Fintype.card F := by
     intro a ha
-    obtain ⟨p', hp'⟩ := incidence_pairs_card_sq_le_plane_lines_aux_nonempty F a.1 0 a.2
-    have := incidence_pairs_card_sq_le_plane_lines_aux_ncard F a.1 1 a.2 p' hp'
+    obtain ⟨p', hp'⟩ :=
+      incidence_pairs_card_sq_le_plane_lines_aux_nonempty F a.val 0 a.property
+    have := incidence_pairs_card_sq_le_plane_lines_aux_ncard F a.val 1 a.property p' hp'
     rw [pow_one, incidence_pairs_card_sq_le_ncard_eq_card] at this
     rw [← this]
     congr 1
     ext c
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.bipartiteAbove, ht]
-    have ha' : a.1 ≤ d.1 := by simpa [hs] using ha
+    have ha' : a.val ≤ d.val := by simpa [hs] using ha
     exact ⟨fun h => h.2, fun h => ⟨ha' h, h⟩⟩
-  have hup : ∀ c ∈ t, (s.bipartiteBelow (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.1) c).card
+  have hup : ∀ c ∈ t,
+      (s.bipartiteBelow (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.val) c).card
       ≤ Fintype.card F + 1 := by
     intro c _
     have := incidence_pairs_card_sq_le_plane_point_lines F d c
@@ -359,10 +364,12 @@ private theorem incidence_pairs_card_sq_le_plane_lines (F : Type) [Field F] [Fin
     congr 1
     ext a
     simp [Finset.bipartiteBelow, hs]
-  have h1 : ∑ a ∈ s, (t.bipartiteAbove (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.1) a).card
+  have h1 : ∑ a ∈ s,
+      (t.bipartiteAbove (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.val) a).card
       = s.card * Fintype.card F := by
     rw [Finset.sum_congr rfl hlow]; simp
-  have h2 : ∑ c ∈ t, (s.bipartiteBelow (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.1) c).card
+  have h2 : ∑ c ∈ t,
+      (s.bipartiteBelow (fun (a : AffLine F) (c : Fin 3 → F) => c ∈ a.val) c).card
       ≤ Fintype.card F ^ 2 * (Fintype.card F + 1) := by
     calc _ ≤ ∑ c ∈ t, (Fintype.card F + 1) := Finset.sum_le_sum hup
       _ = _ := by rw [Finset.sum_const, hdc, smul_eq_mul]
@@ -376,37 +383,37 @@ private theorem incidence_pairs_card_sq_le_plane_lines (F : Type) [Field F] [Fin
 
 /-- Auxiliary for step 6: a line of `F³` has exactly `|F|` points. -/
 private theorem incidence_pairs_card_sq_le_card_lines_aux_pts (F : Type) [Field F]
-    [Fintype F] (L : AffLine F) : Nat.card {c : Fin 3 → F // c ∈ L.1} = Fintype.card F := by
-  have hne : (L.1 : Set (Fin 3 → F)).Nonempty := by
-    rcases AffineSubspace.eq_bot_or_nonempty L.1 with h | h
-    · have := L.2
+    [Fintype F] (L : AffLine F) : Nat.card {c : Fin 3 → F // c ∈ L.val} = Fintype.card F := by
+  have hne : (L.val : Set (Fin 3 → F)).Nonempty := by
+    rcases AffineSubspace.eq_bot_or_nonempty L.val with h | h
+    · have := L.property
       rw [h, AffineSubspace.direction_bot] at this
       simp at this
     · exact h
   obtain ⟨p, hp⟩ := hne
-  have hcard : Nat.card L.1.direction = Fintype.card F := by
-    have := Module.natCard_eq_pow_finrank (K := F) (V := L.1.direction)
-    rw [L.2, pow_one] at this
+  have hcard : Nat.card L.val.direction = Fintype.card F := by
+    have := Module.natCard_eq_pow_finrank (K := F) (V := L.val.direction)
+    rw [L.property, pow_one] at this
     simpa [Nat.card_eq_fintype_card] using this
   rw [← hcard]
   refine Nat.card_congr
-    { toFun := fun c => ⟨c.1 - p, AffineSubspace.vsub_mem_direction c.2 hp⟩
-      invFun := fun v => ⟨v.1 + p, AffineSubspace.vadd_mem_of_mem_direction v.2 hp⟩
+    { toFun := fun c => ⟨c.val - p, AffineSubspace.vsub_mem_direction c.property hp⟩
+      invFun := fun v => ⟨v.val + p, AffineSubspace.vadd_mem_of_mem_direction v.property hp⟩
       left_inv := fun c => by ext; simp
       right_inv := fun v => by ext; simp }
 
 /-- Auxiliary for step 6: a line of `F³` has exactly `|F| - 1` nonzero direction vectors. -/
 private theorem incidence_pairs_card_sq_le_card_lines_aux_dir (F : Type) [Field F]
     [Fintype F] (L : AffLine F) :
-    Nat.card {v : L.1.direction // v ≠ 0} = Fintype.card F - 1 := by
+    Nat.card {v : L.val.direction // v ≠ 0} = Fintype.card F - 1 := by
   classical
-  have hcard : Nat.card L.1.direction = Fintype.card F := by
-    have := Module.natCard_eq_pow_finrank (K := F) (V := L.1.direction)
-    rw [L.2, pow_one] at this
+  have hcard : Nat.card L.val.direction = Fintype.card F := by
+    have := Module.natCard_eq_pow_finrank (K := F) (V := L.val.direction)
+    rw [L.property, pow_one] at this
     simpa [Nat.card_eq_fintype_card] using this
-  have : Finite L.1.direction :=
+  have : Finite L.val.direction :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact Fintype.card_ne_zero)
-  have := Fintype.ofFinite L.1.direction
+  have := Fintype.ofFinite L.val.direction
   rw [Nat.card_eq_fintype_card] at hcard ⊢
   rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, hcard]
 
@@ -417,32 +424,32 @@ private theorem incidence_pairs_card_sq_le_card_lines (F : Type) [Field F] [Fint
     Nat.card (AffLine F) ≤ Fintype.card F ^ 2 * (Fintype.card F ^ 2 + Fintype.card F + 1) := by
   classical
   have : Finite (AffLine F) :=
-    Finite.of_injective (fun L : AffLine F => (L.1 : Set (Fin 3 → F)))
+    Finite.of_injective (fun L : AffLine F => (L.val : Set (Fin 3 → F)))
       (fun L L' h => Subtype.ext (SetLike.coe_injective h))
   have := Fintype.ofFinite (AffLine F)
   have hq2 : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  let T := Σ L : AffLine F, {c : Fin 3 → F // c ∈ L.1} × {v : L.1.direction // v ≠ 0}
+  let T := Σ L : AffLine F, {c : Fin 3 → F // c ∈ L.val} × {v : L.val.direction // v ≠ 0}
   have hinj : Function.Injective (fun t : T =>
-      ((t.2.1.1, ⟨t.2.2.1.1, fun h => t.2.2.2 (Subtype.ext h)⟩) :
+      ((t.snd.1.val, ⟨t.snd.2.val, fun h => t.snd.2.property (Subtype.ext h)⟩) :
         (Fin 3 → F) × {v : Fin 3 → F // v ≠ 0})) := by
     rintro ⟨L, ⟨p, hp⟩, ⟨v, hv⟩⟩ ⟨L', ⟨p', hp'⟩, ⟨v', hv'⟩⟩ h
     simp only [Prod.mk.injEq, Subtype.mk.injEq] at h
     obtain ⟨rfl, hvv⟩ := h
     have hvv' : (v : Fin 3 → F) = v' := hvv
-    have hdir : ∀ (M M' : AffLine F) (w : M.1.direction) (w' : M'.1.direction),
-        (w : Fin 3 → F) = w' → w ≠ 0 → M.1.direction ≤ M'.1.direction := by
+    have hdir : ∀ (M M' : AffLine F) (w : M.val.direction) (w' : M'.val.direction),
+        (w : Fin 3 → F) = w' → w ≠ 0 → M.val.direction ≤ M'.val.direction := by
       intro M M' w w' hww hw0 x hx
-      have h1 := (finrank_eq_one_iff_of_ne_zero' w hw0).1 M.2 ⟨x, hx⟩
+      have h1 := (finrank_eq_one_iff_of_ne_zero' w hw0).1 M.property ⟨x, hx⟩
       obtain ⟨c, hc⟩ := h1
       have hx' : x = c • (w : Fin 3 → F) := by
         have := congrArg Subtype.val hc
         simpa using this.symm
       rw [hx', hww]
-      exact M'.1.direction.smul_mem c w'.2
+      exact M'.val.direction.smul_mem c w'.property
     have hd1 := hdir L L' v v' hvv' hv
     have hd2 := hdir L' L v' v hvv'.symm
         (fun h => hv (Subtype.ext (by simpa [hvv'] using congrArg Subtype.val h)))
-    have hd : L.1.direction = L'.1.direction := le_antisymm hd1 hd2
+    have hd : L.val.direction = L'.val.direction := le_antisymm hd1 hd2
     have hL : L = L' := by
       apply Subtype.ext
       rw [← AffineSubspace.mk'_eq hp, ← AffineSubspace.mk'_eq hp', hd]
@@ -486,7 +493,7 @@ solution set of a nonzero linear equation `a x₀ + b x₁ + c x₂ = d`. -/
 private lemma incidence_pairs_card_sq_le_card_planes_exists_eq (F : Type) [Field F]
     (P : AffPlane F) :
     ∃ a b c d : F, (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0) ∧
-      ∀ x : Fin 3 → F, x ∈ P.1 ↔ a * x 0 + b * x 1 + c * x 2 = d := by
+      ∀ x : Fin 3 → F, x ∈ P.val ↔ a * x 0 + b * x 1 + c * x 2 = d := by
   obtain ⟨P, hP⟩ := P
   have hne : (P : Set (Fin 3 → F)).Nonempty := by
     rw [AffineSubspace.nonempty_iff_ne_bot]
@@ -595,7 +602,7 @@ private theorem incidence_pairs_card_sq_le_card_planes (F : Type) [Field F] [Fin
             exact Finset.card_image_le.trans (by simp)
       _ = _ := by simp only [Fintype.card_prod]; ring
   have h : ∀ P : AffPlane F, ∃ t : F × F × F × F, t ∈ N ∧
-      ∀ x : Fin 3 → F, x ∈ P.1 ↔ t.1 * x 0 + t.2.1 * x 1 + t.2.2.1 * x 2 = t.2.2.2 := by
+      ∀ x : Fin 3 → F, x ∈ P.val ↔ t.1 * x 0 + t.2.1 * x 1 + t.2.2.1 * x 2 = t.2.2.2 := by
     intro P
     obtain ⟨a, b, c, d, hnz, hx⟩ := incidence_pairs_card_sq_le_card_planes_exists_eq F P
     obtain ⟨a', b', c', d', hn, hx'⟩ :=
@@ -632,20 +639,20 @@ Book's proof: split `S` into slices by the plane `d = g(b)`; in a slice,
 theorem incidence_pairs_card_sq_le : ∃ C : ℕ, ∀ (F : Type) [Field F] [Fintype F] (n : ℕ),
     Fintype.card F = 2 ^ n →
     ∀ (f : AffLine F → (Fin 3 → F)) (g : AffLine F → AffPlane F),
-      (∀ a, f a ∈ a.1) → (∀ a, a.1 ≤ (g a).1) →
-      ({p : AffLine F × AffLine F | f p.1 ∈ p.2.1 ∧ p.1.1 ≤ (g p.2).1}.ncard) ^ 2 ≤
+      (∀ a, f a ∈ a.val) → (∀ a, a.val ≤ (g a).val) →
+      ({p : AffLine F × AffLine F | f p.1 ∈ p.2.val ∧ p.1.val ≤ (g p.2).val}.ncard) ^ 2 ≤
         C * 2 ^ (11 * n) := by
   refine ⟨4 * 3 ^ 4, ?_⟩
   intro F _ _ n hcard f g hf hg
   have : Finite (AffLine F) :=
-    Finite.of_injective (fun L : AffLine F => (L.1 : Set (Fin 3 → F)))
+    Finite.of_injective (fun L : AffLine F => (L.val : Set (Fin 3 → F)))
       (fun L L' h => Subtype.ext (SetLike.coe_injective h))
   have : Finite (AffPlane F) :=
-    Finite.of_injective (fun L : AffPlane F => (L.1 : Set (Fin 3 → F)))
+    Finite.of_injective (fun L : AffPlane F => (L.val : Set (Fin 3 → F)))
       (fun L L' h => Subtype.ext (SetLike.coe_injective h))
   have hq : 0 < Fintype.card F := Fintype.card_pos
   have key := incidence_pairs_card_sq_le_core (Pt := Fin 3 → F) (Fintype.card F) 3
-    (fun c a => c ∈ a.1) (fun a d => a.1 ≤ d.1) f g hf
+    (fun c a => c ∈ a.val) (fun a d => a.val ≤ d.val) f g hf
     (fun d c => by
       have := incidence_pairs_card_sq_le_plane_point_lines F d c
       omega)

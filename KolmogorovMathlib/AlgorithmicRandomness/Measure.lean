@@ -144,7 +144,7 @@ lemma cantorMeasure_unique (μ ν : Measure CantorSeq)
 /-- The Bernoulli measure on Cantor space with parameter `p`. -/
 noncomputable def bernoulliMeasure (p : NNReal) (hp : p ≤ 1) : Measure CantorSeq :=
   Measure.infinitePi fun _ =>
-    ProbabilityTheory.bernoulliMeasure true false ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩
+    ProbabilityTheory.bernoulliMeasure true false ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩
 
 instance (p : NNReal) (hp : p ≤ 1) : IsProbabilityMeasure (bernoulliMeasure p hp) := by
   dsimp [bernoulliMeasure]; infer_instance
@@ -172,13 +172,13 @@ lemma bernoulliMeasure_mass_false (p : NNReal) (hp : p ≤ 1) :
       have : i = 0 := by simp only [List.length_singleton] at hi; omega
       subst this; simpa using hw
   have hcoe : unitInterval.toNNReal
-      (unitInterval.symm ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) = 1 - p := by
+      (unitInterval.symm ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) = 1 - p := by
     ext
     simp [unitInterval.coe_symm_eq, NNReal.coe_sub hp]
   unfold cantorMass bernoulliMeasure
   rw [hcyl, (measurePreserving_eval_infinitePi
         (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-          ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) 0).measure_preimage
+          ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) 0).measure_preimage
       (measurableSet_singleton false).nullMeasurableSet,
       ProbabilityTheory.bernoulliMeasure_apply_of_notMem_of_mem _
         (measurableSet_singleton false) (by simp) rfl,
@@ -199,11 +199,11 @@ lemma bernoulliMeasure_mass_true (p : NNReal) (hp : p ≤ 1) :
     · intro hw i hi
       have : i = 0 := by simp only [List.length_singleton] at hi; omega
       subst this; simpa using hw
-  have hcoe : unitInterval.toNNReal ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩ = p := rfl
+  have hcoe : unitInterval.toNNReal ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩ = p := rfl
   unfold cantorMass bernoulliMeasure
   rw [hcyl, (measurePreserving_eval_infinitePi
         (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-          ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) 0).measure_preimage
+          ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) 0).measure_preimage
       (measurableSet_singleton true).nullMeasurableSet,
       ProbabilityTheory.bernoulliMeasure_apply_of_mem_of_notMem _
         (measurableSet_singleton true) rfl (by simp),

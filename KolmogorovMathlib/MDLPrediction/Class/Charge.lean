@@ -99,11 +99,11 @@ theorem enum_class_charge (U : Map) (hU : IsOptimalPrefixConditional U)
         P ∈ A.carrier → PathBudget P w D →
           IsClassChoice U hU A choose →
           Summable (fun n : {n : ℕ // choose (cantorPrefix w n) = Q} =>
-            (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-              condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ∧
+            (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+              condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ∧
           (∑' n : {n : ℕ // choose (cantorPrefix w n) = Q},
-            (condProb (cantorMass Q) (cantorPrefix w n.1) false -
-              condProb (cantorMass P) (cantorPrefix w n.1) false) ^ 2) ≤
+            (condProb (cantorMass Q) (cantorPrefix w n.val) false -
+              condProb (cantorMass P) (cantorPrefix w n.val) false) ^ 2) ≤
                 C * (classComplexity U hU A P + D + 1) := by
   obtain ⟨cU, cA, -, -, hwin⟩ := class_winner_bounds U hU A
   obtain ⟨_, cB, -, hbridge⟩ := measureComplexity_le_classComplexity U hU A

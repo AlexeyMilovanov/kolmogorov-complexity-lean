@@ -624,7 +624,7 @@ private theorem exists_word_freq {B : Type} [Fintype B] [DecidableEq B] (N : ℕ
   let e : Fin N ≃ Σ b, Fin (c b) := (Fintype.equivFinOfCardEq hcard).symm
   refine ⟨fun j => (e j).1, fun b => ?_⟩
   have hfib : {s : Σ b', Fin (c b') // s.1 = b} ≃ Fin (c b) :=
-    { toFun := fun s => Fin.cast (congrArg c s.2) s.1.2
+    { toFun := fun s => Fin.cast (congrArg c s.property) s.val.2
       invFun := fun k => ⟨⟨b, k⟩, rfl⟩
       left_inv := by
         rintro ⟨⟨b', k⟩, h⟩

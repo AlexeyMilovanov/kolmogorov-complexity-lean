@@ -135,7 +135,7 @@ private lemma packingPressureSum_shift_le (T : X → X) (f : X → ℝ) (s : ℝ
       -s * a.val.2 + -(a.val.2 : ℝ) * (potentialVariation f r).toReal := by ring
   rw [hexp, ENNReal.rpow_add (x := 2) _ _ (by norm_num) (by norm_num), mul_assoc]
   gcongr
-  exact two_rpow_neg_mul_pressureBallWeight_le T f a.1.1 a.1.2 hr' hω
+  exact two_rpow_neg_mul_pressureBallWeight_le T f a.val.1 a.val.2 hr' hω
 
 /-- The cutoff packing content at the larger radius `r` and exponent `s + ω_f(r)` is bounded by
 the one at the smaller radius `r'` and exponent `s`. -/

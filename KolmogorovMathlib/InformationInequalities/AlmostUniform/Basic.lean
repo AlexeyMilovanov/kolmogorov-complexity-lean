@@ -157,7 +157,7 @@ private theorem my_segmentBound_zero_n_b (A : Finset (∀ i, X i)) (σ : Equiv.P
 private theorem my_maxSection_empty_left_le_b (A : Finset (∀ i, X i)) (I : Finset (Fin n)) :
     maxSection A ∅ I ≤ 1 :=
   Finset.sup_le fun _ _ => Finset.card_le_one.2 fun _ _ _ _ =>
-    funext fun i => (Finset.notMem_empty i.val i.2).elim
+    funext fun i => (Finset.notMem_empty i.val i.property).elim
 
 private theorem my_maxSection_prefixSet_le_b (A : Finset (∀ i, X i)) (σ : Equiv.Perm (Fin n))
     (k : ℕ) : ∀ l, k ≤ l → l ≤ n →
@@ -452,11 +452,11 @@ private theorem my_maxSection_image_comp_b {m : ℕ} (A : Finset (∀ i, X i))
   set π : (∀ i, X i) → ∀ j : Fin m, X (e j) := fun a j => a (e j) with hπ
   set ρ : ((i : (J'.map ⟨e, he⟩ : Finset (Fin n))) → X i.val) →
       (j : J') → X (e j.val) :=
-    fun q j => q ⟨e j.val, Finset.mem_map_of_mem _ j.2⟩ with hρ
+    fun q j => q ⟨e j.val, Finset.mem_map_of_mem _ j.property⟩ with hρ
   have hρinj : Function.Injective ρ := by
     intro q₁ q₂ h
     funext i
-    obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.2
+    obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.property
     have hq := congrFun h ⟨j, hj⟩
     simp only [hρ] at hq
     have hi : i = ⟨e j, Finset.mem_map_of_mem _ hj⟩ := Subtype.ext hji.symm
@@ -477,13 +477,13 @@ private theorem my_maxSection_image_comp_b {m : ℕ} (A : Finset (∀ i, X i))
     constructor
     · intro h
       funext i
-      obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.2
+      obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.property
       have hi : i = ⟨e j, Finset.mem_map_of_mem _ hj⟩ := Subtype.ext hji.symm
       rw [hi]
       exact congrFun h ⟨j, hj⟩
     · intro h
       funext j
-      exact congrFun h ⟨e j.val, Finset.mem_map_of_mem _ j.2⟩
+      exact congrFun h ⟨e j.val, Finset.mem_map_of_mem _ j.property⟩
   rw [sectionOver, sectionOver, hfil, Finset.image_image]
   have hcomp : restrictTo J' ∘ π = ρ ∘ restrictTo (J'.map ⟨e, he⟩) := rfl
   rw [hcomp, ← Finset.image_image, Finset.card_image_of_injective _ hρinj]

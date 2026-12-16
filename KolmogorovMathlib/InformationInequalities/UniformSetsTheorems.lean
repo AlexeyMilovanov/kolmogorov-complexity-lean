@@ -54,7 +54,7 @@ variable {X : Fin n → Type} [∀ i, Fintype (X i)] [∀ i, DecidableEq (X i)]
 /-- The restriction of a point of `∏_{i ∈ T} X_i` to the coordinates of a subset `S ⊆ T`. -/
 private def restrictSub {S T : Finset (Fin n)} (h : S ⊆ T) (q : (i : T) → X i.val) :
     (i : S) → X i.val :=
-  fun i => q ⟨i.val, h i.2⟩
+  fun i => q ⟨i.val, h i.property⟩
 
 /-- The two-step section inequality `m(J ∪ K | I) ≤ m(J | I) · m(K | I ∪ J)`, valid for every
 set `A` and all pairwise disjoint `I, J, K`: for each combination of `I`-coordinates there are
@@ -94,15 +94,15 @@ theorem maxSection_union_le (A : Finset (∀ i, X i)) (I J K : Finset (Fin n))
       rw [Finset.mem_filter] at ha
       refine Finset.mem_coe.2 (Finset.mem_image.2 ⟨a, Finset.mem_filter.2 ⟨ha.1, ?_⟩, rfl⟩)
       funext i
-      rcases Finset.mem_union.1 i.2 with hi | hi
-      · exact congrFun (ha.2.trans ha₀.2.symm) ⟨i.1, hi⟩
-      · exact congrFun hsq ⟨i.1, hi⟩
+      rcases Finset.mem_union.1 i.property with hi | hi
+      · exact congrFun (ha.2.trans ha₀.2.symm) ⟨i.val, hi⟩
+      · exact congrFun hsq ⟨i.val, hi⟩
     · intro s₁ hs₁ s₂ hs₂ h
       simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hs₁ hs₂
       funext i
-      rcases Finset.mem_union.1 i.2 with hi | hi
-      · exact congrFun (hs₁.2.trans hs₂.2.symm) ⟨i.1, hi⟩
-      · exact congrFun h ⟨i.1, hi⟩
+      rcases Finset.mem_union.1 i.property with hi | hi
+      · exact congrFun (hs₁.2.trans hs₂.2.symm) ⟨i.val, hi⟩
+      · exact congrFun h ⟨i.val, hi⟩
   · rw [himage]
     exact Nat.mul_le_mul_left _
       (Finset.le_sup (f := fun q => (sectionOver A J I q).card) (Finset.mem_univ p))
@@ -111,7 +111,7 @@ theorem maxSection_union_le (A : Finset (∀ i, X i)) (I J K : Finset (Fin n))
 private theorem maxSection_empty_left_le (A : Finset (∀ i, X i)) (I : Finset (Fin n)) :
     maxSection A ∅ I ≤ 1 :=
   Finset.sup_le fun _ _ => Finset.card_le_one.2 fun _ _ _ _ =>
-    funext fun i => (Finset.notMem_empty i.val i.2).elim
+    funext fun i => (Finset.notMem_empty i.val i.property).elim
 
 /-- The coordinates listed in the first `l` positions of the ordering `σ`; `earlierIndices`
 with a natural-number cut-off, so that `l = n` (all coordinates) is allowed. -/
@@ -460,11 +460,11 @@ private theorem maxSection_image_comp {m : ℕ} (A : Finset (∀ i, X i)) (e : F
       = maxSection A (J'.map ⟨e, he⟩) (I'.map ⟨e, he⟩) := by
   set π : (∀ i, X i) → ∀ j : Fin m, X (e j) := fun a j => a (e j) with hπ
   set ρ : ((i : (J'.map ⟨e, he⟩ : Finset (Fin n))) → X i.val) → (j : J') → X (e j.val) :=
-    fun q j => q ⟨e j.val, Finset.mem_map_of_mem _ j.2⟩ with hρ
+    fun q j => q ⟨e j.val, Finset.mem_map_of_mem _ j.property⟩ with hρ
   have hρinj : Function.Injective ρ := by
     intro q₁ q₂ h
     funext i
-    obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.2
+    obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.property
     have := congrFun h ⟨j, hj⟩
     simp only [hρ] at this
     have hi : i = ⟨e j, Finset.mem_map_of_mem _ hj⟩ := Subtype.ext hji.symm
@@ -485,13 +485,13 @@ private theorem maxSection_image_comp {m : ℕ} (A : Finset (∀ i, X i)) (e : F
     constructor
     · intro h
       funext i
-      obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.2
+      obtain ⟨j, hj, hji⟩ := Finset.mem_map.1 i.property
       have hi : i = ⟨e j, Finset.mem_map_of_mem _ hj⟩ := Subtype.ext hji.symm
       rw [hi]
       exact congrFun h ⟨j, hj⟩
     · intro h
       funext j
-      exact congrFun h ⟨e j.val, Finset.mem_map_of_mem _ j.2⟩
+      exact congrFun h ⟨e j.val, Finset.mem_map_of_mem _ j.property⟩
   rw [sectionOver, sectionOver, hfil, Finset.image_image]
   have hcomp : restrictTo J' ∘ π = ρ ∘ restrictTo (J'.map ⟨e, he⟩) := rfl
   rw [hcomp, ← Finset.image_image, Finset.card_image_of_injective _ hρinj]
@@ -527,13 +527,13 @@ private theorem filter_restrictTo_union_eq (A : Finset (∀ i, X i)) (I J : Fins
   intro _
   constructor
   · intro h
-    exact ⟨funext fun i => congrFun h ⟨i.1, Finset.mem_union_left J i.2⟩,
-      funext fun i => congrFun h ⟨i.1, Finset.mem_union_right I i.2⟩⟩
+    exact ⟨funext fun i => congrFun h ⟨i.val, Finset.mem_union_left J i.property⟩,
+      funext fun i => congrFun h ⟨i.val, Finset.mem_union_right I i.property⟩⟩
   · rintro ⟨hI, hJ⟩
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun hI ⟨i.1, hi⟩
-    · exact congrFun hJ ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun hI ⟨i.val, hi⟩
+    · exact congrFun hJ ⟨i.val, hi⟩
 
 omit [∀ i, Fintype (X i)] in
 /-- The points of `A` with `I`-coordinates `p`, counted according to their `J`-coordinates:
@@ -726,7 +726,7 @@ private theorem entropy_eq_logb_card_of_isUniformlyDistributed {Ω : Type} [Fint
     (h : IsUniformlyDistributed μ X) :
     entropy μ X = Real.logb 2 (rangeFinset X).card := by
   have hne : (rangeFinset X).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     have := μ.sum_dist_eq_one X
     rw [hempty, Finset.sum_empty] at this
@@ -750,7 +750,7 @@ private theorem rangeFinset_restrictTo_val (A : Finset (∀ i, X i)) (I : Finset
   simp only [rangeFinset, proj, Finset.mem_image, Finset.mem_univ, true_and]
   constructor
   · rintro ⟨ω, rfl⟩
-    exact ⟨ω.val, ω.2, rfl⟩
+    exact ⟨ω.val, ω.property, rfl⟩
   · rintro ⟨a, ha, rfl⟩
     exact ⟨⟨a, ha⟩, rfl⟩
 

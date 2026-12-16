@@ -360,7 +360,7 @@ Blueprint node `example:cantor`. -/
 theorem middleThirds_dimensions_pointwise (A : Set ℕ) (σ : LimitSide) :
     (⨆ x : cantorSet, σ.choose (staticPointDimensions middleThirdsPresentation A x)) =
       ENNReal.ofReal (Real.log 2 / Real.log 3) := by
-  have hd := Isometry.dimH_image (f := (Subtype.val : cantorSet → ℝ)) isometry_subtype_coe
+  have hd := Isometry.dimH_image (f := (Subtype.val : cantorSet → ℝ)) isometry_subtypeVal
     Set.univ
   rw [Set.image_univ, Subtype.range_coe] at hd
   have h_le := hausdorffLeSupPointDimension middleThirdsPresentation Set.univ A

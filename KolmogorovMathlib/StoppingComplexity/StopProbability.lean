@@ -66,8 +66,8 @@ theorem stopProb_eq_tsum (R : StoppingController) (z : BitString) :
     intro p p' hne
     have hne' : (p : BitString) ≠ p' := fun h => hne (Subtype.ext h)
     exact cantorCylinder_disjoint_of_incompatible
-      (fun h => hne' (isPrefixFree_witness R z p.2 p'.2 h))
-      (fun h => hne' (isPrefixFree_witness R z p'.2 p.2 h).symm)
+      (fun h => hne' (isPrefixFree_witness R z p.property p'.property h))
+      (fun h => hne' (isPrefixFree_witness R z p'.property p.property h).symm)
   unfold stopProb
   rw [hU, MeasureTheory.measure_iUnion hdisj fun p => measurableSet_cantorCylinder _]
   exact tsum_congr fun p => cantorMass_uniformMeasure p
@@ -257,7 +257,7 @@ theorem stopProb_eq_iSup_stopProbApprox (e : ℕ) (z : BitString) :
   · rw [tsum_eq_iSup_sum]
     refine iSup_le fun s => ?_
     choose tW htW using fun p : {p : BitString // Witness (stoppingMachine e) z p} =>
-      (witness_iff_exists_witnessWithin e z p.1).1 p.2
+      (witness_iff_exists_witnessWithin e z p.val).1 p.property
     refine le_iSup_of_le (s.sup fun p => max (tW p) (p : BitString).length) ?_
     calc ∑ p ∈ s, (2 : ℝ≥0∞)⁻¹ ^ (p : BitString).length
         = ∑ p ∈ s.image Subtype.val, (2 : ℝ≥0∞)⁻¹ ^ p.length :=

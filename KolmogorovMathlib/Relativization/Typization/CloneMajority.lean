@@ -881,7 +881,7 @@ private theorem lemma2_total_complexity_to_profile
     by_cases hWempty : W = ∅
     · subst W
       simp [a, a', subCondK, subtupleCode_empty]
-    · have hWne : W.Nonempty := Finset.nonempty_iff_ne_empty.mpr hWempty
+    · have hWne : W.Nonempty := Finset.ne_empty_iff_nonempty.mp hWempty
       exact hx W ∅ hWne (Finset.disjoint_empty_right W)
   have hR : c' ≤ c + cEmpty := by
     by_cases hRempty : R = ∅
@@ -897,7 +897,7 @@ private theorem lemma2_total_complexity_to_profile
       have hEmptyPrimed : c' ≤ cEmpty := by
         simpa [c', R, hRempty, subCondK, subtupleCode_empty, cEmpty] using hEmptyNat
       omega
-    · have hRne : R.Nonempty := Finset.nonempty_iff_ne_empty.mpr hRempty
+    · have hRne : R.Nonempty := Finset.ne_empty_iff_nonempty.mp hRempty
       have hdisR : Disjoint R (V ∪ W) := by
         exact disjoint_comm.mpr Finset.disjoint_sdiff
       have h := hx R (V ∪ W) hRne hdisR

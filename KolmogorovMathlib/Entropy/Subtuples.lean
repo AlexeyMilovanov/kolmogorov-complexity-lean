@@ -59,7 +59,7 @@ book fixes for the coordinate of the empty set.  SUV Section 10.1, p. 314. -/
   have hfil : (Finset.univ.filter fun ω => subtuple X ∅ ω = a) = Finset.univ := by
     refine Finset.filter_true_of_mem fun ω _ => ?_
     funext i
-    exact (Finset.notMem_empty i.val i.2).elim
+    exact (Finset.notMem_empty i.val i.property).elim
   have h1 : μ.dist (subtuple X ∅) a = 1 := by
     simp only [FiniteProbSpace.dist, hfil]
     exact μ.probOf_univ
@@ -72,14 +72,14 @@ SUV Section 10.1, p. 314. -/
 theorem entropySub_union (μ : FiniteProbSpace Ω) (X : Fin n → Ω → α) (I J : Finset (Fin n)) :
     entropySub μ X (I ∪ J) = entropy μ (pairRV (subtuple X I) (subtuple X J)) := by
   set g : (↥(I ∪ J) → α) → (↥I → α) × (↥J → α) :=
-    fun h => (fun i : ↥I => h ⟨i.1, Finset.mem_union_left J i.2⟩,
-      fun j : ↥J => h ⟨j.1, Finset.mem_union_right I j.2⟩) with hg_def
+    fun h => (fun i : ↥I => h ⟨i.val, Finset.mem_union_left J i.property⟩,
+      fun j : ↥J => h ⟨j.val, Finset.mem_union_right I j.property⟩) with hg_def
   have hg : Function.Injective g := by
     intro h₁ h₂ hh
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun (congrArg Prod.fst hh) ⟨i.1, hi⟩
-    · exact congrFun (congrArg Prod.snd hh) ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun (congrArg Prod.fst hh) ⟨i.val, hi⟩
+    · exact congrFun (congrArg Prod.snd hh) ⟨i.val, hi⟩
   have hcomp : pairRV (subtuple X I) (subtuple X J) = g ∘ subtuple X (I ∪ J) := rfl
   rw [entropySub, hcomp, entropy_comp_of_injective μ (subtuple X (I ∪ J)) hg]
 

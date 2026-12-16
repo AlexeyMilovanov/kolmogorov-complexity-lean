@@ -489,7 +489,7 @@ theorem semimeasure_realization (m : BitString → ℝ≥0∞)
         cases Option.some.inj hreq'
         exact Option.some.inj (halloc'.symm.trans halloc)
       · contradiction
-    have hfg : ∀ n_sub : ↑(Function.support g), f (i n_sub) = g n_sub.1 := by
+    have hfg : ∀ n_sub : ↑(Function.support g), f (i n_sub) = g n_sub.val := by
       rintro ⟨n, hn⟩
       dsimp [f]
       obtain ⟨l, hreq, halloc, hlen⟩ := allocatedString_spec req alloc halloc_match [] x n hn

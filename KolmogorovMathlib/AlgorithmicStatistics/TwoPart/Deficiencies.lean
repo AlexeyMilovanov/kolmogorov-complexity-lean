@@ -125,7 +125,7 @@ theorem setOptimalityDeficiencyLe_of_profile {U : Map} {B : Finset BitString} {h
             have hexp :
                 (2 : ENNReal)⁻¹ ^ (k + beta) ≤
                   (2 : ENNReal)⁻¹ ^ (m + t) :=
-              pow_le_pow_right_of_le_one' (by norm_num) hmt_le
+              pow_le_pow_right_of_le_one (by norm_num) hmt_le
             have hmul :
                 (2 : ENNReal)⁻¹ ^ k * (2 : ENNReal)⁻¹ ^ beta ≤
                   (2 : ENNReal)⁻¹ ^ m * (2 : ENNReal)⁻¹ ^ t := by
@@ -426,7 +426,7 @@ theorem setOptimalityDeficiencyLe_of_realizedSetOptimalityGap {U : Map}
     · -- `kx > i + j` forces `delta = 0`; use `2⁻¹ ≤ 1` with `i + j ≤ kx`.
       have hzero : delta = 0 := by omega
       rw [hzero, pow_zero, one_mul]
-      exact pow_le_pow_right_of_le_one' (by norm_num) (by omega)
+      exact pow_le_pow_right_of_le_one (by norm_num) (by omega)
     · -- `delta = i + j - kx`, hence `i + j = delta + kx` and both sides are equal.
       have hsum : i + j = delta + kx := by omega
       rw [hsum, pow_add, ← mul_assoc, ← mul_pow,

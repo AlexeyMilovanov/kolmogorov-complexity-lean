@@ -48,7 +48,7 @@ private lemma exists_isOptimalPairMonotone_sInf_le_sInf_add {S T : Set ℕ∞} {
   by_cases hT : T = ∅
   · rw [hT, sInf_empty, top_add]
     exact le_top
-  · have hT_nonempty : T.Nonempty := Set.nonempty_iff_ne_empty.mpr hT
+  · have hT_nonempty : T.Nonempty := Set.ne_empty_iff_nonempty.mp hT
     have h_min := csInf_mem hT_nonempty
     rcases h (sInf T) h_min with ⟨k, hk, hk_le⟩
     exact le_trans (sInf_le hk) hk_le

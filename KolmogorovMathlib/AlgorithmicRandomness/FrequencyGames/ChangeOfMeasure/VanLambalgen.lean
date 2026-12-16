@@ -807,7 +807,7 @@ private lemma isMisesChurchDaleyRandomAt_of_isMartinLofRandom_generic_aux_measur
     intro j
     refine le_trans (hbound (m + j) (by omega) (by omega)) (ENNReal.ofReal_le_ofReal ?_)
     have : Real.exp (-(c * ((m + j : ℕ) : ℝ))) = ρ ^ (m + j) := by
-      rw [hρdef, ← Real.exp_nat_mul]; congr 1; ring
+      rw [hρdef, ← Real.exp_natCast_mul]; congr 1; ring
     rw [this, pow_add]
     have : 0 ≤ ρ ^ m * ρ ^ j := by positivity
     nlinarith [le_max_left K 0, this]

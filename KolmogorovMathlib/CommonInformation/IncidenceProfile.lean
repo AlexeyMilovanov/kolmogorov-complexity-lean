@@ -51,19 +51,19 @@ lemma exists_highComplexity_concreteIncidentEdge
     (V : Map) (hV : isOptimalConditional V) {n : Nat} (hn : 0 < n) :
     ∃ e : ConcreteIncidentEdge n, ∃ kxy,
       HasPlainComplexityValue V
-        (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy ∧
+        (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy ∧
       3 * n ≤ kxy := by
   obtain ⟨w, hw, hwNot⟩ := exists_incidentPairCode_not_compressible V hn
   obtain ⟨e, rfl⟩ := (concreteIncidentPairCodes_mem_iff n w).mp hw
   obtain ⟨kxy, hkxy⟩ := exists_plainComplexityValue V hV
-    (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2))
+    (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2))
   refine ⟨e, kxy, hkxy, ?_⟩
   have hnotLe : ¬ kxy ≤ 3 * n - 1 := by
     intro hle
     apply hwNot
     apply (mem_compressibleWords_iff V [] _ (3 * n - 1)).mpr
     change plainK V
-      (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) ≤
+      (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) ≤
         (3 * n - 1 : Nat)
     rw [hkxy]
     exact_mod_cast hle
@@ -119,16 +119,16 @@ theorem incident_edge_profile
     (V : Map) (hV : isOptimalConditional V) :
     ∀ d, ∃ C, ∀ n (e : ConcreteIncidentEdge n) kxy,
       HasPlainComplexityValue V
-        (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy →
+        (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy →
       3 * n ≤ kxy + logSlack d n →
       ∃ kx ky,
-        HasPlainComplexityValue V (concretePointCode n e.1.1) kx ∧
-        HasPlainComplexityValue V (concreteLineCode n e.1.2) ky ∧
+        HasPlainComplexityValue V (concretePointCode n e.val.1) kx ∧
+        HasPlainComplexityValue V (concreteLineCode n e.val.2) ky ∧
         NatCloseWithin kx (2 * n) (logSlack C n) ∧
         NatCloseWithin ky (2 * n) (logSlack C n) ∧
         NatCloseWithin kxy (3 * n) (logSlack C n) ∧
         MutualInformationWithin V
-          (concretePointCode n e.1.1) (concreteLineCode n e.1.2) n (logSlack C n) := by
+          (concretePointCode n e.val.1) (concreteLineCode n e.val.2) n (logSlack C n) := by
   obtain ⟨cLength, hLength⟩ := plainK_le_length V hV
   obtain ⟨cPair, hPair⟩ := plainK_concreteIncidentPair_le V hV
   obtain ⟨cLine, hLine⟩ := condK_concreteLine_given_point_le V hV
@@ -143,8 +143,8 @@ theorem incident_edge_profile
   let C := 3 * D
   refine ⟨C, ?_⟩
   intro n e kxy hkxy hHigh
-  let x := concretePointCode n e.1.1
-  let y := concreteLineCode n e.1.2
+  let x := concretePointCode n e.val.1
+  let y := concreteLineCode n e.val.2
   have hxy : HasPlainComplexityValue V (pairCode x y) kxy := by
     simpa only [x, y] using hkxy
   obtain ⟨kx, hx⟩ := exists_plainComplexityValue V hV x

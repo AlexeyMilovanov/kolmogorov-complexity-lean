@@ -35,8 +35,8 @@ occurrences of `z` in an extension of `x` with non-zero overlap, of `c^k`, where
 of bits of `z` missing in `x`.  A possible occurrence with overlap `j` is one where the first `j`
 bits of `z` are the last `j` bits of `x`. -/
 noncomputable def emergency (c : ℝ≥0∞) (F : Set (List Bool)) (x : List Bool) : ℝ≥0∞ :=
-  ∑' z : F, ∑ j ∈ Finset.Icc 1 (min x.length z.1.length),
-    if z.1.take j = x.drop (x.length - j) then c ^ (z.1.length - j) else 0
+  ∑' z : F, ∑ j ∈ Finset.Icc 1 (min x.length z.val.length),
+    if z.val.take j = x.drop (x.length - j) then c ^ (z.val.length - j) else 0
 
 /-- **SUV p. 244.**  Initially the emergency level is `0`. -/
 theorem emergency_nil (c : ℝ≥0∞) (F : Set (List Bool)) : emergency c F [] = 0 := by
@@ -64,8 +64,8 @@ theorem one_le_emergency_of_suffix (c : ℝ≥0∞) {F : Set (List Bool)} {x z :
           then c ^ (z.length - j) else 0) (fun _ _ => zero_le) hmem
     _ ≤ emergency c F x := by
         unfold emergency
-        exact le_tsum (fun z : F => ∑ j ∈ Finset.Icc 1 (min x.length z.1.length),
-          if z.1.take j = x.drop (x.length - j) then c ^ (z.1.length - j) else 0) ⟨z, hz⟩
+        exact le_tsum (fun z : F => ∑ j ∈ Finset.Icc 1 (min x.length z.val.length),
+          if z.val.take j = x.drop (x.length - j) then c ^ (z.val.length - j) else 0) ⟨z, hz⟩
 
 /-- The contribution of one string `z` to the emergency level, with overlap `i + 1`. -/
 private noncomputable def emergencyTerm (c : ℝ≥0∞) (z x : List Bool) : ℝ≥0∞ := by
@@ -75,7 +75,7 @@ private noncomputable def emergencyTerm (c : ℝ≥0∞) (z x : List Bool) : ℝ
 
 /-- The emergency level is the sum of the contributions of the strings of `F`. -/
 private lemma emergency_eq_tsum (c : ℝ≥0∞) (F : Set (List Bool)) (x : List Bool) :
-    emergency c F x = ∑' z : F, emergencyTerm c z.1 x := by
+    emergency c F x = ∑' z : F, emergencyTerm c z.val x := by
   refine tsum_congr fun z => ?_
   unfold emergencyTerm
   refine (Finset.sum_bij (fun j _ => j - 1) ?_ ?_ ?_ ?_)
@@ -186,16 +186,16 @@ not forbidden. -/
 theorem emergency_append_add (c : ℝ≥0∞) {F : Set (List Bool)} {x : List Bool} (hnil : [] ∉ F)
     (hx : ∀ z ∈ F, ¬ z <:+ x) :
     c * emergency c F (x ++ [false]) + c * emergency c F (x ++ [true]) =
-      emergency c F x + ∑' z : F, c ^ z.1.length := by
+      emergency c F x + ∑' z : F, c ^ z.val.length := by
   simp only [emergency_eq_tsum]
   rw [← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left, ← tsum_add, ← tsum_add]
   refine tsum_congr fun z => ?_
-  exact emergencyTerm_append_add c (fun h => hnil (h ▸ z.2)) (hx z.1 z.2)
+  exact emergencyTerm_append_add c (fun h => hnil (h ▸ z.property)) (hx z.val z.property)
 
 /-- **SUV p. 244.**  The invariant `w_c(x) < 1` can be kept when a bit is added, if
 `1 + ∑_{z∈F} c^{l(z)} < 2c`. -/
 theorem exists_bit_emergency_lt_one {c : ℝ≥0∞} {F : Set (List Bool)} {x : List Bool} (hnil : [] ∉ F)
-    (hsum : 1 + ∑' z : F, c ^ z.1.length < 2 * c) (hx : emergency c F x < 1)
+    (hsum : 1 + ∑' z : F, c ^ z.val.length < 2 * c) (hx : emergency c F x < 1)
     (hsuf : ∀ z ∈ F, ¬ z <:+ x) : ∃ b, emergency c F (x ++ [b]) < 1 := by
   by_contra hcon
   push Not at hcon
@@ -206,8 +206,8 @@ theorem exists_bit_emergency_lt_one {c : ℝ≥0∞} {F : Set (List Bool)} {x : 
     calc 2 * c = c * 1 + c * 1 := by rw [mul_one, two_mul]
       _ ≤ _ := by gcongr
   rw [hid] at hle
-  have hlt : emergency c F x + ∑' z : F, c ^ z.1.length < 1 + ∑' z : F, c ^ z.1.length := by
-    have hfin : ∑' z : F, c ^ z.1.length ≠ ⊤ := by
+  have hlt : emergency c F x + ∑' z : F, c ^ z.val.length < 1 + ∑' z : F, c ^ z.val.length := by
+    have hfin : ∑' z : F, c ^ z.val.length ≠ ⊤ := by
       intro htop
       rw [htop, add_top] at hsum
       exact not_top_lt hsum
@@ -219,44 +219,44 @@ theorem exists_bit_emergency_lt_one {c : ℝ≥0∞} {F : Set (List Bool)} {x : 
 /-- **SUV p. 244.**  If `1 + ∑_{z∈F} c^{l(z)} < 2c`, there is a sequence with no substring in `F`:
 it is built bit by bit keeping the invariant `w_c(x) < 1`. -/
 theorem exists_avoiding_of_tsum_lt {c : ℝ≥0∞} {F : Set (List Bool)} (hnil : [] ∉ F)
-    (hsum : 1 + ∑' z : F, c ^ z.1.length < 2 * c) : ∃ w, ∀ u ∈ F, ¬ OccursIn u w := by
+    (hsum : 1 + ∑' z : F, c ^ z.val.length < 2 * c) : ∃ w, ∀ u ∈ F, ¬ OccursIn u w := by
   have hsuf : ∀ x, emergency c F x < 1 → ∀ z ∈ F, ¬ z <:+ x := fun x hx z hz hzx =>
     absurd (one_le_emergency_of_suffix c hz (fun h => hnil (h ▸ hz)) hzx) (not_le.mpr hx)
-  have hnext : ∀ x : {x // emergency c F x < 1}, ∃ b, emergency c F (x.1 ++ [b]) < 1 :=
-    fun x => exists_bit_emergency_lt_one hnil hsum x.2 (hsuf _ x.2)
+  have hnext : ∀ x : {x // emergency c F x < 1}, ∃ b, emergency c F (x.val ++ [b]) < 1 :=
+    fun x => exists_bit_emergency_lt_one hnil hsum x.property (hsuf _ x.property)
   choose b hb using hnext
   let hist : ℕ → {x // emergency c F x < 1} := fun n =>
-    Nat.rec ⟨[], by rw [emergency_nil]; exact zero_lt_one⟩ (fun _ x => ⟨x.1 ++ [b x], hb x⟩) n
+    Nat.rec ⟨[], by rw [emergency_nil]; exact zero_lt_one⟩ (fun _ x => ⟨x.val ++ [b x], hb x⟩) n
   let w : ℕ → Bool := fun n => b (hist n)
-  have hprefix : ∀ n, (hist n).1 = seqFactor w 0 n := by
+  have hprefix : ∀ n, (hist n).val =seqFactor w 0 n := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih =>
       rw [seqFactor_succ, ← ih, Nat.zero_add]
   refine ⟨w, fun u hu ⟨i, hi⟩ => ?_⟩
-  have hs : u <:+ (hist (i + u.length)).1 := by
+  have hs : u <:+ (hist (i + u.length)).val := by
     rw [hprefix, seqFactor_add w 0 i u.length, Nat.zero_add, hi]
     exact List.suffix_append _ _
-  exact hsuf _ (hist _).2 u hu hs
+  exact hsuf _ (hist _).property u hu hs
 
 /-- The sum of `c^{l(z)}` over the long forbidden strings is bounded by a tail of a geometric
 series. -/
 private lemma tsum_pow_length_le {α : ℝ} {F : Set (List Bool)} (hF : IsAtMostForbidden α F) {r : ℝ}
     (hr : 0 ≤ r) (L : ℕ) :
-    ∑' z : ({z ∈ F | L ≤ z.length} : Set (List Bool)), ENNReal.ofReal r ^ z.1.length ≤
+    ∑' z : ({z ∈ F | L ≤ z.length} : Set (List Bool)), ENNReal.ofReal r ^ z.val.length ≤
       ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) := by
   classical
   rw [tsum_eq_iSup_sum]
   refine iSup_le fun s => ?_
-  let g : ({z ∈ F | L ≤ z.length} : Set (List Bool)) → ℕ := fun z => z.1.length - L
-  have hbound : ∀ k, ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.1.length ≤
+  let g : ({z ∈ F | L ≤ z.length} : Set (List Bool)) → ℕ := fun z => z.val.length - L
+  have hbound : ∀ k, ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.val.length ≤
       ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) := by
     intro k
-    have hlen : ∀ z ∈ s.filter (fun z => g z = k), z.1.length = k + L := by
+    have hlen : ∀ z ∈ s.filter (fun z => g z = k), z.val.length = k + L := by
       intro z hz
       have h1 := (Finset.mem_filter.mp hz).2
-      have h2 := z.2.2
+      have h2 := z.property.2
       simp only [g] at h1
       omega
     have hcard : (((s.filter fun z => g z = k).card : ℕ) : ℝ) ≤ (2 : ℝ) ^ (α * (k + L : ℕ)) := by
@@ -268,13 +268,13 @@ private lemma tsum_pow_length_le {α : ℝ} {F : Set (List Bool)} (hF : IsAtMost
           Set (List Bool)) ⊆ {x ∈ F | x.length = k + L} := by
         intro x hx
         obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
-        exact ⟨z.2.1, hlen z hz⟩
+        exact ⟨z.property.1, hlen z hz⟩
       have hfin : ({x ∈ F | x.length = k + L} : Set (List Bool)).Finite :=
         (finite_length_eq (k + L)).subset fun x hx => hx.2
       have := Set.ncard_le_ncard hsub hfin
       rw [Set.ncard_coe_finset] at this
       exact_mod_cast this
-    calc ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.1.length
+    calc ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.val.length
         = ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ (k + L) :=
           Finset.sum_congr rfl fun z hz => by rw [hlen z hz]
       _ = ((s.filter fun z => g z = k).card : ℝ≥0∞) * ENNReal.ofReal r ^ (k + L) := by
@@ -287,8 +287,8 @@ private lemma tsum_pow_length_le {α : ℝ} {F : Set (List Bool)} (hF : IsAtMost
             rw [mul_pow, Real.rpow_mul (by norm_num), Real.rpow_natCast]
           rw [hpow]
           exact mul_le_mul_of_nonneg_right hcard (pow_nonneg hr _)
-  calc ∑ z ∈ s, ENNReal.ofReal r ^ z.1.length
-      = ∑ k ∈ s.image g, ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.1.length :=
+  calc ∑ z ∈ s, ENNReal.ofReal r ^ z.val.length
+      = ∑ k ∈ s.image g, ∑ z ∈ s with g z = k, ENNReal.ofReal r ^ z.val.length :=
         (Finset.sum_fiberwise_of_maps_to (fun z hz => Finset.mem_image_of_mem g hz) _).symm
     _ ≤ ∑ k ∈ s.image g, ENNReal.ofReal (((2 : ℝ) ^ α * r) ^ (k + L)) :=
         Finset.sum_le_sum fun k _ => hbound k
@@ -323,11 +323,11 @@ theorem exists_avoidsLong {α : ℝ} (_hα0 : 0 < α) (hα1 : α < 1) {F : Set (
   have hnil : [] ∉ F' := fun h => by
     have : L ≤ 0 := h.2
     omega
-  have hsum : 1 + ∑' z : F', ENNReal.ofReal r ^ z.1.length < 2 * ENNReal.ofReal r := by
+  have hsum : 1 + ∑' z : F', ENNReal.ofReal r ^ z.val.length < 2 * ENNReal.ofReal r := by
     have hle := tsum_pow_length_le hF hr0.le L
-    have hlt : ∑' z : F', ENNReal.ofReal r ^ z.1.length < ENNReal.ofReal (2 * r - 1) :=
+    have hlt : ∑' z : F', ENNReal.ofReal r ^ z.val.length < ENNReal.ofReal (2 * r - 1) :=
       hle.trans_lt hL
-    calc 1 + ∑' z : F', ENNReal.ofReal r ^ z.1.length
+    calc 1 + ∑' z : F', ENNReal.ofReal r ^ z.val.length
         < 1 + ENNReal.ofReal (2 * r - 1) := ENNReal.add_lt_add_left ENNReal.one_ne_top hlt
       _ = 2 * ENNReal.ofReal r := by
           rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one (by linarith)]

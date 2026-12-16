@@ -206,7 +206,7 @@ private theorem counter_game_role_exchange_solve (game : FiniteCounterGame)
             (game.solve (game.afterMove position move)).1 == game.activePlayer position
             else false) := by
       change (counterMoveBox game.budget game.coordinates.length).find? _ = _
-      apply List.find?_congr
+      apply List.find?_congr rfl
       intro move _
       by_cases hmove : game.LegalMove position move
       · have hexchanged := (counter_game_role_exchange_LegalMove game position move).mpr hmove
@@ -224,6 +224,7 @@ private theorem counter_game_role_exchange_solve (game : FiniteCounterGame)
         simp only [dite_eq_right hexchanged, dite_eq_right hmove]
     rw [FiniteCounterGame.solve.eq_1 game.exchangeRoles position.exchangeRoles,
       FiniteCounterGame.solve.eq_1 game position]
+    dsimp only
     rw [hselected, counter_game_role_exchange_activePlayer]
     split <;> rfl
 

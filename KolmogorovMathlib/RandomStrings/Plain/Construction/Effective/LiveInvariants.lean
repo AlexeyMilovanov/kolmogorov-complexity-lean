@@ -92,7 +92,7 @@ private lemma AdminStep.cancel (d l k : ℕ) (reason : PhaseEnd)
       have he : (s.active.filter (fun p => p.level != k)).find? (fun p => p.level == l) =
           s.active.find? (fun p => p.level == l) := by
         rw [List.find?_filter]
-        apply List.find?_congr
+        apply List.find?_congr rfl
         intro p hp
         by_cases h : p.level = l <;> simp [h, hne]
       exact ⟨p, he.symm.trans hp, p.pending, rfl⟩

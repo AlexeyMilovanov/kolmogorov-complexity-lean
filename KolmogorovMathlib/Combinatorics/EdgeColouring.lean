@@ -33,7 +33,7 @@ distinct edges with a common endpoint get different colours.
 
 SUV Problem 321, p. 378. -/
 def IsProperEdgeColouring (g : Finset (L × R)) {κ : Type*} (col : g → κ) : Prop :=
-  ∀ e e' : g, e ≠ e' → (e.1.1 = e'.1.1 ∨ e.1.2 = e'.1.2) → col e ≠ col e'
+  ∀ e e' : g, e ≠ e' → (e.val.1 = e'.val.1 ∨ e.val.2 = e'.val.2) → col e ≠ col e'
 
 /-! ### Total colourings
 
@@ -365,7 +365,7 @@ theorem exists_properEdgeColouring (g : Finset (L × R)) (N : ℕ)
     (hleft : ∀ l, leftDegree g l ≤ N) (hright : ∀ r, rightDegree g r ≤ N) :
     ∃ col : g → Fin N, IsProperEdgeColouring g col := by
   obtain ⟨c, hc, hcN⟩ := exists_properOn N g hleft hright
-  refine ⟨fun e => ⟨c e, hcN e e.2⟩, fun e e' hne hsh h => ?_⟩
-  exact hc e e.2 e' e'.2 (fun h' => hne (Subtype.ext h')) hsh (Fin.mk.inj_iff.1 h)
+  refine ⟨fun e => ⟨c e, hcN e e.property⟩, fun e e' hne hsh h => ?_⟩
+  exact hc e e.property e' e'.property (fun h' => hne (Subtype.ext h')) hsh (Fin.mk.inj_iff.1 h)
 
 end Kolmogorov

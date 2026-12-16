@@ -742,7 +742,7 @@ theorem problem_165_BP_le_maxHaltTime {U : Map} (hU : IsOptimalPrefixConditional
     have hne : (kpNatSublevel U (m - (c₀ + 1))).Nonempty := by
       by_contra hemp
       rw [Set.not_nonempty_iff_eq_empty] at hemp
-      have : t = 0 := by rw [ht, BP, hemp, csSup_empty]; rfl
+      have : t = 0 := by rw [ht, BP, hemp, sSup_empty]; rfl
       omega
     have hKt : KPNat U t ≤ ((m - (c₀ + 1) : ℕ) : ENat) := (BP_mem_and_le hne).1
     -- the fresh object has complexity above `m`

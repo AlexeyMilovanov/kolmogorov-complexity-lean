@@ -282,7 +282,7 @@ private lemma separatedBSSum_le_mul_of_le_birkhoffSum
   unfold bsPartitionCoverCost
   rw [← ENNReal.tsum_mul_right]
   exact tsum_le_tsum fun y ↦ bsBallWeight_le_mul_of_mem T u ha hab
-    (self_mem_bowenBall T n y r hr) (hC y (hF.1 y.2))
+    (self_mem_bowenBall T n y r hr) (hC y (hF.1 y.property))
 
 /-- Finite upper mass multiplied by an exponentially decaying factor tends to zero. -/
 private lemma tendsto_zero_of_le_mul_two_rpow
@@ -341,7 +341,7 @@ private lemma bsPartitionSum_le_mul_of_le_birkhoffSum
         rw [← ENNReal.tsum_mul_right]
         apply tsum_le_tsum
         intro y
-        obtain ⟨z, hzy, hzC⟩ := y.2.2
+        obtain ⟨z, hzy, hzC⟩ := y.property.2
         exact bsBallWeight_le_mul_of_mem T u ha hab hzy (hC z hzC)
       _ ≤ bsPartitionCoverCost T u a r n F * q :=
         mul_le_mul_left (tsum_mono_subtype

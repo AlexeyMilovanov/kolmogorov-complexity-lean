@@ -85,7 +85,13 @@ private lemma isBowenSeparated_of_isBowenPacking (T : X → X) {Y : Set X} {r : 
   have hyx : y ∈ bowenBall T k x r := (bowen_ball_dense_iff T k hk x y r).mpr (not_le.mp h)
   have hyy : y ∈ bowenBall T k y r := by
     have hne : (Finset.range k).Nonempty := Finset.nonempty_range_iff.mpr (by omega)
-    have h0 : bowenDist T k y y = 0 := by simp [bowenDist, Finset.sup_const hne]
+    have h0 : bowenDist T k y y = 0 := by
+      unfold bowenDist
+      have h : (fun i ↦ nnDist (T^[i] y) (T^[i] y)) = fun _ ↦ (0 : NNReal) :=
+        funext fun i ↦ nnDist_self (T^[i] y)
+      change (((Finset.range k).sup fun i ↦ nnDist (T^[i] y) (T^[i] y) : NNReal) : ℝ) = 0
+      rw [h, Finset.sup_const hne]
+      rfl
     exact (bowen_ball_dense_iff T k hk y y r).mpr (h0 ▸ hr)
   exact Set.disjoint_left.mp hdisj hyx hyy
 
@@ -96,8 +102,8 @@ private lemma packingPressureSum_eq_tsum_orders (T : X → X) (f : X → ℝ) (s
     packingPressureSum T f s r F = ∑' k : ℕ, (2 : ℝ≥0∞) ^ (-s * (k : ℝ)) *
       ∑' x : {x | (x, k) ∈ F}, pressureBallWeight T f .supremum k x r := by
   let e : (Σ k : ℕ, {x | (x, k) ∈ F}) ≃ F :=
-    { toFun := fun p ↦ ⟨(p.2.1, p.1), p.2.2⟩
-      invFun := fun a ↦ ⟨a.1.2, a.1.1, a.2⟩
+    { toFun := fun p ↦ ⟨(p.2.val, p.1), p.2.property⟩
+      invFun := fun a ↦ ⟨a.val.2, a.val.1, a.property⟩
       left_inv := fun p ↦ rfl
       right_inv := fun a ↦ rfl }
   unfold packingPressureSum
@@ -120,7 +126,7 @@ private lemma exists_order_lower_bound_separatedPressureSum (T : X → X) (f : X
       isBowenSeparated_of_isBowenPacking T hr hF_pack (hN.trans hk)⟩ le_rfl
   have hb_zero (k : ℕ) (hk : k < N) : b k = 0 := by
     have : IsEmpty {x | (x, k) ∈ F} :=
-      ⟨fun x ↦ absurd (le_max_right 1 N |>.trans (hF_pack.2.1 (x.1, k) x.2).2) (by omega)⟩
+      ⟨fun x ↦ absurd (le_max_right 1 N |>.trans (hF_pack.2.1 (x.val, k) x.property).2) (by omega)⟩
     exact tsum_empty
   have hpow (k : ℝ) : (2 : ℝ≥0∞) ^ (-s * k) = 2 ^ (-(s - t) * k) * 2 ^ (-t * k) := by
     rw [← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]
@@ -141,7 +147,7 @@ private lemma exists_order_lower_bound_separatedPressureSum (T : X → X) (f : X
       _ ≤ _ := tsum_le_tsum fun k ↦ by
           rw [hpow, mul_assoc]
           gcongr
-          exact hb_le k.val k.2
+          exact hb_le k.val k.property
   exact extractOrder s t a hts ha_pos
     (fun k ↦ (2 : ℝ≥0∞) ^ (-t * (k : ℝ)) * separatedPressureSum T f Y k r) N hN hmass
 

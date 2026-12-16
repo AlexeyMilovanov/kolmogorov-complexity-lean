@@ -136,7 +136,7 @@ private lemma nonneg_of_isUniformPressureNet (P : Presentation X) (T : X → X) 
     calc (1 : ℝ≥0∞) = 2 ^ birkhoffSum T (fun _ ↦ (0 : ℝ)) n (P.ι i) := by
           rw [birkhoffSum_fun_zero, ENNReal.rpow_zero]
       _ ≤ _ := le_tsum (fun j : {j : ℕ | (j, n, 0, k) ∈ E} ↦
-          (2 : ℝ≥0∞) ^ birkhoffSum T (fun _ ↦ (0 : ℝ)) n (P.ι j.1)) ⟨i, hi⟩
+          (2 : ℝ≥0∞) ^ birkhoffSum T (fun _ ↦ (0 : ℝ)) n (P.ι j.val)) ⟨i, hi⟩
   exact EReal.coe_nonneg.1 ((zero_le_limsup_pressureRate hsum).trans (hrate 0 le_rfl k))
 
 /-- Effective lower entropy embeds as zero-potential effective pressure for every oracle.

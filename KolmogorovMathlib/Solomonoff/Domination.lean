@@ -159,7 +159,7 @@ private lemma isUniformlyLSC_two_pow_neg_of_upperSemicomputable {f : ℕ → ℕ
         le_trans (hanti e (Nat.le_succ s)) (le_trans hs (Nat.le_succ s))
       simp only [hs, hs1, ite_true]
       rw [dyadicValue_two_pow_sub hs, dyadicValue_two_pow_sub hs1]
-      exact pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two)
+      exact pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two)
         (hanti e (Nat.le_succ s))
     · simp only [hs, ite_false, dyadicValue_zero]
       exact zero_le
@@ -169,7 +169,7 @@ private lemma isUniformlyLSC_two_pow_neg_of_upperSemicomputable {f : ℕ → ℕ
       by_cases hs : g s e ≤ s
       · simp only [hs, ite_true]
         rw [dyadicValue_two_pow_sub hs]
-        exact pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two) (hge e s)
+        exact pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two) (hge e s)
       · simp only [hs, ite_false, dyadicValue_zero]
         exact zero_le
     · obtain ⟨s₀, hs₀⟩ := hg_stab e

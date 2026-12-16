@@ -259,12 +259,13 @@ descriptions of distinct outputs are prefix-incomparable. -/
 private theorem exists_const_KP_oracle_eq_lim_condModeComplexity_prefixFree_aux_kraft
     {E : Map} (hs : IsPrefixStableMachine E) :
     (∑' w : {x : BitString // KP E x [] ≠ ⊤},
-      (2 : ℝ≥0∞) ^ (-(((KP E w.1 []).toNat : ℕ) : ℝ))) ≤ 1 := by
+      (2 : ℝ≥0∞) ^ (-(((KP E w.val []).toNat : ℕ) : ℝ))) ≤ 1 := by
   classical
   rw [tsum_eq_iSup_sum]
   refine iSup_le fun t => ?_
-  have hex : ∀ w : {x : BitString // KP E x [] ≠ ⊤}, ∃ p, produces E p [] w.1 ∧
-      (programLength p : ENat) = KP E w.1 [] := fun w => exists_program_of_KP_ne_top w.2
+  have hex : ∀ w : {x : BitString // KP E x [] ≠ ⊤}, ∃ p, produces E p [] w.val ∧
+      (programLength p : ENat) = KP E w.val [] := fun w =>
+    exists_program_of_KP_ne_top w.property
   choose p hp hlen using hex
   have hinj : Function.Injective p := by
     intro w1 w2 h
@@ -278,13 +279,13 @@ private theorem exists_const_KP_oracle_eq_lim_condModeComplexity_prefixFree_aux_
     simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe] at hq1 hq2
     obtain ⟨w1, _, rfl⟩ := hq1
     obtain ⟨w2, _, rfl⟩ := hq2
-    have hmem : w1.1 ∈ E (p w2, []) := hs [] (p w1) (p w2) w1.1 (hp w1) hpre
+    have hmem : w1.val ∈ E (p w2, []) := hs [] (p w1) (p w2) w1.val (hp w1) hpre
     have : w1 = w2 := Subtype.ext (Part.mem_unique hmem (hp w2))
     rw [this]
   have hkr := finset_kraft_progWeight_le_one _ hpf
   rw [Finset.sum_image (fun a _ b _ h => hinj h)] at hkr
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun w _ => ?_)) hkr
-  have hn : ((KP E w.1 []).toNat : ℕ) = programLength (p w) := by
+  have hn : ((KP E w.val []).toNat : ℕ) = programLength (p w) := by
     have := hlen w
     rw [← this]; simp
   rw [hn, progWeight, ENNReal.rpow_neg, ENNReal.rpow_natCast, ENNReal.inv_pow]
@@ -303,7 +304,7 @@ private theorem exists_const_KP_oracle_eq_lim_condModeComplexity_prefixFree (A :
       ∃ c : ℕ, ∀ x, KP D x [] ≤ KP E x [] + c := by
   classical
   let F : BitString → Prop := fun x => KP E x [] ≠ ⊤
-  let g : Subtype F → ℝ := fun w => (((KP E w.1 []).toNat : ℕ) : ℝ)
+  let g : Subtype F → ℝ := fun w => (((KP E w.val []).toNat : ℕ) : ℝ)
   have hg : PointToSet.IsUpperSemicomputableOnIn A F g := by
     refine ⟨fun wq : BitString × ℚ => ∃ p, produces E p [] wq.1 ∧ (p.length : ℚ) < wq.2,
       ?_, ?_, ?_⟩
@@ -328,8 +329,8 @@ private theorem exists_const_KP_oracle_eq_lim_condModeComplexity_prefixFree (A :
       have h2 : (p.length : ℝ) < (q : ℝ) := by exact_mod_cast hlt
       exact h1.trans_lt h2
     · intro w ε hε
-      obtain ⟨p, hp, hlen⟩ := exists_program_of_KP_ne_top w.2
-      have hn : (KP E w.1 []).toNat = p.length := by
+      obtain ⟨p, hp, hlen⟩ := exists_program_of_KP_ne_top w.property
+      have hn : (KP E w.val []).toNat = p.length := by
         rw [← hlen]; simp
       obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (show g w < g w + ε by linarith)
       refine ⟨q, ⟨p, hp, ?_⟩, hq2⟩

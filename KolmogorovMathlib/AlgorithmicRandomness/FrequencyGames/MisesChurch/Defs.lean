@@ -110,12 +110,12 @@ private lemma isEffectivelyNull_selectPreimage_aux_preimage_le (R : Set BitStrin
   | append_singleton x' b ih =>
     set W : Set BitString := {z | z ∈ R ∧ selectedBits R z = x'} with hW
     have hsub : {w : CantorSeq | x' ++ [b] ∈ chainPrefixSet (selectChain R w)} ⊆
-        ⋃ z : W, cantorCylinder (z.1 ++ [b]) := by
+        ⋃ z : W, cantorCylinder (z.val ++ [b]) := by
       intro w hw
       obtain ⟨t, ht⟩ := hw
       obtain ⟨z, hz, hwz⟩ := isEffectivelyNull_selectPreimage_aux_cover R x' b w t ht
       exact Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hwz⟩
-    have hsub2 : (⋃ z : W, cantorCylinder z.1) ⊆
+    have hsub2 : (⋃ z : W, cantorCylinder z.val) ⊆
         {w : CantorSeq | x' ∈ chainPrefixSet (selectChain R w)} := by
       intro w hw
       obtain ⟨⟨z, hz1, hz2⟩, hwz⟩ := Set.mem_iUnion.mp hw
@@ -123,30 +123,31 @@ private lemma isEffectivelyNull_selectPreimage_aux_preimage_le (R : Set BitStrin
       have : cantorPrefix w z.length = z := (isCantorPrefix_iff_cantorPrefix_eq z w).mp hwz
       change x' <+: selectedBits R (cantorPrefix w z.length)
       rw [this, hz2]
-    have hdisj : Pairwise (Function.onFun Disjoint (fun z : W => cantorCylinder z.1)) := by
+    have hdisj : Pairwise (Function.onFun Disjoint (fun z : W => cantorCylinder z.val)) := by
       intro z z' hne
       apply cantorCylinder_disjoint_of_incompatible
       · intro hpre
         exact hne (Subtype.ext
-          (isEffectivelyNull_selectPreimage_aux_antichain R x' z.2 z'.2 hpre))
+          (isEffectivelyNull_selectPreimage_aux_antichain R x' z.property z'.property hpre))
       · intro hpre
         exact hne (Subtype.ext
-          (isEffectivelyNull_selectPreimage_aux_antichain R x' z'.2 z.2 hpre).symm)
-    have hmass : ∀ z : W, uniformMeasure (cantorCylinder (z.1 ++ [b])) =
-        2⁻¹ * uniformMeasure (cantorCylinder z.1) := by
+          (isEffectivelyNull_selectPreimage_aux_antichain R x' z'.property z.property
+            hpre).symm)
+    have hmass : ∀ z : W, uniformMeasure (cantorCylinder (z.val ++ [b])) =
+        2⁻¹ * uniformMeasure (cantorCylinder z.val) := by
       intro z
-      have h1 := cantorMass_uniformMeasure (z.1 ++ [b])
-      have h2 := cantorMass_uniformMeasure z.1
+      have h1 := cantorMass_uniformMeasure (z.val ++ [b])
+      have h2 := cantorMass_uniformMeasure z.val
       unfold cantorMass at h1 h2
       rw [h1, h2, List.length_append, List.length_singleton, pow_succ, mul_comm]
     have hone : (1/2 : ENNReal) = 2⁻¹ := one_div 2
     calc uniformMeasure {w : CantorSeq | x' ++ [b] ∈ chainPrefixSet (selectChain R w)}
-        ≤ uniformMeasure (⋃ z : W, cantorCylinder (z.1 ++ [b])) := measure_mono hsub
-      _ ≤ ∑' z : W, uniformMeasure (cantorCylinder (z.1 ++ [b])) := measure_iUnion_le _
-      _ = ∑' z : W, 2⁻¹ * uniformMeasure (cantorCylinder z.1) := by
+        ≤ uniformMeasure (⋃ z : W, cantorCylinder (z.val ++ [b])) := measure_mono hsub
+      _ ≤ ∑' z : W, uniformMeasure (cantorCylinder (z.val ++ [b])) := measure_iUnion_le _
+      _ = ∑' z : W, 2⁻¹ * uniformMeasure (cantorCylinder z.val) := by
           exact tsum_congr hmass
-      _ = 2⁻¹ * ∑' z : W, uniformMeasure (cantorCylinder z.1) := ENNReal.tsum_mul_left
-      _ = 2⁻¹ * uniformMeasure (⋃ z : W, cantorCylinder z.1) := by
+      _ = 2⁻¹ * ∑' z : W, uniformMeasure (cantorCylinder z.val) := ENNReal.tsum_mul_left
+      _ = 2⁻¹ * uniformMeasure (⋃ z : W, cantorCylinder z.val) := by
           rw [measure_iUnion hdisj (fun z => measurableSet_cantorCylinder _)]
       _ ≤ 2⁻¹ * uniformMeasure {w : CantorSeq | x' ∈ chainPrefixSet (selectChain R w)} := by
           gcongr

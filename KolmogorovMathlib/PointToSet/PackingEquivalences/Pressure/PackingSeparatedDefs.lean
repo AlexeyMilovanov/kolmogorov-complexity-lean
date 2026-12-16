@@ -150,7 +150,9 @@ private lemma subset_iUnion_bowenBall_of_maximal_separated
     · exact hsep hx hy hxy
   have heq := hmax (insert z F) (Set.subset_insert z F) (Set.insert_subset hz hF) hinsert
   have hzF : z ∈ F := heq ▸ Set.mem_insert z F
-  have hself : bowenDist T n z z = 0 := by simp [bowenDist]
+  have hself : bowenDist T n z z = 0 := by
+    simp only [bowenDist, NNReal.coe_eq_zero, Finset.sup_eq_zero, Finset.mem_range]
+    exact fun i _ ↦ nnDist_self (T^[i] z)
   exact (not_le_of_gt hr) (hself ▸ hout z hzF)
 
 /-- Every positively separated set for a positive Bowen order is countable.

@@ -753,7 +753,7 @@ theorem nonStochasticMass_bounds (U : Map) (hU : IsOptimalPrefixConditional U) :
         exact zero_le
     have h_apriori_bound := hC_imp n alpha
     have h2_inv_le : (2 : ℝ≥0∞)⁻¹ ^ (logSlack c n) ≤ (2 : ℝ≥0∞)⁻¹ ^ (logSlack C_imp n) :=
-      pow_le_pow_right_of_le_one' (by norm_num) hS_imp
+      pow_le_pow_right_of_le_one (by norm_num) hS_imp
     have h_prod_le : (2 : ℝ≥0∞)⁻¹ ^ (logSlack c n) * nonStochasticMass U n alpha beta ≤
         (2 : ℝ≥0∞)⁻¹ ^ alpha := by
       calc (2 : ℝ≥0∞)⁻¹ ^ (logSlack c n) * nonStochasticMass U n alpha beta

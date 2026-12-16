@@ -242,8 +242,9 @@ private lemma expand_position_codes_encode (c : CounterGameCode)
   apply congrArg (fun f ↦ U.flatMap f)
   funext pos
   apply List.filterMap_congr
-  intro move _
-  split <;> simp_all
+  · rfl
+  · intro move _
+    split <;> simp_all
 
 private lemma computable_fold_range
     {α β : Type*} [Primcodable α] [Primcodable β]
@@ -540,11 +541,12 @@ private lemma find_update_table_eq_solve
     dsimp only [f_table]
     congr 1
     apply List.find?_congr
-    intro move _hmove_box
-    split_ifs with hmove
-    · have h_table := hcorrect move hmove
-      rw [h_table]
     · rfl
+    · intro move _hmove_box
+      split_ifs with hmove
+      · have h_table := hcorrect move hmove
+        rw [h_table]
+      · rfl
   rw [find_encoded_position U pos hpos f_table, h_aux]
 
 /-- Each update resolves positions with one more unit of total remaining budget. -/

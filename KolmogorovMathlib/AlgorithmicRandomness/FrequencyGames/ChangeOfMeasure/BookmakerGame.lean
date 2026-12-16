@@ -549,7 +549,7 @@ private theorem ssc_main
       condProb (cantorMass μ') (x.take i) (x.getD i false)) *
         (((1 / 2 : ℚ) : ℝ) * (condProb (cantorMass μ) (x.take i) (x.getD i false))⁻¹)) x.length]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [List.getD_eq_getElem _ _ i.2, div_eq_mul_inv, mul_inv]
+    rw [List.getD_eq_getElem _ _ i.isLt, div_eq_mul_inv, mul_inv]
     push_cast
     simp [one_div]
   rw [heq]
@@ -663,10 +663,10 @@ private lemma ssc_wins_aux1_prod
       ∏ i ∈ Finset.range n, F (cantorPrefix w i) (w i) := by
   have h1 : ∏ i : Fin (cantorPrefix w n).length,
       F ((cantorPrefix w n).take i) (cantorPrefix w n)[i] =
-      ∏ i : Fin (cantorPrefix w n).length, F (cantorPrefix w i.1) (w i.1) := by
+      ∏ i : Fin (cantorPrefix w n).length, F (cantorPrefix w i.val) (w i.val) := by
     refine Finset.prod_congr rfl (fun i _ => ?_)
     have hi : (i : ℕ) ≤ n := by
-      have : (i : ℕ) < n := by simpa using i.2
+      have : (i : ℕ) < n := by simpa using i.isLt
       omega
     rw [cantorPrefix_take w i n hi]
     simp

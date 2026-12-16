@@ -633,7 +633,7 @@ theorem one_add_pow_le_exp_mul (M : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     (1 + t) ^ M ≤ Real.exp (t * M) := by
   have h : 1 + t ≤ Real.exp t := by linarith [Real.add_one_le_exp t]
   calc (1 + t) ^ M ≤ Real.exp t ^ M := pow_le_pow_left₀ (by linarith) h M
-    _ = Real.exp (t * M) := by rw [← Real.exp_nat_mul, mul_comm]
+    _ = Real.exp (t * M) := by rw [← Real.exp_natCast_mul, mul_comm]
 
 /-- **Hamming-ball volume**: `V(M, h - 1) ≤ (e M / h)^h` for `1 ≤ h ≤ M`; from
 `pow_mul_hammingVol_le` at `t = h / M` and `(1 + t)^M ≤ e^(t M) = e^h`. -/
@@ -648,7 +648,7 @@ theorem hammingVol_le_exp_mul_pow (M h : ℕ) (hh : 1 ≤ h) (hhM : h ≤ M) :
   have h2 := pow_mul_hammingVol_le M h ht0.le ht1
   have h3 := one_add_pow_le_exp_mul M ht0.le
   have h4 : Real.exp ((h : ℝ) / M * M) = Real.exp 1 ^ h := by
-    rw [div_mul_cancel₀ _ hMpos.ne', ← Real.exp_nat_mul, mul_one]
+    rw [div_mul_cancel₀ _ hMpos.ne', ← Real.exp_natCast_mul, mul_one]
   have hte : Real.exp 1 * M / h = Real.exp 1 / ((h : ℝ) / M) := by
     rw [div_div_eq_mul_div]
   rw [hte, div_pow, le_div_iff₀ (pow_pos ht0 h)]

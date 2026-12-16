@@ -314,13 +314,15 @@ theorem mem_numericFin (f : Fin m → ℕ) (w' : List ℕ) :
       intro x hx
       obtain ⟨i, rfl⟩ := hmem x hx
       exact i.isLt
-    refine ⟨w'.attach.map (fun x => (⟨x.1, hlt x.1 x.2⟩ : Fin m)), ?_, ?_⟩
+    refine ⟨w'.attach.map (fun x => (⟨x.val, hlt x.val x.property⟩ : Fin m)), ?_, ?_⟩
     · intro i
-      have hmapval : (w'.attach.map (fun x => (⟨x.1, hlt x.1 x.2⟩ : Fin m))).map Fin.val = w' := by
+      have hmapval :
+          (w'.attach.map (fun x => (⟨x.val, hlt x.val x.property⟩ : Fin m))).map Fin.val = w' := by
         rw [List.map_map]
         simp
       have hc := List.count_map_of_injective
-        (w'.attach.map (fun x => (⟨x.1, hlt x.1 x.2⟩ : Fin m))) Fin.val Fin.val_injective i
+        (w'.attach.map (fun x => (⟨x.val, hlt x.val x.property⟩ : Fin m))) Fin.val
+        Fin.val_injective i
       rw [hmapval] at hc
       rw [← hc]
       exact hcount ((i : ℕ), f i) ⟨i, rfl⟩
@@ -466,17 +468,17 @@ theorem mem_numericTable
   · rintro ⟨⟨hlen, hmem⟩, hcount⟩
     choose g hgL hg using hmem
     have hmapval :
-        (w'.attach.map (fun x => g x.1 x.2)).map FiniteLetterCode.encode = w' := by
+        (w'.attach.map (fun x => g x.val x.property)).map FiniteLetterCode.encode = w' := by
       rw [List.map_map]
-      have hcomp' : (fun x : {x // x ∈ w'} => FiniteLetterCode.encode (g x.1 x.2)) =
-          fun x : {x // x ∈ w'} => x.1 := by
-        funext x; exact hg x.1 x.2
+      have hcomp' : (fun x : {x // x ∈ w'} => FiniteLetterCode.encode (g x.val x.property)) =
+          fun x : {x // x ∈ w'} => x.val := by
+        funext x; exact hg x.val x.property
       rw [Function.comp_def, hcomp']
       simp
-    refine ⟨w'.attach.map (fun x => g x.1 x.2), ?_, hmapval.symm⟩
+    refine ⟨w'.attach.map (fun x => g x.val x.property), ?_, hmapval.symm⟩
     intro c
     have hc := List.count_map_of_injective
-      (w'.attach.map (fun x => g x.1 x.2)) FiniteLetterCode.encode
+      (w'.attach.map (fun x => g x.val x.property)) FiniteLetterCode.encode
       FiniteLetterCode.injective c
     rw [hmapval] at hc
     rw [← hc]

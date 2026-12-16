@@ -65,18 +65,18 @@ lemma bernoulli_iIndepFun (p : NNReal) (hp : p ≤ 1) :
 lemma bernoulli_map_coord (p : NNReal) (hp : p ≤ 1) (i : ℕ) :
     (bernoulliMeasure p hp).map (fun w : CantorSeq => bitVal (w i))
       = (ProbabilityTheory.bernoulliMeasure true false
-          ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩).map bitVal := by
+          ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩).map bitVal := by
   have hmp := measurePreserving_eval_infinitePi
     (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-      ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) i
+      ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) i
   rw [show (fun w : CantorSeq => bitVal (w i)) = bitVal ∘ (Function.eval i) from rfl,
     ← Measure.map_map measurable_bitVal (measurable_pi_apply i)]
   unfold bernoulliMeasure
   rw [show (Measure.map (Function.eval i) (Measure.infinitePi
       (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-        ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩)))
+        ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩)))
       = ProbabilityTheory.bernoulliMeasure true false
-        ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩ from hmp.map_eq]
+        ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩ from hmp.map_eq]
 
 /-- The coordinate indicators are identically distributed. -/
 lemma bernoulli_identDistrib (p : NNReal) (hp : p ≤ 1) (i : ℕ) :
@@ -106,13 +106,13 @@ lemma bernoulli_integral_coord (p : NNReal) (hp : p ≤ 1) :
   rw [h]
   have hmp := measurePreserving_eval_infinitePi
     (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-      ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩) 0
+      ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩) 0
   unfold bernoulliMeasure
   rw [show (Measure.map (fun w : CantorSeq => w 0) (Measure.infinitePi
       (fun _ : ℕ => ProbabilityTheory.bernoulliMeasure true false
-        ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩)))
+        ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩)))
       = ProbabilityTheory.bernoulliMeasure true false
-        ⟨p, p.2, NNReal.coe_le_one.mpr hp⟩ from hmp.map_eq,
+        ⟨p, p.val_nonneg, NNReal.coe_le_one.mpr hp⟩ from hmp.map_eq,
     ProbabilityTheory.integral_bernoulliMeasure]
   simp [bitVal]
 

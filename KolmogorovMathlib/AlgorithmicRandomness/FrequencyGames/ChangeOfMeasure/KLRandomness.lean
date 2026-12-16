@@ -26,11 +26,18 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_revealed_length_le (ρ 
   induction t with
   | zero => simp [KLRule.revealed]
   | succ t ih =>
-    rw [KLRule.revealed]
-    split_ifs
-    · simp only [List.length_append, List.length_singleton]
+    by_cases hd : (ρ.next (ρ.revealed w t)).Dom
+    · have h : ρ.revealed w (t + 1) = ρ.revealed w t ++ [w ((ρ.next (ρ.revealed w t)).get hd)] := by
+        rw [KLRule.revealed]
+        exact dite_eq_left hd
+      rw [h]
+      simp only [List.length_append, List.length_singleton]
       omega
-    · omega
+    · have h : ρ.revealed w (t + 1) = ρ.revealed w t := by
+        rw [KLRule.revealed]
+        exact dite_eq_right hd
+      rw [h]
+      omega
 
 /-- Auxiliary: one step of `revealed` when `F` is defined. -/
 private lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_revealed_succ_dom (ρ : KLRule)
@@ -925,7 +932,7 @@ lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_coord_mass {p : ℕ → NNReal}
       ENNReal.ofReal (if b then (p n : ℝ) else 1 - (p n : ℝ)) := by
   have hmp := measurePreserving_eval_infinitePi
     (fun i : ℕ => ProbabilityTheory.bernoulliMeasure true false
-      ⟨p i, (p i).2, NNReal.coe_le_one.mpr (hp i)⟩) n
+      ⟨p i, (p i).val_nonneg, NNReal.coe_le_one.mpr (hp i)⟩) n
   have h1 : {w : CantorSeq | w n = b} = (Function.eval n : CantorSeq → Bool) ⁻¹' {b} := by
     ext w
     simp [Function.eval]
@@ -935,7 +942,7 @@ lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_coord_mass {p : ℕ → NNReal}
   · rw [ProbabilityTheory.bernoulliMeasure_apply_of_notMem_of_mem _
       (measurableSet_singleton false) (by simp) rfl]
     have hcoe : unitInterval.toNNReal
-        (unitInterval.symm ⟨p n, (p n).2, NNReal.coe_le_one.mpr (hp n)⟩) = 1 - p n := by
+        (unitInterval.symm ⟨p n, (p n).val_nonneg, NNReal.coe_le_one.mpr (hp n)⟩) = 1 - p n := by
       ext
       simp [unitInterval.coe_symm_eq, NNReal.coe_sub (hp n)]
     rw [hcoe]
@@ -946,7 +953,7 @@ lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_coord_mass {p : ℕ → NNReal}
   · rw [ProbabilityTheory.bernoulliMeasure_apply_of_mem_of_notMem _
       (measurableSet_singleton true) rfl (by simp)]
     have hcoe : unitInterval.toNNReal
-        (⟨p n, (p n).2, NNReal.coe_le_one.mpr (hp n)⟩ : unitInterval) = p n := rfl
+        (⟨p n, (p n).val_nonneg, NNReal.coe_le_one.mpr (hp n)⟩ : unitInterval) = p n := rfl
     rw [hcoe]
     simp only [↓reduceIte]
     exact (ENNReal.ofReal_coe_nnreal).symm
@@ -1805,7 +1812,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_tsum {C c : ℝ} (hC : 
     intro k
     rw [mul_assoc]
     congr 1
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1
     push_cast
     ring
@@ -1846,7 +1853,7 @@ private lemma isMisesKLRandomAt_of_isMartinLofRandom_aux_const {C c : ℝ} (hC :
   have hsplit : Real.exp (-c * ((⌈Real.log 2 / c⌉₊ * m + ⌈Real.log D / c⌉₊ : ℕ) : ℝ)) =
       Real.exp (-c * (⌈Real.log 2 / c⌉₊ : ℝ)) ^ m *
         Real.exp (-c * (⌈Real.log D / c⌉₊ : ℝ)) := by
-    rw [← Real.exp_nat_mul, ← Real.exp_add]
+    rw [← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1
     push_cast
     ring

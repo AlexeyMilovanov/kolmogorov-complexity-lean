@@ -42,27 +42,27 @@ private lemma grayTail_sourceActive_card_le_slots_length
       (Classical.choose_spec p.property).1⟩
   have hpick : Function.Injective pick := by
     intro p r hpr
-    have hpRoot : (pick p).1.1 = p.1.1 := by
+    have hpRoot : (pick p).val.1 = p.val.1 := by
       dsimp [pick]
       exact (Classical.choose_spec p.property).2.1
-    have hrRoot : (pick r).1.1 = r.1.1 := by
+    have hrRoot : (pick r).val.1 = r.val.1 := by
       dsimp [pick]
       exact (Classical.choose_spec r.property).2.1
-    have hpSon : (pick p).1.2.1 =
-        grayTailSourceEmbedding q L a e p.1.2 := by
+    have hpSon : (pick p).val.2.1 =
+        grayTailSourceEmbedding q L a e p.val.2 := by
       dsimp [pick]
       exact (Classical.choose_spec p.property).2.2
-    have hrSon : (pick r).1.2.1 =
-        grayTailSourceEmbedding q L a e r.1.2 := by
+    have hrSon : (pick r).val.2.1 =
+        grayTailSourceEmbedding q L a e r.val.2 := by
       dsimp [pick]
       exact (Classical.choose_spec r.property).2.2
     apply Subtype.ext
     apply Prod.ext
     · exact hpRoot.symm.trans
-        ((congrArg (fun s => s.1.1) hpr).trans hrRoot)
+        ((congrArg (fun s => s.val.1) hpr).trans hrRoot)
     · apply Fin.ext
       have hEmb := hpSon.symm.trans
-        ((congrArg (fun s => s.1.2.1) hpr).trans hrSon)
+        ((congrArg (fun s => s.val.2.1) hpr).trans hrSon)
       simpa [grayTailSourceEmbedding] using congrArg Fin.val hEmb
   have hsub : Fintype.card {p : GrayTailSourceSon n a e //
         GrayTailSourceActive st p} ≤
@@ -110,23 +110,23 @@ theorem grayTail_terminal_target_mass
     GrayTailSourceActive st
   let Inactive := {p : GrayTailSourceSon n a e // ¬ active p}
   have hexists : ∀ j : Inactive, ∃ T R,
-      IsTailFamilyReserve e (grayTailBranch q L a e) A n j.1.1.val
-        (sm T) [(grayTailSourceEmbedding q L a e j.1.2).val] R := by
+      IsTailFamilyReserve e (grayTailBranch q L a e) A n j.val.1.val
+        (sm T) [(grayTailSourceEmbedding q L a e j.val.2).val] R := by
     intro j
     have hflow := (grayTail_terminal_resolution
-      (sigma := sigma) hterminal).2 j.1.1
-        (grayTailSourceEmbedding q L a e j.1.2) j.1.2.isLt
+      (sigma := sigma) hterminal).2 j.val.1
+        (grayTailSourceEmbedding q L a e j.val.2) j.val.2.isLt
     rcases hflow with hactive | hresolved
     · exact (j.property hactive).elim
     · exact grayTail_terminal_resolved_son_has_reserve ha hae hsm hterminal
-        hnotwin j.1.1 (grayTailSourceEmbedding q L a e j.1.2) hresolved
+        hnotwin j.val.1 (grayTailSourceEmbedding q L a e j.val.2) hresolved
   let reserveTime : Inactive → Nat := fun j => Classical.choose (hexists j)
   let reserveCell : Inactive → BitString := fun j =>
     Classical.choose (Classical.choose_spec (hexists j))
   have hreserve : ∀ j : Inactive,
-      IsTailFamilyReserve e (grayTailBranch q L a e) A n j.1.1.val
+      IsTailFamilyReserve e (grayTailBranch q L a e) A n j.val.1.val
         (sm (reserveTime j))
-        [(grayTailSourceEmbedding q L a e j.1.2).val]
+        [(grayTailSourceEmbedding q L a e j.val.2).val]
         (reserveCell j) := by
     intro j
     exact Classical.choose_spec (Classical.choose_spec (hexists j))
@@ -135,13 +135,13 @@ theorem grayTail_terminal_target_mass
     intro j
     exact Finset.le_sup (Finset.mem_univ j)
   have hdistinct : ∀ j l : Inactive, j ≠ l →
-      j.1.1.val ≠ l.1.1.val ∨
-        ¬ ([(grayTailSourceEmbedding q L a e j.1.2).val] <+:
-              [(grayTailSourceEmbedding q L a e l.1.2).val] ∨
-            [(grayTailSourceEmbedding q L a e l.1.2).val] <+:
-              [(grayTailSourceEmbedding q L a e j.1.2).val]) := by
+      j.val.1.val ≠ l.val.1.val ∨
+        ¬ ([(grayTailSourceEmbedding q L a e j.val.2).val] <+:
+              [(grayTailSourceEmbedding q L a e l.val.2).val] ∨
+            [(grayTailSourceEmbedding q L a e l.val.2).val] <+:
+              [(grayTailSourceEmbedding q L a e j.val.2).val]) := by
     intro j l hjl
-    by_cases hroot : j.1.1.val = l.1.1.val
+    by_cases hroot : j.val.1.val = l.val.1.val
     · right
       intro hprefix
       apply hjl
@@ -160,15 +160,15 @@ theorem grayTail_terminal_target_mass
       (familyGrayMass_ge_of_tailFamilyReserves_at_times
         (epsDepth := e) (deltaDepth := deltaDepth) (n := n) (T := T)
         (b := grayTailBranch q L a e) hed hsm reserveTime
-        (fun j => j.1.1.val)
-        (fun j => [(grayTailSourceEmbedding q L a e j.1.2).val])
+        (fun j => j.val.1.val)
+        (fun j => [(grayTailSourceEmbedding q L a e j.val.2).val])
         reserveCell htime
-        (fun j => j.1.1.isLt)
+        (fun j => j.val.1.isLt)
         (by
           intro j d hd
           simp only [List.mem_singleton] at hd
           subst d
-          exact (grayTailSourceEmbedding q L a e j.1.2).isLt)
+          exact (grayTailSourceEmbedding q L a e j.val.2).isLt)
         hdistinct hreserve)
   have hactiveCard : Fintype.card {p : GrayTailSourceSon n a e // active p} ≤
       st.slots.length := by

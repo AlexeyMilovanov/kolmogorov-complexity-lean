@@ -665,7 +665,7 @@ lemma exists_cover_member_large_intersection (𝒜 : DescriptionFamily)
       omega
     refine ⟨{[]}, 𝒜.singleton_mem [], by simpa using hc_one, ?_⟩
     simp [hC_empty]
-  · have hC_nonempty : C.Nonempty := Finset.nonempty_iff_ne_empty.mpr hC_empty
+  · have hC_nonempty : C.Nonempty := Finset.ne_empty_iff_nonempty.mp hC_empty
     obtain ⟨cover, hsmall, hcover, hcover_card⟩ :=
       𝒜.cover hA n c hc_pos hc_le
     let coverSet : Finset (Finset BitString) := cover.toFinset

@@ -47,7 +47,7 @@ incident edge of the quadratic incidence structure. -/
 lemma mem_quadraticIncidentPairCodes_iff (m : Nat) (w : BitString) :
     w ∈ quadraticIncidentPairCodes m ↔
       ∃ e : ↑(incidentEdges (ConcreteQuadraticField m)),
-        w = pairCode (quadraticPointCode m e.1.1) (quadraticLineCode m e.1.2) := by
+        w = pairCode (quadraticPointCode m e.val.1) (quadraticLineCode m e.val.2) := by
   simp only [quadraticIncidentPairCodes, Finset.mem_image]
   constructor
   · rintro ⟨e, he, rfl⟩
@@ -98,20 +98,20 @@ theorem exists_highComplexity_quadraticIncidentEdge
     (V : Map) (hV : isOptimalConditional V) {m : Nat} (hm : 0 < m) :
     ∃ e : ↑(incidentEdges (ConcreteQuadraticField m)), ∃ kxy,
       HasPlainComplexityValue V
-        (pairCode (quadraticPointCode m e.1.1) (quadraticLineCode m e.1.2)) kxy ∧
+        (pairCode (quadraticPointCode m e.val.1) (quadraticLineCode m e.val.2)) kxy ∧
       6 * m ≤ kxy := by
   obtain ⟨w, hw, hwNot⟩ :=
     exists_quadraticIncidentPairCode_not_compressible V hm
   obtain ⟨e, rfl⟩ := (mem_quadraticIncidentPairCodes_iff m w).mp hw
   obtain ⟨kxy, hkxy⟩ := exists_plainComplexityValue V hV
-    (pairCode (quadraticPointCode m e.1.1) (quadraticLineCode m e.1.2))
+    (pairCode (quadraticPointCode m e.val.1) (quadraticLineCode m e.val.2))
   refine ⟨e, kxy, hkxy, ?_⟩
   have hnotLe : ¬ kxy ≤ 6 * m - 1 := by
     intro hle
     apply hwNot
     apply (mem_compressibleWords_iff V [] _ (6 * m - 1)).mpr
     change plainK V
-      (pairCode (quadraticPointCode m e.1.1) (quadraticLineCode m e.1.2)) ≤
+      (pairCode (quadraticPointCode m e.val.1) (quadraticLineCode m e.val.2)) ≤
         (6 * m - 1 : Nat)
     rw [hkxy]
     exact_mod_cast hle

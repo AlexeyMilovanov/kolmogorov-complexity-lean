@@ -636,7 +636,7 @@ theorem t3_delta_zero
       (t1InitialCurrent_nodup n k epsilon)]
     exact hLength
   have hA : A.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hEmpty
     have : A.card = 0 := by simp [hEmpty]
     rw [hCard] at this
@@ -761,7 +761,7 @@ theorem t3_boundary_at_strength
       hbadSub, hbadCard, hKlower, _hwidth⟩ :=
     hTerminal hq n k epsilon delta hTerminal0 hepsilon hdelta hkn
   have hA : A.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hEmpty
     have hzero : A.card = 0 := by simp [hEmpty]
     rw [hAcard] at hzero

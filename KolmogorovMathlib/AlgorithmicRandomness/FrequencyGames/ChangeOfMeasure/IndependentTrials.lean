@@ -28,7 +28,8 @@ open scoped ENNReal
 /-- The measure on `Ω` of independent trials with success probability `p i` in trial `i`. -/
 noncomputable def independentTrials (p : ℕ → NNReal) (hp : ∀ i, p i ≤ 1) : Measure CantorSeq :=
   Measure.infinitePi fun i =>
-    ProbabilityTheory.bernoulliMeasure true false ⟨p i, (p i).2, NNReal.coe_le_one.mpr (hp i)⟩
+    ProbabilityTheory.bernoulliMeasure true false
+      ⟨p i, (p i).val_nonneg, NNReal.coe_le_one.mpr (hp i)⟩
 
 instance (p : ℕ → NNReal) (hp : ∀ i, p i ≤ 1) : IsProbabilityMeasure (independentTrials p hp) := by
   dsimp [independentTrials]; infer_instance
@@ -56,10 +57,10 @@ theorem massR_independentTrials (p : ℕ → NNReal) (hp : ∀ i, p i ≤ 1) (x 
     rw [← Fin.prod_univ_eq_prod_range]
     apply Fintype.prod_congr
     intro i
-    have hi : (i : ℕ) < x.length := i.2
+    have hi : (i : ℕ) < x.length := i.isLt
     simp only [hi, dite_eq_left]
     cases x[i]
-    · simp [ProbabilityTheory.bernoulliMeasure_apply_of_notMem_of_mem]
+    · simp
     · simp
   · intro i hi
     split_ifs

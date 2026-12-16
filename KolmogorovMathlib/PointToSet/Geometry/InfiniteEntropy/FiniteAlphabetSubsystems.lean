@@ -148,9 +148,9 @@ private lemma inv_alphabet_pow_le_pressure_cost
     simpa only [ENNReal.ofReal_ofNat, ENNReal.ofReal_natCast] using h
   calc
     ((m : ℝ≥0∞) ^ (n + k))⁻¹ ≤ ((m : ℝ≥0∞) ^ n)⁻¹ :=
-      ENNReal.inv_le_inv.mpr (pow_le_pow_right' hmone (Nat.le_add_right n k))
+      ENNReal.inv_le_inv.mpr (pow_le_pow_right hmone (Nat.le_add_right n k))
     _ ≤ (((2 : ℝ≥0∞) ^ (t + s)) ^ n)⁻¹ :=
-      ENNReal.inv_le_inv.mpr (pow_le_pow_left' hbase n)
+      ENNReal.inv_le_inv.mpr (pow_le_pow_left hbase n)
     _ = _ := by
       rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, ← ENNReal.rpow_neg,
         ← ENNReal.rpow_add _ _ (by norm_num) (by norm_num)]

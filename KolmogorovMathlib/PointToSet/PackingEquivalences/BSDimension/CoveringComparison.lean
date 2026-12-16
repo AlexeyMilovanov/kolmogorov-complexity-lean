@@ -63,10 +63,10 @@ private lemma exists_injective_bowenBall_center (T : X → X) (n : ℕ) (r : ℝ
     (hn : 1 ≤ n) (hF_sep : IsBowenSeparated T n (2 * r) F)
     (hC : F ⊆ ⋃ y ∈ C, bowenBall T n y r) :
     ∃ π : F → C, Function.Injective π ∧
-      ∀ x : F, x.1 ∈ bowenBall T n (π x).1 r := by
-  have H : ∀ x : F, ∃ c : C, x.1 ∈ bowenBall T n c.1 r := by
+      ∀ x : F, x.val ∈ bowenBall T n (π x).val r := by
+  have H : ∀ x : F, ∃ c : C, x.val ∈ bowenBall T n c.val r := by
     intro x
-    have h1 := hC x.2
+    have h1 := hC x.property
     simp only [Set.mem_iUnion, exists_prop] at h1
     rcases h1 with ⟨y, hyC, hxy⟩
     use ⟨y, hyC⟩
@@ -75,16 +75,16 @@ private lemma exists_injective_bowenBall_center (T : X → X) (n : ℕ) (r : ℝ
   constructor
   · intro x y hxy
     by_contra hneq
-    have hneq_val : x.1 ≠ y.1 := fun h ↦ hneq (Subtype.ext h)
-    have hsep := hF_sep x.2 y.2 hneq_val
+    have hneq_val : x.val ≠ y.val := fun h ↦ hneq (Subtype.ext h)
+    have hsep := hF_sep x.property y.property hneq_val
     have h1 := hπ x
     have h2 := hπ y
     rw [hxy] at h1
     rw [bowen_ball_dense_iff T n hn _ _ _] at h1
     rw [bowen_ball_dense_iff T n hn _ _ _] at h2
-    have h3 := bowen_ball_dense_triangle T n x.1 (π y).1 y.1
-    have h4 := bowen_dist_comm T n x.1 (π y).1
-    have h5 := bowen_dist_comm T n (π y).1 y.1
+    have h3 := bowen_ball_dense_triangle T n x.val (π y).val y.val
+    have h4 := bowen_dist_comm T n x.val (π y).val
+    have h5 := bowen_dist_comm T n (π y).val y.val
     rw [h4] at h3
     linarith
   · exact hπ
@@ -113,7 +113,7 @@ private lemma bsPartitionCoverCost_le_of_injective
     (T : X → X) (u : X → ℝ) (a r : ℝ) (n : ℕ) (F C : Set X)
     (π : F → C) (hπ : Function.Injective π)
     (hweight : ∀ x : F,
-      bsBallWeight T u a n x.1 (2 * r) ≤ bsBallWeight T u a n (π x).1 r) :
+      bsBallWeight T u a n x.val (2 * r) ≤ bsBallWeight T u a n (π x).val r) :
     bsPartitionCoverCost T u a (2 * r) n F ≤ bsPartitionCoverCost T u a r n C :=
   (tsum_le_tsum hweight).trans
     (CompleteLattice.summable.tsum_le_tsum_of_inj (g := fun c : C ↦ bsBallWeight T u a n c.val r) π
@@ -134,7 +134,8 @@ theorem bsSpanSepModified_upper (T : X → X) (u : X → ℝ) (Z : Set X) (a r :
   intro hC
   have hC' : F ⊆ ⋃ y ∈ C, bowenBall T n y r := Set.Subset.trans hF.1 hC.2
   have ⟨π, hπ_inj, hπ_ball⟩ := exists_injective_bowenBall_center T n r F C hn hF.2 hC'
-  have hweight : ∀ x : F, bsBallWeight T u a n x.1 (2 * r) ≤ bsBallWeight T u a n (π x).1 r :=
+  have hweight : ∀ x : F,
+      bsBallWeight T u a n x.val (2 * r) ≤ bsBallWeight T u a n (π x).val r :=
     fun x ↦ bsBallWeight_le_of_mem_bowenBall T u ha n x (π x) (hπ_ball x)
   exact bsPartitionCoverCost_le_of_injective T u a r n F C π hπ_inj hweight
 
@@ -227,7 +228,8 @@ private lemma exists_cover_inter_positiveAveragePiece (T : X → X) (u : X → �
   let I := ℕ × {N : ℕ // 1 ≤ N} × {ρ : ℚ // 0 < ρ}
   have hI : Nonempty I := ⟨⟨0, ⟨1, le_rfl⟩, ⟨1, by norm_num⟩⟩⟩
   obtain ⟨e, he⟩ := @exists_surjective_nat I hI inferInstance
-  refine ⟨fun j ↦ ((e j).1, (e j).2.1.1, (e j).2.2.1), fun j ↦ ⟨(e j).2.1.2, (e j).2.2.2⟩, ?_⟩
+  refine ⟨fun j ↦ ((e j).1, (e j).2.1.val, (e j).2.2.val),
+    fun j ↦ ⟨(e j).2.1.property, (e j).2.2.property⟩, ?_⟩
   intro x hx
   obtain ⟨k, hk⟩ := Set.mem_iUnion.mp (hY hx)
   have hxpiece := hx

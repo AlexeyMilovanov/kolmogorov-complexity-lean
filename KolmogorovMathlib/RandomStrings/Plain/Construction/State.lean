@@ -289,7 +289,7 @@ theorem FighterState.find?_level_filter_ne (ps : List FighterPhase) (j k : ℕ) 
     (ps.filter (fun p ↦ p.level != k)).find? (fun p ↦ p.level == j) =
       ps.find? (fun p ↦ p.level == j) := by
   rw [List.find?_filter]
-  apply List.find?_congr
+  refine List.find?_congr rfl ?_
   intro p hp
   by_cases h : p.level = j <;> simp [h, hne]
 

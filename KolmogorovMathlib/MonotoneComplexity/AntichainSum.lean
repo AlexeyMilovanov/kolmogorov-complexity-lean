@@ -117,6 +117,6 @@ theorem IsContinuousTreeSemimeasure.tsum_antichain_le {a : BitString → ℝ≥0
   simp only [Finset.mem_image] at hy hz
   obtain ⟨y', _, rfl⟩ := hy
   obtain ⟨z', _, rfl⟩ := hz
-  exact hanti _ y'.2 _ z'.2 hyz
+  exact hanti _ y'.property _ z'.property hyz
 
 end Kolmogorov

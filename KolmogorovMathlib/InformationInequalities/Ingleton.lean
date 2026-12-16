@@ -57,7 +57,7 @@ variable {Ω : Type} [Fintype Ω] {α : Type} [DecidableEq α]
 basic inequality.  SUV Section 10.11, p. 338. -/
 theorem entropySub_le_entropySub_of_subset (μ : FiniteProbSpace Ω) (X : Fin n → Ω → α)
     {I J : Finset (Fin n)} (h : I ⊆ J) : entropySub μ X I ≤ entropySub μ X J :=
-  entropy_comp_le μ (subtuple X J) fun v : (↥J → α) => fun i : ↥I => v ⟨i.1, h i.2⟩
+  entropy_comp_le μ (subtuple X J) fun v : (↥J → α) => fun i : ↥I => v ⟨i.val, h i.property⟩
 
 /-- `H(ξ_A, ξ_B, ξ_C) = H(ξ_{A ∪ B ∪ C})`: the triple of subtuples and the subtuple over the
 union determine each other. -/
@@ -67,14 +67,14 @@ private lemma entropy_pairRV_pairRV_subtuple (μ : FiniteProbSpace Ω) (X : Fin 
       = entropySub μ X (A ∪ B ∪ C) := by
   rw [entropySub_union]
   set g : (↥(A ∪ B) → α) → (↥A → α) × (↥B → α) :=
-    fun h => (fun i : ↥A => h ⟨i.1, Finset.mem_union_left B i.2⟩,
-      fun j : ↥B => h ⟨j.1, Finset.mem_union_right A j.2⟩) with hg_def
+    fun h => (fun i : ↥A => h ⟨i.val, Finset.mem_union_left B i.property⟩,
+      fun j : ↥B => h ⟨j.val, Finset.mem_union_right A j.property⟩) with hg_def
   have hg : Function.Injective g := by
     intro h₁ h₂ hh
     funext i
-    rcases Finset.mem_union.1 i.2 with hi | hi
-    · exact congrFun (congrArg Prod.fst hh) ⟨i.1, hi⟩
-    · exact congrFun (congrArg Prod.snd hh) ⟨i.1, hi⟩
+    rcases Finset.mem_union.1 i.property with hi | hi
+    · exact congrFun (congrArg Prod.fst hh) ⟨i.val, hi⟩
+    · exact congrFun (congrArg Prod.snd hh) ⟨i.val, hi⟩
   have hcomp : pairRV (pairRV (subtuple X A) (subtuple X B)) (subtuple X C)
       = Prod.map g id ∘ pairRV (subtuple X (A ∪ B)) (subtuple X C) := rfl
   rw [hcomp, entropy_comp_of_injective μ _ (hg.prodMap Function.injective_id)]

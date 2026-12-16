@@ -70,7 +70,7 @@ theorem projCard_empty {A : Finset (∀ i, X i)} (hA : A.Nonempty) : projCard A 
   · intro p hp
     obtain ⟨a, _, rfl⟩ := Finset.mem_image.1 hp
     funext i
-    exact (Finset.notMem_empty i.val i.2).elim
+    exact (Finset.notMem_empty i.val i.property).elim
 
 /-- `m_A({1, …, n}) = |A|`: the projection onto all coordinates is `A` itself.
 SUV Section 10.2, p. 319. -/
@@ -133,12 +133,12 @@ theorem maxSection_empty (A : Finset (∀ i, X i)) (J : Finset (Fin n)) :
     have hfilter : (A.filter fun a => restrictTo ∅ a = p) = A := by
       refine Finset.filter_true_of_mem fun a _ => ?_
       funext i
-      exact (Finset.notMem_empty i.val i.2).elim
+      exact (Finset.notMem_empty i.val i.property).elim
     rw [sectionOver, hfilter, proj]
   have hcard : ∀ p : (i : (∅ : Finset (Fin n))) → X i.val,
       (sectionOver A J ∅ p).card = projCard A J := fun p => by rw [hall p, projCard]
   refine le_antisymm (Finset.sup_le fun p _ => (hcard p).le) ?_
-  rw [← hcard fun i => (Finset.notMem_empty i.val i.2).elim]
+  rw [← hcard fun i => (Finset.notMem_empty i.val i.property).elim]
   exact Finset.le_sup (f := fun p : (i : (∅ : Finset (Fin n))) → X i.val =>
     (sectionOver A J ∅ p).card) (Finset.mem_univ _)
 

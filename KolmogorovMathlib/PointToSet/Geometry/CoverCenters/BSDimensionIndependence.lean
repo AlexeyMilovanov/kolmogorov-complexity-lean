@@ -196,8 +196,8 @@ private noncomputable def relocatedBowenCoverFamily
     (T : X → X) (E : Set X) (r : ℝ) (C : BowenCoverFamily X) : BowenCoverFamily X where
   index := {k : ℕ | ∃ (hk : k ∈ C.index), (E ∩ bowenBall T (C.order ⟨k, hk⟩) (C.center ⟨k, hk⟩)
     r).Nonempty}
-  center := fun j => Classical.choose j.2.2
-  order := fun j => C.order ⟨j.1, j.2.1⟩
+  center := fun j => Classical.choose j.property.2
+  order := fun j => C.order ⟨j.val, j.property.1⟩
 
 /-- Relocating the balls of a Bowen cover of `E` at radius `r` gives a Bowen cover of `E` at
 radius `2 * r` whose centers lie in `E`. -/
@@ -210,7 +210,7 @@ private lemma isBowenCover_relocatedBowenCoverFamily (T : X → X) (E : Set X) (
   · constructor
     · intro j
       dsimp [relocatedBowenCoverFamily]
-      exact hC.1 ⟨j.1, j.2.1⟩
+      exact hC.1 ⟨j.val, j.property.1⟩
     · intro x hx
       have hx' := hC.2 hx
       simp only [Set.mem_iUnion] at hx' ⊢
@@ -218,16 +218,17 @@ private lemma isBowenCover_relocatedBowenCoverFamily (T : X → X) (E : Set X) (
       have Hnonempty : (E ∩ bowenBall T (C.order j) (C.center j) r).Nonempty := ⟨x, hx, hj⟩
       let j' : {k : ℕ | ∃ (hk : k ∈ C.index), (E ∩ bowenBall T (C.order ⟨k, hk⟩) (C.center ⟨k,
         hk⟩) r).Nonempty} :=
-        ⟨j.1, j.2, Hnonempty⟩
+        ⟨j.val, j.property, Hnonempty⟩
       use j'
       dsimp [relocatedBowenCoverFamily]
-      have hz : Classical.choose j'.2.2 ∈ E ∩ bowenBall T (C.order j) (C.center j) r :=
-        Classical.choose_spec j'.2.2
-      exact relocateCoverBall T E (C.order j) (C.center j) (Classical.choose j'.2.2) r hz hj
+      have hz : Classical.choose j'.property.2 ∈ E ∩ bowenBall T (C.order j) (C.center j) r :=
+        Classical.choose_spec j'.property.2
+      exact relocateCoverBall T E (C.order j) (C.center j) (Classical.choose j'.property.2) r hz
+        hj
   · intro j
     dsimp [relocatedBowenCoverFamily]
-    have hz : Classical.choose j.2.2 ∈ E ∩ bowenBall T (C.order ⟨j.1, j.2.1⟩) (C.center ⟨j.1,
-      j.2.1⟩) r := Classical.choose_spec j.2.2
+    have hz : Classical.choose j.property.2 ∈ E ∩ bowenBall T (C.order ⟨j.val, j.property.1⟩)
+        (C.center ⟨j.val, j.property.1⟩) r := Classical.choose_spec j.property.2
     exact hz.1
 
 /-- Relocating the balls of a cover to centers in `E`, at doubled radius, does not increase the

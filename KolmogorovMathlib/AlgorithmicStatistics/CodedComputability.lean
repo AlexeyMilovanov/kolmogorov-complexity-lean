@@ -22,7 +22,7 @@ namespace CodedFiniteDistribution
 component. -/
 def RatMass.equivSubtype : RatMass ≃ {p : ℕ × ℕ // 0 < p.2} where
   toFun q := ⟨(q.num, q.den), q.den_pos⟩
-  invFun p := ⟨p.1.1, p.1.2, p.2⟩
+  invFun p := ⟨p.val.1, p.val.2, p.property⟩
   left_inv := by intro q; cases q; rfl
   right_inv := by intro p; cases p; rfl
 
@@ -66,7 +66,7 @@ theorem pairCode_primrec : Primrec₂ pairCode :=
 statement behind `ratMass_num_primrec` and `ratMass_den_primrec`, which are its two
 components. -/
 theorem ratMass_numDen_primrec : Primrec (fun q : RatMass => (q.num, q.den)) := by
-  exact (Primrec.subtype_val.comp
+  exact (Primrec.subtypeVal.comp
     (Primrec.of_equiv (e := RatMass.equivSubtype))).of_eq (fun _ => rfl)
 
 /-- The `num` projection of a rational mass is primitive recursive. -/

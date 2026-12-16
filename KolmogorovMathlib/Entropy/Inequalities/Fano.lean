@@ -151,12 +151,12 @@ private theorem binaryEntropy_mono_of_le_half {p ε : ℝ} (hp : 0 ≤ p) (hpε 
 private theorem condEntropyGiven_le_logb_card_rangeFinset (μ : FiniteProbSpace Ω) (X : Ω → α)
     (E : Finset Ω) :
     condEntropyGiven μ X E ≤ Real.logb 2 ((rangeFinset X).card : ℝ) := by
-  let p : rangeFinset X → ℝ := fun a => μ.condDist X E a.1
+  let p : rangeFinset X → ℝ := fun a => μ.condDist X E a.val
   have hp : ∀ a, 0 ≤ p a := fun a => μ.condDist_nonneg _ _ _
   have h_eq : condEntropyGiven μ X E = ∑ a : rangeFinset X, negMulLog2 (p a) := by
     unfold condEntropyGiven p
     have H : ∑ a ∈ rangeFinset X, negMulLog2 (μ.condDist X E a) =
-        ∑ a ∈ (Finset.univ : Finset (rangeFinset X)), negMulLog2 (μ.condDist X E a.1) := by
+        ∑ a ∈ (Finset.univ : Finset (rangeFinset X)), negMulLog2 (μ.condDist X E a.val) := by
       exact Finset.sum_attach _ _ |>.symm
     exact H
   rw [h_eq]
@@ -164,7 +164,7 @@ private theorem condEntropyGiven_le_logb_card_rangeFinset (μ : FiniteProbSpace 
   · have hsum : ∑ a : rangeFinset X, p a = 1 := by
       have h_eq1 : ∑ a : rangeFinset X, p a = ∑ a ∈ rangeFinset X, μ.condDist X E a := by
         unfold p
-        have H : ∑ a ∈ (Finset.univ : Finset (rangeFinset X)), μ.condDist X E a.1 =
+        have H : ∑ a ∈ (Finset.univ : Finset (rangeFinset X)), μ.condDist X E a.val =
             ∑ a ∈ rangeFinset X, μ.condDist X E a := by
           exact Finset.sum_attach _ _
         exact H

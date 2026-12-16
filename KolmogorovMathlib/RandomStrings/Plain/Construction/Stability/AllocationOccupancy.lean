@@ -59,7 +59,7 @@ lemma fighterAbortAbove_frame (d l : ℕ) (s : FighterState) :
     · exact ⟨rfl, rfl, rfl, rfl, rfl⟩
     · refine ⟨rfl, rfl, rfl, rfl, ?_⟩
       simp only [FighterState.activeAt, List.find?_filter]
-      apply List.find?_congr
+      refine List.find?_congr rfl ?_
       intro p hp
       by_cases h : p.level = l <;> simp [h, Ne.symm hj]
   have hfold (ps : List FighterPhase) (t : FighterState) :

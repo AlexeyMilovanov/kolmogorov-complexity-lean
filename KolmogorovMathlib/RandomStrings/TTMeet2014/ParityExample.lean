@@ -63,7 +63,7 @@ theorem parity_forced {A : Finset α} {a b : ℕ} (hab : a ≤ b) (hcard : a + b
         rw [ite_eq_right hne]
         simp only [sdiff_empty, cost_empty, Nat.sub_zero, cost_unitW]
         have hlt : (A \ m).card < n := by
-          have : 0 < m.card := card_pos.2 (nonempty_iff_ne_empty.2 hm0)
+          have : 0 < m.card := card_pos.2 (ne_empty_iff_nonempty.1 hm0)
           omega
         exact ih _ hlt _ rfl _ _ _ (by omega) (by omega) (by omega)
     · -- Odd: delete one more string.
@@ -77,7 +77,7 @@ theorem parity_forced {A : Finset α} {a b : ℕ} (hab : a ≤ b) (hcard : a + b
       · rw [cost_unitW, card_singleton]
         omega
       · have hz : ¬(m = ∅ ∧ ({τ} : Finset α) = ∅) := fun h =>
-          singleton_ne_empty τ h.2
+          (singleton_nonempty τ).ne_empty h.2
         rw [ite_eq_right hz]
         simp only [cost_unitW, card_singleton]
         have hcard' : ((A \ m) \ {τ}).card = A.card - m.card - 1 := by

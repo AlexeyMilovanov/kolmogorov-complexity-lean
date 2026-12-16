@@ -129,7 +129,7 @@ private lemma bowenCoverCost_relocatedBowenCover_le (C : BowenCoverFamily X) (t 
                   (C.center j.val) r) := by
       let e : I.index ≃ I_set := {
         toFun := fun j => ⟨⟨j.val, Classical.choose j.property⟩, Classical.choose_spec j.property⟩
-        invFun := fun j => ⟨j.val.1, ⟨j.val.2, j.property⟩⟩
+        invFun := fun j => ⟨j.val.val, ⟨j.val.property, j.property⟩⟩
         left_inv := fun j => Subtype.ext rfl
         right_inv := fun j => Subtype.ext (Subtype.ext rfl)
       }

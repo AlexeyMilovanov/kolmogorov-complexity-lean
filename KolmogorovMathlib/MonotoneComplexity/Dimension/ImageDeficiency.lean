@@ -79,8 +79,9 @@ lemma measure_imgDeficiencySet_le {μ ν : Measure CantorSeq} [IsProbabilityMeas
           have h2 : IsCantorPrefix (b : BitString) ω := hωb
           have hanti := minimalPrefixElements_antichain S
           rcases le_total (a : BitString).length (b : BitString).length with hle | hle
-          · exact Subtype.ext (hanti _ a.2 _ b.2 (prefix_of_isCantorPrefix h1 h2 hle))
-          · exact Subtype.ext (hanti _ b.2 _ a.2 (prefix_of_isCantorPrefix h2 h1 hle)).symm
+          · exact Subtype.ext (hanti _ a.property _ b.property (prefix_of_isCantorPrefix h1 h2 hle))
+          · exact Subtype.ext
+              (hanti _ b.property _ a.property (prefix_of_isCantorPrefix h2 h1 hle)).symm
         · intro u
           exact measurableSet_cantorCylinder _
     _ = ν (prefixHitSet S) := by

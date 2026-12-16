@@ -158,7 +158,7 @@ theorem labelGraphList_congr {fA fB gA gB : BitString → BitString} {M j : ℕ}
     (hA : ∀ c ∈ neededRow j z, fA c = gA c) (hB : ∀ c ∈ neededCol j z, fB c = gB c) :
     labelGraphList fA fB M j z = labelGraphList gA gB M j z := by
   unfold labelGraphList
-  refine List.filterMap_congr fun x hx => ?_
+  refine List.filterMap_congr rfl fun x hx => ?_
   unfold edgeOf
   rw [hA _ (List.mem_map_of_mem hx), hB _ (List.mem_map_of_mem hx)]
 

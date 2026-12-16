@@ -63,7 +63,7 @@ theorem exists_const_KA_le_KMOf {D : BitStream → BitStream}
     omega
   refine KA_le_nat_add_log_of_inv_two_pow_le x _ c hc_top ?_
   calc (2 : ℝ≥0∞)⁻¹ ^ (KMOf D x).toNat
-      ≤ (2 : ℝ≥0∞)⁻¹ ^ p.length := pow_le_pow_right_of_le_one' (by norm_num) hple
+      ≤ (2 : ℝ≥0∞)⁻¹ ^ p.length := pow_le_pow_right_of_le_one (by norm_num) hple
     _ ≤ generatedTreeSemimeasure (streamMapGenerator D hD.1) x :=
         inv_two_pow_le_generatedTreeSemimeasure_streamMapGenerator hD.1 hp
     _ ≤ c * universalContinuousSemimeasure x := hc x

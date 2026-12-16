@@ -361,10 +361,11 @@ private theorem grayChargedV2_complement_reserve_sources_build
         (hp' : replay.advantageTerminal.frozen[k] ∈
           (grayChargedRunStateV2 (n := n) (b := grayTailBranch q L a e)
             q L a e sigma A sm (T + 1)).core.frozen),
-        GrayChargedSonReserveDataV2 replay zz.1 (time zz.1)
-          (wit zz.1) k := by
+        GrayChargedSonReserveDataV2 replay zz.val (time zz.val)
+          (wit zz.val) k := by
     intro zz
-    obtain ⟨-, ⟨k, hdata⟩, -, -⟩ := hU0 zz.1 (Finset.mem_toList.mp zz.2)
+    obtain ⟨-, ⟨k, hdata⟩, -, -⟩ :=
+      hU0 zz.val (Finset.mem_toList.mp zz.property)
     have hk := grayChargedSonReserveDataV2_owner_lt hdata
     refine ⟨k, hk, ?_, hdata⟩
     exact grayChargedReplayV2_terminal_round_mem_late replay hexitU
@@ -374,24 +375,24 @@ private theorem grayChargedV2_complement_reserve_sources_build
       GrayChargedReserveSourceV2 q L a e n (max (T + 1) U0) A sm :=
     fun zz =>
       grayChargedComplementReserveSourceOfV2 hsm hae
-        (if zz.1 ∈ grayChargedReplayV2RaisedSources replay then
+        (if zz.val ∈ grayChargedReplayV2RaisedSources replay then
           GrayChargedReserveKind.thresholdRaised
         else GrayChargedReserveKind.serverResolved)
-        zz.1
-        ((mem_grayChargedResolvedSources_union zz.1).mp
-          (Finset.mem_toList.mp zz.2)).1
-        (time zz.1)
-        (le_trans (hU0 zz.1 (Finset.mem_toList.mp zz.2)).1
+        zz.val
+        ((mem_grayChargedResolvedSources_union zz.val).mp
+          (Finset.mem_toList.mp zz.property)).1
+        (time zz.val)
+        (le_trans (hU0 zz.val (Finset.mem_toList.mp zz.property)).1
           (le_max_right _ _))
-        (wit zz.1) (hdataOf zz).1
+        (wit zz.val) (hdataOf zz).1
         (grayChargedOwnerFibreV2 hae
           (replay.advantageTerminal.frozen[kOf zz]'(hkOf zz)) (hpOf zz)
-          zz.1)
+          zz.val)
         (fun u hu => grayChargedOwnerFibreV2_cell_length hae _ (hpOf zz)
-          zz.1 hu)
+          zz.val hu)
         (grayChargedOwnerFibreV2_mass_le hae _ (hpOf zz)
           (grayChargedReplayV2_terminal_round_adv replay
-            (List.getElem_mem (hkOf zz))) zz.1)
+            (List.getElem_mem (hkOf zz))) zz.val)
   refine ⟨max (T + 1) U0, S.toList.attach.map mk,
     hTU, replay.move_stable _ hTU, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro z hz
@@ -399,7 +400,7 @@ private theorem grayChargedV2_complement_reserve_sources_build
       ⟨⟨z, Finset.mem_toList.mpr hz⟩, List.mem_attach _ _, rfl⟩, rfl⟩
   · intro r hr
     obtain ⟨zz, -, rfl⟩ := List.mem_map.mp hr
-    simpa [mk] using Finset.mem_toList.mp zz.2
+    simpa [mk] using Finset.mem_toList.mp zz.property
   · rw [List.map_map]
     refine List.Nodup.map ?_ (List.nodup_attach.mpr (Finset.nodup_toList S))
     intro zz zz' h
@@ -421,10 +422,10 @@ private theorem grayChargedV2_complement_reserve_sources_build
     exact ⟨kOf zz, hkOf zz, hpOf zz, hdataOf zz, rfl⟩
   · intro r hr hsr
     obtain ⟨zz, -, rfl⟩ := List.mem_map.mp hr
-    exact (hU0 zz.1 (Finset.mem_toList.mp zz.2)).2.2.1 hsr
+    exact (hU0 zz.val (Finset.mem_toList.mp zz.property)).2.2.1 hsr
   · intro r hr
     obtain ⟨zz, -, rfl⟩ := List.mem_map.mp hr
-    exact (hU0 zz.1 (Finset.mem_toList.mp zz.2)).2.2.2
+    exact (hU0 zz.val (Finset.mem_toList.mp zz.property)).2.2.2
 
 /-- Per-source reserve datum for resolved sources in the anchored complement family. -/
 private lemma grayChargedV2_complement_reserve_family_son_datum

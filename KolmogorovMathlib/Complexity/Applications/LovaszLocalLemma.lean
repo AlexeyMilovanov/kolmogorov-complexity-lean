@@ -438,7 +438,7 @@ private lemma exists_isValidFilling_of_four_div_twentySeven_exists_of_prob_avoid
   ∃ a, IsValidFilling forbidden a := by
   have hne : (⋂ i, (exists_isValidFilling_of_four_div_twentySeven_badEvent forbidden
       i)ᶜ).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     rw [h] at hpos
     simp [MeasureTheory.Measure.real] at hpos
@@ -537,7 +537,7 @@ larger than N/2 intersect. -/
 private lemma exists_isValidFilling_of_lt_quarter_inter {N : ℕ} (S1 S2 : Finset (Fin N))
     (h1 : N < 2 * S1.card) (h2 : N < 2 * S2.card) : (S1 ∩ S2).Nonempty := by
   by_contra h
-  rw [Finset.nonempty_iff_ne_empty, not_not] at h
+  rw [← Finset.ne_empty_iff_nonempty, not_not] at h
   have h_disj : Disjoint S1 S2 := Finset.disjoint_iff_inter_eq_empty.mpr h
   have h_union : (S1 ∪ S2).card = S1.card + S2.card := Finset.card_union_of_disjoint h_disj
   have h_univ : (S1 ∪ S2).card ≤ N := by

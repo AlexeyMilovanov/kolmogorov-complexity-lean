@@ -281,7 +281,7 @@ theorem upperCapacityPositiveRefinement (T : X → X) (u : X → ℝ) (Z C : Set
     _ ≤ ∑' y : F', a * bsBallWeight T u s n y r :=
       tsum_le_tsum fun y ↦
         bsBallWeight_le_gap_mul_of_positiveAveragePiece T u Z C N₀ ρ hC s t r hs hst n hn
-          y (hmeet y y.2)
+          y (hmeet y y.property)
     _ = _ := ENNReal.tsum_mul_left
 
 /-- A sequence dominated by an exponentially decaying factor times a sequence with finite
@@ -377,7 +377,7 @@ private lemma exists_cover_zeroCapacity_le_capacity (T : X → X) (u : X → ℝ
   have hI : Nonempty I := ⟨⟨0, ⟨1, le_rfl⟩, ⟨1, by norm_num⟩⟩⟩
   obtain ⟨e, he⟩ := @exists_surjective_nat I hI inferInstance
   let W : ℕ → Set X := fun j ↦ Y (e j).1 ∩
-    positiveAveragePiece T u Z (e j).2.1.1 (e j).2.2.1
+    positiveAveragePiece T u Z (e j).2.1.val (e j).2.2.val
   have hW_sub : ∀ j, W j ⊆ Z := fun j ↦
     Set.Subset.trans Set.inter_subset_left (hY_sub (e j).1)
   have hW_cov : Z ⊆ ⋃ j, W j := by
@@ -397,7 +397,7 @@ private lemma exists_cover_zeroCapacity_le_capacity (T : X → X) (u : X → ℝ
   calc
     upperBSZeroCapacityAt T u (W j) r ≤ upperBSCapacityAt T u (W j) r :=
       upperBSZeroCapacityAt_le_capacityAt_of_positiveAveragePiece T u Z (W j)
-        (e j).2.1.1 (e j).2.2.1 (e j).2.2.2 Set.inter_subset_right r
+        (e j).2.1.val (e j).2.2.val (e j).2.2.property Set.inter_subset_right r
     _ ≤ upperBSCapacityAt T u (Y (e j).1) r :=
       upperBSDimension_mono_capacity T u r Set.inter_subset_left
     _ ≤ ⨆ k, upperBSCapacityAt T u (Y k) r :=

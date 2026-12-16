@@ -183,7 +183,7 @@ private lemma exists_blockLength_plainK_increase_ncard_length (N : ℕ) :
     simp only [Set.mem_ofPred_eq, Set.image_univ, Set.mem_range]
     constructor
     · intro hy; exact ⟨⟨y, hy⟩, rfl⟩
-    · rintro ⟨v, rfl⟩; exact v.2
+    · rintro ⟨v, rfl⟩; exact v.property
   rw [h, Set.ncard_image_of_injective _ List.Vector.toList_injective, Set.ncard_univ,
     Nat.card_eq_fintype_card, card_vector]
   simp

@@ -555,7 +555,7 @@ theorem sharp_beta_le_exp {M E : ℕ} (hv : SharpValid M E) :
     have := Real.add_one_le_exp (-4 * sharpAlpha M E ^ 2)
     linarith
   have he : Real.exp (-2 * sharpAlpha M E ^ 2) ^ 2 = Real.exp (-4 * sharpAlpha M E ^ 2) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     push_cast
     ring
@@ -578,7 +578,7 @@ theorem sharp_beta_pow_le {M E : ℕ} (hv : SharpValid M E) :
   have h3 := sharp_alpha_sq_lower hv
   have hpow : collisionBeta M (sharpSphereRadius M E) ^ (M / 1024) ≤
       Real.exp (-2 * sharpAlpha M E ^ 2) ^ (M / 1024) := pow_le_pow_left₀ hβ0 hβ _
-  rw [← Real.exp_nat_mul] at hpow
+  rw [← Real.exp_natCast_mul] at hpow
   refine hpow.trans (Real.exp_le_exp.2 ?_)
   have hcast : ((M / 1024 : ℕ) : ℝ) = (M : ℝ) / 1024 := by
     have h : (M : ℝ) = 1024 * ((M / 1024 : ℕ) : ℝ) := by exact_mod_cast hM1024
@@ -599,7 +599,7 @@ theorem two_pow_mul_exp_le {a r : ℕ} (h : 1420 * (a + 9) ≤ r) :
   have hl := Real.log_two_lt_d9
   norm_num at hl
   have h2 : (2 : ℝ) ^ (a + 9) = Real.exp (((a + 9 : ℕ) : ℝ) * Real.log 2) := by
-    rw [Real.exp_nat_mul, Real.exp_log (by norm_num)]
+    rw [Real.exp_natCast_mul, Real.exp_log (by norm_num)]
   have hr : ((a + 9 : ℕ) : ℝ) * Real.log 2 ≤ (r : ℝ) / 2048 := by
     have h' : (1420 : ℝ) * ((a + 9 : ℕ) : ℝ) ≤ r := by exact_mod_cast h
     have hpos : (0 : ℝ) ≤ ((a + 9 : ℕ) : ℝ) := Nat.cast_nonneg _

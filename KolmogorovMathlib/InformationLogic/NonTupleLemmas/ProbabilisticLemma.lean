@@ -31,7 +31,7 @@ private lemma exists_computable_family_problemK_quad_ge_words_ncard (n : ℕ) :
       (fun v : List.Vector Bool n => v.toList) '' Set.univ := by
     ext w; simp only [Set.mem_ofPred_eq, Set.image_univ, Set.mem_range]; constructor
     · intro h; exact ⟨⟨w, h⟩, rfl⟩
-    · rintro ⟨v, rfl⟩; exact v.2
+    · rintro ⟨v, rfl⟩; exact v.property
   rw [this]
   refine ⟨Set.toFinite _, ?_⟩
   rw [Set.ncard_image_of_injective _ (fun v w h => List.Vector.toList_injective h), Set.ncard_univ,
@@ -305,7 +305,7 @@ private theorem exists_computable_family_problemK_quad_ge_choose
     Nat.choose_le_pow_div K (8 * K)
   have h2 : (K : ℝ) ^ K / K.factorial ≤ Real.exp 1 ^ K := by
     have := Real.pow_div_factorial_le_exp (K : ℝ) (Nat.cast_nonneg K) K
-    rw [← Real.exp_nat_mul, mul_one]; exact this
+    rw [← Real.exp_natCast_mul, mul_one]; exact this
   have he : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
   have hf : (0 : ℝ) < K.factorial := by exact_mod_cast K.factorial_pos
   have h3 : (((8 * K).choose K : ℕ) : ℝ) ≤ (8 * Real.exp 1) ^ K := by
@@ -1780,7 +1780,7 @@ private theorem exists_computable_family_problemK_quad_ge_serving (D : Map)
       rw [this]; simp
   · intro a b e d hlt
     have hne : (quadProblem P ![a, b, e, d]).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro h
       rw [h, problemK_empty] at hlt
       simp at hlt

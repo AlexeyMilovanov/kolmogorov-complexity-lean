@@ -494,7 +494,7 @@ private lemma zsd_massR (M : ℕ) :
   rw [massR_independentTrials]
   apply Finset.prod_eq_one
   intro i _
-  have hi : (i : ℕ) < M := by simpa using i.2
+  have hi : (i : ℕ) < M := by simpa using i.isLt
   simp [zsd_pM_coe_of_lt hi]
 
 /-- Step 4 of the proof of `exists_isMisesKLRandom_zerosStrictlyDominate`: under
@@ -1399,7 +1399,7 @@ private lemma selKL_half_fail_exp_le
         pow_le_pow_right₀ (by norm_num) h2
     _ ≤ Real.exp 1 ^ (2 ^ (k + 6)) := pow_le_pow_left₀ (by norm_num) h1 _
     _ = Real.exp (((2 ^ (k + 6) : ℕ) : ℝ)) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         simp
 
 /-- Step 5a of the proof of `exists_isMisesKLRandom_selectStream_not_isMisesKLRandom`:
@@ -3402,7 +3402,7 @@ private lemma permNotMC_pm_exp_bound (k : ℕ) :
     rw [Real.exp_neg, one_div]
     exact inv_anti₀ (by norm_num) (by linarith [Real.add_one_le_exp 1])
   have h4 : Real.exp (-((k + 6 : ℕ) : ℝ)) = Real.exp (-1) ^ (k + 6) := by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     ring
   rw [h4]

@@ -111,9 +111,9 @@ theorem exists_incident_uncompressible_uncovered {n : Nat} (hn : 64 ≤ n)
     (hcov : covered.card < 2 ^ (3 * n - 1)) :
     ∃ (e : ConcreteIncidentEdge n) (kxy : Nat),
       HasPlainComplexityValue V
-        (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy ∧
+        (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy ∧
       3 * n ≤ kxy + 1 ∧
-      (concretePointCode n e.1.1, concreteLineCode n e.1.2) ∉ covered := by
+      (concretePointCode n e.val.1, concreteLineCode n e.val.2) ∉ covered := by
   classical
   set comp := compressibleWords V [] (3 * n - 2) with hcomp
   set badCovered := covered.image (fun p => pairCode p.1 p.2) with hbc
@@ -149,14 +149,14 @@ theorem exists_incident_uncompressible_uncovered {n : Nat} (hn : 64 ≤ n)
   rw [hLdef, List.mem_toFinset] at hwL
   obtain ⟨e, rfl⟩ := (concreteIncidentPairCodes_mem_iff n w).mp hwL
   obtain ⟨kxy, hkxy⟩ := exists_plainComplexityValue V hV
-    (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2))
+    (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2))
   refine ⟨e, kxy, hkxy, ?_, ?_⟩
   · -- High complexity: not compressible at level `3n - 2`, so `kxy ≥ 3n - 1`.
     by_contra hlt
     push Not at hlt
     apply hwBad.1
     rw [mem_compressibleWords_iff]
-    change plainK V (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2))
+    change plainK V (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2))
       ≤ ((3 * n - 2 : Nat) : ENat)
     rw [hkxy]
     exact_mod_cast (show kxy ≤ 3 * n - 2 by omega)
@@ -164,7 +164,7 @@ theorem exists_incident_uncompressible_uncovered {n : Nat} (hn : 64 ≤ n)
     intro hmem
     apply hwBad.2
     rw [Finset.mem_image]
-    exact ⟨(concretePointCode n e.1.1, concreteLineCode n e.1.2), hmem, rfl⟩
+    exact ⟨(concretePointCode n e.val.1, concreteLineCode n e.val.2), hmem, rfl⟩
 
 /-- For every advice string there are incident edges whose pair code has complexity at least
 `3n - 1` and which are not covered by any common witness below the Muchnik thresholds. -/
@@ -173,9 +173,9 @@ theorem exists_incidentEdge_highComplexity_and_uncovered
     ∃ N, ∀ n, N ≤ n → ∀ u,
       ∃ (e : ConcreteIncidentEdge n) (kxy : Nat),
         HasPlainComplexityValue V
-          (pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2)) kxy ∧
+          (pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2)) kxy ∧
         3 * n ≤ kxy + 1 ∧
-        (concretePointCode n e.1.1, concreteLineCode n e.1.2) ∉
+        (concretePointCode n e.val.1, concreteLineCode n e.val.2) ∉
           incidentCommonWitnessPairsLe (relativizedMap V u) n
             (muchnikThreshold n - 1) (muchnikThreshold n - 1) (muchnikThreshold n - 1) := by
   refine ⟨64, fun n hn u => ?_⟩
@@ -209,8 +209,8 @@ theorem relativized_incidence_obstruction
     (V : Map) (hV : isOptimalConditional V) :
     ∃ C N, ∀ n, N ≤ n → ∀ u,
       ∃ (e : ConcreteIncidentEdge n) (kx ky kxy : Nat),
-        let x := concretePointCode n e.1.1
-        let y := concreteLineCode n e.1.2
+        let x := concretePointCode n e.val.1
+        let y := concreteLineCode n e.val.2
         x.length = 2 * (n + 1) ∧
         y.length = 2 * (n + 1) ∧
         HasPlainComplexityValue V (pairCode x y) kxy ∧
@@ -238,14 +238,14 @@ theorem relativized_incidence_obstruction
   -- Proved with fully explicit codes so no `let`-vs-explicit `whnf` on concrete field terms.
   have htPos : 0 < muchnikThreshold n := (muchnik_lt_threshold_iff 0 n).mpr (by omega)
   have hinc : concreteIncidentCodeRel n
-      (concretePointCode n e.1.1) (concreteLineCode n e.1.2) :=
+      (concretePointCode n e.val.1) (concreteLineCode n e.val.2) :=
     concreteIncidentCodeRel_iff_exists_edge.mpr ⟨e, rfl, rfl⟩
   have hexcl : (muchnikThreshold n, muchnikThreshold n, muchnikThreshold n) ∉
       CommonInformationRegion (relativizedMap V u)
-        (concretePointCode n e.1.1) (concreteLineCode n e.1.2) :=
+        (concretePointCode n e.val.1) (concreteLineCode n e.val.2) :=
     region_excluded_of_uncovered htPos hinc hUncov
-  refine ⟨e, kx, ky, kxy, concretePointCode_length n e.1.1,
-    concreteLineCode_length n e.1.2, hkxy, hkx, hky,
+  refine ⟨e, kx, ky, kxy, concretePointCode_length n e.val.1,
+    concreteLineCode_length n e.val.2, hkxy, hkx, hky,
     hkxyClose, hkxClose, hkyClose, hmi, hexcl⟩
 
 end Kolmogorov

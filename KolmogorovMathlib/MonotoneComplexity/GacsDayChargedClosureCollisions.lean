@@ -217,41 +217,41 @@ theorem grayCharged_late_reserve_family
     grayChargedReplayServerResolvedSources replay with hSdef
   refine ⟨U, S.toList.attach.map fun zz =>
     grayChargedLateReserveSourceOf hsm hae
-      (if zz.1 ∈ grayChargedReplayRaisedSources replay then
+      (if zz.val ∈ grayChargedReplayRaisedSources replay then
         GrayChargedReserveKind.thresholdRaised
       else GrayChargedReserveKind.serverResolved)
-      zz.1 (hall zz.1 (Finset.mem_toList.mp zz.2)).2.1
-      (tau zz.1) (hall zz.1 (Finset.mem_toList.mp zz.2)).1
-      (res zz.1) (hall zz.1 (Finset.mem_toList.mp zz.2)).2.2,
+      zz.val (hall zz.val (Finset.mem_toList.mp zz.property)).2.1
+      (tau zz.val) (hall zz.val (Finset.mem_toList.mp zz.property)).1
+      (res zz.val) (hall zz.val (Finset.mem_toList.mp zz.property)).2.2,
     hU, hmove, ?_, ?_, ?_, ?_⟩
   · intro z hz
     exact ⟨_, List.mem_map.mpr
       ⟨⟨z, Finset.mem_toList.mpr hz⟩, List.mem_attach _ _, rfl⟩, rfl⟩
   · intro r hr
     obtain ⟨zz, -, rfl⟩ := List.mem_map.mp hr
-    exact Finset.mem_toList.mp zz.2
+    exact Finset.mem_toList.mp zz.property
   · rw [grayChargedReserveCharge, List.map_flatMap, List.flatMap_map]
     refine List.nodup_flatMap.2 ⟨?_, ?_⟩
     · intro zz _
       exact grayChargedReserveCylinder_nodup _ _ _
     · refine List.Pairwise.imp ?_ (List.nodup_attach.mpr (Finset.nodup_toList S))
       intro zz zz' hne
-      have hcoord : zz.1 ≠ zz'.1 := fun h => hne (Subtype.ext h)
-      have hpair : ¬ (zz.1.1.val = zz'.1.1.val ∧ zz.1.2.val = zz'.1.2.val) := by
+      have hcoord : zz.val ≠ zz'.val := fun h => hne (Subtype.ext h)
+      have hpair : ¬ (zz.val.1.val = zz'.val.1.val ∧ zz.val.2.val = zz'.val.2.val) := by
         rintro ⟨h1, h2⟩
         exact hcoord (Prod.ext (Fin.ext h1) (Fin.ext h2))
-      have hR := (hall zz.1 (Finset.mem_toList.mp zz.2)).2.2
-      have hR' := (hall zz'.1 (Finset.mem_toList.mp zz'.2)).2.2
-      have hne' : res zz.1 ≠ res zz'.1 :=
-        isTailFamilyReserve_ne_of_ne_coordinate hsm zz.1.1.isLt zz'.1.1.isLt
-          zz.1.2.isLt zz'.1.2.isLt hR hR' hpair
+      have hR := (hall zz.val (Finset.mem_toList.mp zz.property)).2.2
+      have hR' := (hall zz'.val (Finset.mem_toList.mp zz'.property)).2.2
+      have hne' : res zz.val ≠ res zz'.val :=
+        isTailFamilyReserve_ne_of_ne_coordinate hsm zz.val.1.isLt zz'.val.1.isLt
+          zz.val.2.isLt zz'.val.2.isLt hR hR' hpair
       exact grayChargedReserveCylinder_disjoint hR.1.1 hR'.1.1 hne'
   · rw [grayChargedReserveCharge, grayChargeMass_flatMap]
     refine (List.sum_eq_length_nsmul _ (dyadicScale e) ?_).trans ?_
     · intro x hx
       obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
       obtain ⟨zz, -, rfl⟩ := List.mem_map.mp hr
-      have hR := (hall zz.1 (Finset.mem_toList.mp zz.2)).2.2
+      have hR := (hall zz.val (Finset.mem_toList.mp zz.property)).2.2
       simp only [grayChargedLateReserveSourceOf_cells]
       rw [grayChargedReserveCylinder_mass
         (by rw [hR.1.1]; exact Nat.le_add_right _ _), hR.1.1]

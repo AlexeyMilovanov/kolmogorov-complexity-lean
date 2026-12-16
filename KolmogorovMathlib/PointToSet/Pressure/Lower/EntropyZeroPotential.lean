@@ -59,7 +59,7 @@ private lemma lowerContentLimit_inf_eq_nonneg (T : X → X) {Z : Set X}
       by_contra h
       have hone := one_le_lowerContentLimit_of_nonpos T hZ (not_le.mp h).le r
       rw [hzero] at hone
-      exact one_ne_zero (le_zero_iff.mp hone)
+      exact one_ne_zero (nonpos_iff_eq_zero.mp hone)
     exact iInf_le_of_le s (iInf_le_of_le hs (iInf_le_of_le hzero le_rfl))
   · exact le_iInf fun s ↦ le_iInf fun _ ↦ le_iInf fun hzero ↦ iInf₂_le s hzero
 

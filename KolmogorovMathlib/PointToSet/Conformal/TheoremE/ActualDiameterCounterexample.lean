@@ -107,13 +107,13 @@ private lemma factorialProduct_partitionSum_ge
     intro a b hab
     obtain ⟨j, hj⟩ := Function.ne_iff.mp hab
     have hpj : p a j ≠ p b j := by
-      simp only [p, j.2, ↓reduceDIte]
+      simp only [p, j.property, ↓reduceDIte]
       exact hj
     have hex : ∃ k, p a k ≠ p b k := ⟨j, hpj⟩
     have hm : ∀ k < Nat.find hex, p a k = p b k := fun k hk ↦ not_not.mp (Nat.find_min hex hk)
     rw [h_dist (p a) (p b) _ hm (Nat.find_spec hex)]
     refine hρ.trans (factorialScale_antitone ?_)
-    have hjI : (j : ℕ) < n := (Finset.mem_Ico.mp j.2).2
+    have hjI : (j : ℕ) < n := (Finset.mem_Ico.mp j.property).2
     have := Nat.find_min' hex hpj
     omega
   refine le_iInf fun F ↦ le_iInf fun hF ↦ ?_

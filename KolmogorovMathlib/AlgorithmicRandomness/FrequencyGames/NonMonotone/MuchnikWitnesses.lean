@@ -105,7 +105,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_gain_eq_range (s : BitString → 
     (fun i => s (x.take i) * (if x.getD i false then 1 else -1)) x.length]
   apply Finset.sum_congr rfl
   intro i _
-  rw [List.getD_eq_getElem _ _ i.2]
+  rw [List.getD_eq_getElem _ _ i.isLt]
   rfl
 
 /-- Appending one bit adds the bet on that bit to `betGainOnOne`. -/
@@ -691,7 +691,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_potential_aux (β : ℚ) (hβ : 0
               ∏ i ∈ Finset.range x.length, u' i :=
             mul_le_mul_of_nonneg_right hWnil hprodnonneg
     exact le_of_mul_le_mul_left hmul h2S
-  have hu0 : ∀ i : Fin x.length, 0 < u' i := fun i => (hstep i i.2).1
+  have hu0 : ∀ i : Fin x.length, 0 < u' i := fun i => (hstep i i.isLt).1
   have hprodFin : (2 : ℝ) ^ (-((β : ℝ) * x.length) - 1) ≤ ∏ i : Fin x.length, u' i := by
     rw [Fin.prod_univ_eq_prod_range (fun i => u' i) x.length]
     exact hprod
@@ -702,7 +702,7 @@ private lemma not_isMisesKLRandom_of_plainK_lt_potential_aux (β : ℚ) (hβ : 0
       unfold betGainOnOne
       apply Finset.sum_congr rfl
       intro i _
-      exact ((hstep i i.2).2.2.2).symm
+      exact ((hstep i i.isLt).2.2.2).symm
 
 
 

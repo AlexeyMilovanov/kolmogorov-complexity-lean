@@ -83,6 +83,97 @@ private theorem isSub_all_true_true (v : BitString) (m : ℕ) (h : v.length = m)
   | succ m ih =>
     simp [List.replicate_succ, pv_isSub_cons, ih]
 
+private theorem mstep_root_inc_run (m : ℕ) (cv : BitString → BitString → ℕ) (E : ℕ)
+    (out : BitString → Bool) (r v' : BitString) (hr : r.length = m) (hv' : v'.length = m)
+    (h_step : mstep m cv E out (2, { root m with r := r, v' := v' } :: []) =
+      (1, { root m with r := r, v' := incBits v' } :: []))
+    (h_step2 : mstep m cv E out (1, { root m with r := r, v' := incBits v' } :: []) =
+      (2, { root m with r := r, v' := incBits v' } :: [])) :
+    GoodRun m cv E out (2, { root m with r := r, v' := v' } :: [])
+      (2, { root m with r := r, v' := incBits v' } :: []) := by
+  refine ⟨2, ?_, ?_⟩
+  · have step_0_to_1 : (mstep m cv E out)^[1]
+        (2, { root m with r := r, v' := v' } :: []) =
+        (1, { root m with r := r, v' := incBits v' } :: []) := by
+      simp [h_step]
+    change mstep m cv E out ((mstep m cv E out)^[1]
+      (2, { root m with r := r, v' := v' } :: [])) = _
+    rw [step_0_to_1, h_step2]
+  · intro t ht
+    cases t with
+    | zero =>
+      have h_eval : (mstep m cv E out)^[0]
+          (2, { root m with r := r, v' := v' } :: []) =
+          (2, { root m with r := r, v' := v' } :: []) := rfl
+      rw [h_eval]
+      have h1 : (2 : ℕ) ≤ 6 := by decide
+      have h2 : ({ root m with r := r, v' := v' } :: [] : List Frame).length ≤ m + 2 := by
+        have : ({ root m with r := r, v' := v' } :: [] : List Frame).length = 1 := rfl
+        rw [this]
+        omega
+      exact ⟨h1, h2, fun G hG => by
+        have h_or : G = { root m with r := r, v' := v' } ∨ G ∈ ([] : List Frame) :=
+          List.mem_cons.mp hG
+        cases h_or with
+        | inl h_eq =>
+          subst h_eq
+          have hOK := frameOK_root m E
+          exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, hv'.le, hr.le⟩
+        | inr h_bot => contradiction⟩
+    | succ t =>
+      cases t with
+      | zero =>
+        have h_eval : (mstep m cv E out)^[1]
+            (2, { root m with r := r, v' := v' } :: []) =
+            (1, { root m with r := r, v' := incBits v' } :: []) := by
+          simp [h_step]
+        rw [h_eval]
+        have h1 : (1 : ℕ) ≤ 6 := by decide
+        have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length ≤
+            m + 2 := by
+          have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length = 1 := rfl
+          rw [this]
+          omega
+        exact ⟨h1, h2, fun G hG => by
+          have h_or : G = { root m with r := r, v' := incBits v' } ∨
+              G ∈ ([] : List Frame) := List.mem_cons.mp hG
+          cases h_or with
+          | inl h_eq =>
+            subst h_eq
+            have hOK := frameOK_root m E
+            have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
+            exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
+          | inr h_bot => contradiction⟩
+      | succ t =>
+        cases t with
+        | zero =>
+          have h_eval : (mstep m cv E out)^[2]
+              (2, { root m with r := r, v' := v' } :: []) =
+              (2, { root m with r := r, v' := incBits v' } :: []) := by
+            change mstep m cv E out ((mstep m cv E out)^[1]
+              (2, { root m with r := r, v' := v' } :: [])) = _
+            rw [show (mstep m cv E out)^[1]
+              (2, { root m with r := r, v' := v' } :: []) =
+              (1, { root m with r := r, v' := incBits v' } :: []) by simp [h_step], h_step2]
+          rw [h_eval]
+          have h1 : (2 : ℕ) ≤ 6 := by decide
+          have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length ≤
+              m + 2 := by
+            have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length = 1 := rfl
+            rw [this]
+            omega
+          exact ⟨h1, h2, fun G hG => by
+            have h_or : G = { root m with r := r, v' := incBits v' } ∨
+                G ∈ ([] : List Frame) := List.mem_cons.mp hG
+            cases h_or with
+            | inl h_eq =>
+              subst h_eq
+              have hOK := frameOK_root m E
+              have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
+              exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
+            | inr h_bot => contradiction⟩
+        | succ t => omega
+
 private theorem mstep_root_loop (m : ℕ) (cv : BitString → BitString → ℕ) (E : ℕ)
     (out : BitString → Bool)
     (r : BitString) (hr : r.length = m) (v' : BitString) (hv' : v'.length = m) :
@@ -212,92 +303,7 @@ private theorem mstep_root_loop (m : ℕ) (cv : BitString → BitString → ℕ)
           rw [h_carry] at h_bin_val
           simp at h_bin_val
           omega
-      have h_good_run_start : GoodRun m cv E out (2, { root m with r := r, v' := v' } :: [])
-          (2, { root m with r := r, v' := incBits v' } :: []) := by
-        refine ⟨2, ?_, ?_⟩
-        · have step_0_to_1: (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' } :: []) =
-            (1, { root m with r := r, v' := incBits v' } :: []) := by
-            simp [h_step]
-          have step_1_to_2: (mstep m cv E out)^[2] (2, { root m with r := r, v' := v' } :: []) =
-              (2, { root m with r := r, v' := incBits v' } :: []) := by
-            change mstep m cv E out ((mstep m cv E out)^[1] (2, { root m with r := r, v' :=
-                v' } :: [])) = _
-            rw [step_0_to_1, h_step2]
-          exact step_1_to_2
-        · intro t ht
-          cases t with
-          | zero =>
-            have h_eval : (mstep m cv E out)^[0] (2, { root m with r := r, v' := v' } :: []) =
-                (2, { root m with r := r, v' := v' } :: []) := rfl
-            rw [h_eval]
-            have h1 : (2 : ℕ) ≤ 6 := by decide
-            have h2 : ({ root m with r := r, v' := v' } :: [] : List Frame).length ≤ m + 2 := by
-              have : ({ root m with r := r, v' := v' } :: [] : List Frame).length = 1 := rfl
-              rw [this]
-              omega
-            exact ⟨h1, h2, fun G hG => by
-              have h_or : G = { root m with r := r, v' := v' } ∨ G ∈ ([] : List Frame) :=
-                  List.mem_cons.mp hG
-              cases h_or with
-              | inl h_eq =>
-                subst h_eq
-                have hOK := frameOK_root m E
-                exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, hv'.le, hr.le⟩
-              | inr h_bot => contradiction⟩
-          | succ t =>
-            cases t with
-            | zero =>
-              have h_eval : (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' } :: []) =
-                  (1, { root m with r := r, v' := incBits v' } :: []) := by
-                simp [h_step]
-              rw [h_eval]
-              have h1 : (1 : ℕ) ≤ 6 := by decide
-              have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length ≤
-                  m + 2 := by
-                have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length =
-                    1 := rfl
-                rw [this]
-                omega
-              exact ⟨h1, h2, fun G hG => by
-                have h_or : G = { root m with r := r, v' := incBits v' } ∨
-                    G ∈ ([] : List Frame) := List.mem_cons.mp hG
-                cases h_or with
-                | inl h_eq =>
-                  subst h_eq
-                  have hOK := frameOK_root m E
-                  have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
-                  exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
-                | inr h_bot => contradiction⟩
-            | succ t =>
-              cases t with
-              | zero =>
-                have step_0_to_1: (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' }
-                    :: []) = (1, { root m with r := r, v' := incBits v' } :: []) := by
-                  simp [h_step]
-                have h_eval: (mstep m cv E out)^[2] (2, { root m with r := r, v' := v' } ::
-                    []) = (2, { root m with r := r, v' := incBits v' } :: []) := by
-                  change mstep m cv E out ((mstep m cv E out)^[1] (2, { root m with r := r, v' :=
-                      v' } :: [])) = _
-                  rw [step_0_to_1, h_step2]
-                rw [h_eval]
-                have h1 : (2 : ℕ) ≤ 6 := by decide
-                have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length
-                    ≤ m + 2 := by
-                  have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length =
-                      1 := rfl
-                  rw [this]
-                  omega
-                exact ⟨h1, h2, fun G hG => by
-                  have h_or : G = { root m with r := r, v' := incBits v' } ∨
-                      G ∈ ([] : List Frame) := List.mem_cons.mp hG
-                  cases h_or with
-                  | inl h_eq =>
-                    subst h_eq
-                    have hOK := frameOK_root m E
-                    have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
-                    exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
-                  | inr h_bot => contradiction⟩
-              | succ t => omega
+      have h_good_run_start := mstep_root_inc_run m cv E out r v' hr hv' h_step h_step2
       exact goodRun_trans m cv E out h_good_run_start h_good_run_2
     · simp only [beq_iff_eq] at h_eq_all_true
       have h_sub : isSub (root m).v (incBits v') = true := by
@@ -330,92 +336,7 @@ private theorem mstep_root_loop (m : ℕ) (cv : BitString → BitString → ℕ)
           rw [h_carry] at h_bin_val
           simp at h_bin_val
           omega
-      have h_good_run_start : GoodRun m cv E out (2, { root m with r := r, v' := v' } :: [])
-          (2, { root m with r := r, v' := incBits v' } :: []) := by
-        refine ⟨2, ?_, ?_⟩
-        · have step_0_to_1: (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' } :: []) =
-            (1, { root m with r := r, v' := incBits v' } :: []) := by
-            simp [h_step]
-          have step_1_to_2: (mstep m cv E out)^[2] (2, { root m with r := r, v' := v' } :: []) =
-              (2, { root m with r := r, v' := incBits v' } :: []) := by
-            change mstep m cv E out ((mstep m cv E out)^[1] (2, { root m with r := r, v' :=
-                v' } :: [])) = _
-            rw [step_0_to_1, h_step2]
-          exact step_1_to_2
-        · intro t ht
-          cases t with
-          | zero =>
-            have h_eval : (mstep m cv E out)^[0] (2, { root m with r := r, v' := v' } :: []) =
-                (2, { root m with r := r, v' := v' } :: []) := rfl
-            rw [h_eval]
-            have h1 : (2 : ℕ) ≤ 6 := by decide
-            have h2 : ({ root m with r := r, v' := v' } :: [] : List Frame).length ≤ m + 2 := by
-              have : ({ root m with r := r, v' := v' } :: [] : List Frame).length = 1 := rfl
-              rw [this]
-              omega
-            exact ⟨h1, h2, fun G hG => by
-              have h_or : G = { root m with r := r, v' := v' } ∨ G ∈ ([] : List Frame) :=
-                  List.mem_cons.mp hG
-              cases h_or with
-              | inl h_eq =>
-                subst h_eq
-                have hOK := frameOK_root m E
-                exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, hv'.le, hr.le⟩
-              | inr h_bot => contradiction⟩
-          | succ t =>
-            cases t with
-            | zero =>
-              have h_eval : (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' } :: []) =
-                  (1, { root m with r := r, v' := incBits v' } :: []) := by
-                simp [h_step]
-              rw [h_eval]
-              have h1 : (1 : ℕ) ≤ 6 := by decide
-              have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length ≤
-                  m + 2 := by
-                have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length =
-                    1 := rfl
-                rw [this]
-                omega
-              exact ⟨h1, h2, fun G hG => by
-                have h_or : G = { root m with r := r, v' := incBits v' } ∨
-                    G ∈ ([] : List Frame) := List.mem_cons.mp hG
-                cases h_or with
-                | inl h_eq =>
-                  subst h_eq
-                  have hOK := frameOK_root m E
-                  have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
-                  exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
-                | inr h_bot => contradiction⟩
-            | succ t =>
-              cases t with
-              | zero =>
-                have step_0_to_1: (mstep m cv E out)^[1] (2, { root m with r := r, v' := v' }
-                    :: []) = (1, { root m with r := r, v' := incBits v' } :: []) := by
-                  simp [h_step]
-                have h_eval: (mstep m cv E out)^[2] (2, { root m with r := r, v' := v' } ::
-                    []) = (2, { root m with r := r, v' := incBits v' } :: []) := by
-                  change mstep m cv E out ((mstep m cv E out)^[1] (2, { root m with r := r, v' :=
-                      v' } :: [])) = _
-                  rw [step_0_to_1, h_step2]
-                rw [h_eval]
-                have h1 : (2 : ℕ) ≤ 6 := by decide
-                have h2 : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length
-                    ≤ m + 2 := by
-                  have : ({ root m with r := r, v' := incBits v' } :: [] : List Frame).length =
-                      1 := rfl
-                  rw [this]
-                  omega
-                exact ⟨h1, h2, fun G hG => by
-                  have h_or : G = { root m with r := r, v' := incBits v' } ∨
-                      G ∈ ([] : List Frame) := List.mem_cons.mp hG
-                  cases h_or with
-                  | inl h_eq =>
-                    subst h_eq
-                    have hOK := frameOK_root m E
-                    have h_len_inc : (incBits v').length ≤ m := by rw [length_incBits, hv']
-                    exact ⟨hOK.1, hOK.2.1, hOK.2.2.1, hOK.2.2.2.1, h_len_inc, hr.le⟩
-                  | inr h_bot => contradiction⟩
-              | succ t => omega
+      have h_good_run_start := mstep_root_inc_run m cv E out r v' hr hv' h_step h_step2
       exact goodRun_trans m cv E out h_good_run_start h_good_run_2
 
 /-- **The machine answers for the root frame when no legal NO moves exist.**

@@ -267,7 +267,7 @@ private lemma condTypicalFiber_card_le {A B : Type*} [Fintype A] [DecidableEq A]
   by_cases hS : S = ∅
   · change S.card ≤ 2 ^ m
     simp [hS]
-  obtain ⟨x₀, hx₀⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+  obtain ⟨x₀, hx₀⟩ := Finset.ne_empty_iff_nonempty.mp hS
   have hx₀' := (Finset.mem_filter.mp hx₀).2.1
   let q : Fin N → A → ℝ := fun i a => μ.prob (a, y i) / μ.dist Prod.snd (y i)
   have hden : ∀ i, 0 < μ.dist Prod.snd (y i) := by
@@ -362,14 +362,14 @@ theorem exists_const_cond_code_error_le (A B : Type*) [Fintype A] [DecidableEq A
   let e : (Fin N → A) → (Fin N → B) → Fin m → Bool := fun x y =>
     if hx : x ∈ S y then emb y ⟨x, hx⟩ else fun _ => false
   let d : (Fin m → Bool) → (Fin N → B) → Fin N → A := fun z y =>
-    if hz : ∃ x : ↥(S y), emb y x = z then (Classical.choose hz).1
+    if hz : ∃ x : ↥(S y), emb y x = z then (Classical.choose hz).val
     else fun _ => Classical.choice hA
   have hcorrect : ∀ x y, x ∈ S y → d (e x y) y = x := by
     intro x y hx
     let sx : ↥(S y) := ⟨x, hx⟩
     have hex : ∃ t : ↥(S y), emb y t = emb y sx := ⟨sx, rfl⟩
     rw [show e x y = emb y sx by simp [e, sx, hx]]
-    rw [show d (emb y sx) y = (Classical.choose hex).1 by simp only [d, dite_eq_left hex]]
+    rw [show d (emb y sx) y = (Classical.choose hex).val by simp only [d, dite_eq_left hex]]
     exact congrArg Subtype.val ((emb y).injective (Classical.choose_spec hex))
   refine ⟨e, d, ?_⟩
   calc

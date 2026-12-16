@@ -31,7 +31,7 @@ code of the point code and the line code of some incident point–line pair. -/
 lemma concreteIncidentPairCodes_mem_iff (n : Nat) (w : BitString) :
     w ∈ concreteIncidentPairCodes n ↔
       ∃ e : ConcreteIncidentEdge n,
-        w = pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2) :=
+        w = pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2) :=
   by
     simp only [concreteIncidentPairCodes, List.mem_map]
     constructor
@@ -177,7 +177,7 @@ def concreteIncidentPairFromEdgeCode (w : BitString) : BitString :=
 the pair code of the point code and the line code of `e`. -/
 lemma concreteIncidentPairFromEdgeCode_edge (n : Nat) (e : ConcreteIncidentEdge n) :
     concreteIncidentPairFromEdgeCode (concreteIncidentEdgeCode n e) =
-      pairCode (concretePointCode n e.1.1) (concreteLineCode n e.1.2) :=
+      pairCode (concretePointCode n e.val.1) (concreteLineCode n e.val.2) :=
   by
     have hwidth :
         (concreteIncidentEdgeCode n e).length / 3 = n + 1 := by
@@ -185,14 +185,14 @@ lemma concreteIncidentPairFromEdgeCode_edge (n : Nat) (e : ConcreteIncidentEdge 
       omega
     have hline :
         (concreteIncidentEdgeCode n e).take (2 * (n + 1)) =
-          concreteLineCode n e.1.2 := by
+          concreteLineCode n e.val.2 := by
       simp [concreteIncidentEdgeCode]
     have hx :
         (concreteIncidentEdgeCode n e).drop (2 * (n + 1)) =
-          concreteFieldCode n e.1.1.1 := by
+          concreteFieldCode n e.val.1.1 := by
       simp [concreteIncidentEdgeCode]
-    have hinc : AffineIncidence.Incident e.1.1 e.1.2 :=
-      AffineIncidence.mem_incidentEdges_iff.mp e.2
+    have hinc : AffineIncidence.Incident e.val.1 e.val.2 :=
+      AffineIncidence.mem_incidentEdges_iff.mp e.property
     simp only [concreteIncidentPairFromEdgeCode, hwidth]
     rw [hline, hx, concretePointFromLineCode_incident hinc]
 
@@ -379,7 +379,7 @@ plain complexity at most `3 * (n + 1)` up to an additive constant: three field
 elements of `n + 1` bits each describe it. -/
 theorem plainK_concreteIncidentPair_le (V : Map) (hV : isOptimalConditional V) :
     ∃ c, ∀ n (e : ConcreteIncidentEdge n),
-      pairPlainK V (concretePointCode n e.1.1) (concreteLineCode n e.1.2)
+      pairPlainK V (concretePointCode n e.val.1) (concreteLineCode n e.val.2)
         ≤ ((3 * (n + 1) + c : Nat) : ENat) :=
   by
     let f : BitString →. BitString := fun w =>
@@ -391,18 +391,18 @@ theorem plainK_concreteIncidentPair_le (V : Map) (hV : isOptimalConditional V) :
     obtain ⟨cLength, hLength⟩ := plainK_le_length V hV
     refine ⟨cLength + cMap, fun n e => ?_⟩
     have hrec :
-        pairCode (concretePointCode n e.1.1)
-            (concreteLineCode n e.1.2) ∈
+        pairCode (concretePointCode n e.val.1)
+            (concreteLineCode n e.val.2) ∈
           f (concreteIncidentEdgeCode n e) := by
-      change pairCode (concretePointCode n e.1.1)
-          (concreteLineCode n e.1.2) ∈
+      change pairCode (concretePointCode n e.val.1)
+          (concreteLineCode n e.val.2) ∈
         Part.some (concreteIncidentPairFromEdgeCode
           (concreteIncidentEdgeCode n e))
       rw [concreteIncidentPairFromEdgeCode_edge]
       exact Part.mem_some _
     calc
-      pairPlainK V (concretePointCode n e.1.1)
-          (concreteLineCode n e.1.2)
+      pairPlainK V (concretePointCode n e.val.1)
+          (concreteLineCode n e.val.2)
           ≤ plainK V (concreteIncidentEdgeCode n e) +
               (cMap : ENat) :=
         hMap _ _ hrec
@@ -419,7 +419,7 @@ theorem plainK_concreteIncidentPair_le (V : Map) (hV : isOptimalConditional V) :
 up to an additive constant, namely the slope. -/
 theorem condK_concreteLine_given_point_le (V : Map) (hV : isOptimalConditional V) :
     ∃ c, ∀ n (e : ConcreteIncidentEdge n),
-      condK V (concreteLineCode n e.1.2) (concretePointCode n e.1.1)
+      condK V (concreteLineCode n e.val.2) (concretePointCode n e.val.1)
         ≤ ((n + 1 + c : Nat) : ENat) :=
   by
     let g : BitString → BitString →. BitString := fun y p =>
@@ -429,22 +429,22 @@ theorem condK_concreteLine_given_point_le (V : Map) (hV : isOptimalConditional V
       exact concreteLineFromPointCode_primrec.to_comp.partrec
     obtain ⟨c, hc⟩ := condK_partrec_cond_map_le V hV g hg
     refine ⟨c, fun n e => ?_⟩
-    have hinc : AffineIncidence.Incident e.1.1 e.1.2 :=
-      AffineIncidence.mem_incidentEdges_iff.mp e.2
+    have hinc : AffineIncidence.Incident e.val.1 e.val.2 :=
+      AffineIncidence.mem_incidentEdges_iff.mp e.property
     have hrec :
-        concreteLineCode n e.1.2 ∈
-          g (concretePointCode n e.1.1)
-            (concreteFieldCode n e.1.2.1) := by
-      change concreteLineCode n e.1.2 ∈
+        concreteLineCode n e.val.2 ∈
+          g (concretePointCode n e.val.1)
+            (concreteFieldCode n e.val.2.1) := by
+      change concreteLineCode n e.val.2 ∈
         Part.some (concreteLineFromPointCode
-          (concretePointCode n e.1.1)
-          (concreteFieldCode n e.1.2.1))
+          (concretePointCode n e.val.1)
+          (concreteFieldCode n e.val.2.1))
       rw [concreteLineFromPointCode_incident hinc]
       exact Part.mem_some _
     calc
-      condK V (concreteLineCode n e.1.2)
-          (concretePointCode n e.1.1)
-          ≤ ((concreteFieldCode n e.1.2.1).length : ENat) +
+      condK V (concreteLineCode n e.val.2)
+          (concretePointCode n e.val.1)
+          ≤ ((concreteFieldCode n e.val.2.1).length : ENat) +
               (c : ENat) :=
         hc _ _ _ hrec
       _ = ((n + 1 + c : Nat) : ENat) := by
@@ -456,7 +456,7 @@ theorem condK_concreteLine_given_point_le (V : Map) (hV : isOptimalConditional V
 up to an additive constant, namely the abscissa. -/
 theorem condK_concretePoint_given_line_le (V : Map) (hV : isOptimalConditional V) :
     ∃ c, ∀ n (e : ConcreteIncidentEdge n),
-      condK V (concretePointCode n e.1.1) (concreteLineCode n e.1.2)
+      condK V (concretePointCode n e.val.1) (concreteLineCode n e.val.2)
         ≤ ((n + 1 + c : Nat) : ENat) :=
   by
     let g : BitString → BitString →. BitString := fun y p =>
@@ -466,22 +466,22 @@ theorem condK_concretePoint_given_line_le (V : Map) (hV : isOptimalConditional V
       exact concretePointFromLineCode_primrec.to_comp.partrec
     obtain ⟨c, hc⟩ := condK_partrec_cond_map_le V hV g hg
     refine ⟨c, fun n e => ?_⟩
-    have hinc : AffineIncidence.Incident e.1.1 e.1.2 :=
-      AffineIncidence.mem_incidentEdges_iff.mp e.2
+    have hinc : AffineIncidence.Incident e.val.1 e.val.2 :=
+      AffineIncidence.mem_incidentEdges_iff.mp e.property
     have hrec :
-        concretePointCode n e.1.1 ∈
-          g (concreteLineCode n e.1.2)
-            (concreteFieldCode n e.1.1.1) := by
-      change concretePointCode n e.1.1 ∈
+        concretePointCode n e.val.1 ∈
+          g (concreteLineCode n e.val.2)
+            (concreteFieldCode n e.val.1.1) := by
+      change concretePointCode n e.val.1 ∈
         Part.some (concretePointFromLineCode
-          (concreteLineCode n e.1.2)
-          (concreteFieldCode n e.1.1.1))
+          (concreteLineCode n e.val.2)
+          (concreteFieldCode n e.val.1.1))
       rw [concretePointFromLineCode_incident hinc]
       exact Part.mem_some _
     calc
-      condK V (concretePointCode n e.1.1)
-          (concreteLineCode n e.1.2)
-          ≤ ((concreteFieldCode n e.1.1.1).length : ENat) +
+      condK V (concretePointCode n e.val.1)
+          (concreteLineCode n e.val.2)
+          ≤ ((concreteFieldCode n e.val.1.1).length : ENat) +
               (c : ENat) :=
         hc _ _ _ hrec
       _ = ((n + 1 + c : Nat) : ENat) := by

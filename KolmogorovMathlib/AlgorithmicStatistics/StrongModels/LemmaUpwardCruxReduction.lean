@@ -161,7 +161,7 @@ theorem isOptimalSetStochastic_fullCube_of_simple_length
         ← mul_pow, ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_pow, mul_one]
     rw [hsplit]
     have hmono : (2 : ℝ≥0∞)⁻¹ ^ (p + beta) ≤ (2 : ℝ≥0∞)⁻¹ ^ (m + c + n) :=
-      pow_le_pow_right_of_le_one' (ENNReal.inv_le_one.mpr one_le_two) (by omega)
+      pow_le_pow_right_of_le_one (ENNReal.inv_le_one.mpr one_le_two) (by omega)
     calc (2 : ℝ≥0∞) ^ beta * (2 : ℝ≥0∞)⁻¹ ^ (p + beta)
         ≤ (2 : ℝ≥0∞) ^ beta * (2 : ℝ≥0∞)⁻¹ ^ (m + c + n) := by gcongr
       _ = (2 : ℝ≥0∞) ^ beta * ((2 : ℝ≥0∞)⁻¹ ^ (m + c) * (2 : ℝ≥0∞)⁻¹ ^ n) := by
