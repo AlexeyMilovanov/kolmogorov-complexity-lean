@@ -11,6 +11,7 @@ public import CslibFrontier.Computability.Complexity.Classes.Oracle.Exponential
 public import CslibFrontier.Computability.Probabilistic.QueryBounds
 import CslibFrontier.Computability.Complexity.Classes.Padding
 import CslibFrontier.Computability.Complexity.Classes.Oracle.Closure
+import CslibFrontier.Computability.Complexity.Classes.Oracle.Deterministic
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.TwoPow
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
@@ -235,7 +236,7 @@ private theorem IsOraclePPTOn.preprocess_polyExp
     {program : β → FunctionOracleComp Operation γ} {prepare : α → β}
     {S : α → ℕ} (p : Polynomial ℕ)
     (hprogram : IsOraclePPTOn middle output program)
-    (hprepare : ComputableInO prepare input middle
+    (hprepare : ComputableInOWithOutput prepare input middle
       (fun a => 2 ^ p.eval (input a).length) S) :
     IsOraclePolyExpTimeOn input output (fun a => program (prepare a)) := by
   classical
@@ -291,7 +292,7 @@ theorem IsOraclePPTOn.preprocess_expPoly
     {program : β → FunctionOracleComp Operation γ} {prepare : α → β}
     {S : α → ℕ} (p : Polynomial ℕ)
     (hprogram : IsOraclePPTOn middle output program)
-    (hprepare : ComputableInO prepare input middle
+    (hprepare : ComputableInOWithOutput prepare input middle
       (fun a => 2 ^ p.eval (input a).length) S) :
     IsOraclePolyExpTimeOn input output (fun a => program (prepare a)) :=
   hprogram.preprocess_polyExp p hprepare
@@ -494,7 +495,7 @@ in `P` relative to `A` gives a problem in `EXP` relative to `A`. -/
 theorem preimage_mem_EXPWithOracle {α β : Type} {A : Set (List Bool)} {enc : α ↪ List Bool}
     {middle : β ↪ List Bool} {M : Set β} {prepare : α → β} {S : α → ℕ} {d : ℕ}
     (hM : M ∈ PWithOracle A middle)
-    (hprepare : Turing.MultiTapeTM.ComputableInO prepare enc middle
+    (hprepare : Turing.MultiTapeTM.ComputableInOWithOutput prepare enc middle
       (fun a => 2 ^ (((enc a).length + 1) ^ d)) S) :
     prepare ⁻¹' M ∈ EXPWithOracle A enc := by
   obtain ⟨f, hf, hM⟩ := hM
@@ -502,7 +503,7 @@ theorem preimage_mem_EXPWithOracle {α β : Type} {A : Set (List Bool)} {enc : �
   refine ⟨f ∘ prepare, ⟨fun a => program (prepare a), ?_, ?_⟩, ?_⟩
   · exact IsOraclePPTOn.preprocess_polyExp (prepare := prepare)
       (p := (Polynomial.X + 1) ^ d)
-      (hprogram := hprogram) (hprepare := by
+      (hprogram := IsOraclePolyTimeOn.isOraclePPTOn hprogram) (hprepare := by
         simpa only [Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
           Polynomial.eval_one] using hprepare)
   · intro a

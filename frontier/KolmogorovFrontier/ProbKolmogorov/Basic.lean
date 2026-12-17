@@ -40,7 +40,7 @@ variants. This file develops their elementary theory.
   measures; both time-bounded measures are `⊤` at `t = 0`.
 * A `t`-step run reads only the first `t` coins, hence `pK^t` and `rK^t` are antitone in `t`.
 * The exact comparisons `pK^t ≤ rK^t`, `pKt ≤ rKt` and `pKt ≤ pK^t + ⌈log₂ t⌉`.
-* A uniform-program lift from `ComputableInO` certificates, the literal bound
+* A uniform-program lift from `ComputableInOWithOutput` certificates, the literal bound
   `rK^t(x | y) ≤ |x| + O(1)`, and `rK^{poly(t)}(x | y) ≤ K^t(x) + 2 log t + O(1)`.
 * Counting bounds: fewer than `2^k` strings have `rK^t < k`, and `2 · #{pK^t < k} < 3 · 2^k`.
 * A computable enumeration of the strings of `pK^t ≤ k`, and from it the plain-complexity lower
@@ -517,7 +517,7 @@ every `w` a single program `p` with `|p| ≤ |w| + c` outputs `F (w, u)` on ever
 within any step budget `t ≥ c (T (w, u) + 1)`. -/
 theorem exists_condUniversalTMRunFor_of_computableInO
     {F : List Bool × List Bool → List Bool} {T S : List Bool × List Bool → ℕ}
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits T S) :
     ∃ c : ℕ, ∀ w : List Bool, ∃ p : List Bool,
@@ -558,7 +558,7 @@ theorem exists_condRTimeBoundedAt_le_length_add :
     ∃ c : ℕ, ∀ {t : ℕ} (x y : List Bool), c * (x.length + 1) ≤ t →
       condRTimeBoundedAt t x y ≤ ((x.length + c : ℕ) : ℕ∞) := by
   obtain ⟨c, hc⟩ := exists_condUniversalTMRunFor_of_computableInO
-    (Turing.MultiTapeTM.ComputableInO.fstAfterFrame
+    (Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
   refine ⟨c, ?_⟩
   intro t x y ht
@@ -617,7 +617,7 @@ open Turing.MultiTapeTM in
 of steps, is computable in polynomial time and space in the clock value plus input length. -/
 private theorem exists_computableInO_clocked_decoder :
     ∃ d : ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun a : List Bool × List Bool =>
           (DescriptionMethod.universalTMRunFor
             (Cslib.Encoding.dropDelimited a.1)
@@ -642,21 +642,22 @@ private theorem exists_computableInO_clocked_decoder :
     (DescriptionMethod.universalTMRunFor
       (Cslib.Encoding.dropDelimited a.1)
       (Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit a.1))).getD []
-  have hfst : ComputableInO (fun a : List Bool × List Bool => a.1)
+  have hfst : ComputableInOWithOutput (fun a : List Bool × List Bool => a.1)
       (encProd encBits encBits) encBits L L := by
-    simpa [L] using ComputableInO.fstAfterFrame encBits encBits
-  have hdrop := ComputableInO.dropDelimited' hfst
-  have hund := ComputableInO.undelimit' hfst
-  have hbits : ComputableInO (fun a : List Bool × List Bool => clk a)
+    simpa [L] using ComputableInOWithOutput.fstAfterFrame encBits encBits
+  have hdrop := ComputableInOWithOutput.dropDelimited' hfst
+  have hund := ComputableInOWithOutput.undelimit' hfst
+  have hbits : ComputableInOWithOutput (fun a : List Bool × List Bool => clk a)
       (encProd encBits encBits) encNat
       (fun a => L a + (Cslib.Encoding.undelimit a.1).length)
       (fun a => L a + (Cslib.Encoding.undelimit a.1).length) := by
-    simpa [clk, L, Function.comp_def] using ComputableInO.bitsToNat.comp hund
-  have hunary : ComputableInO (fun a : List Bool × List Bool => clk a)
+    simpa [clk, L, Function.comp_def] using ComputableInOWithOutput.bitsToNat.comp hund
+  have hunary : ComputableInOWithOutput (fun a : List Bool × List Bool => clk a)
       (encProd encBits encBits) encUnary A A := by
     simpa [A, clk, L, Function.comp_def, Nat.add_assoc] using
-      ComputableInO.natToUnary.comp hbits
-  have hpair : ComputableInO g (encProd encBits encBits) (encProd encBits encUnary) D D := by
+      ComputableInOWithOutput.natToUnary.comp hbits
+  have hpair :
+      ComputableInOWithOutput g (encProd encBits encBits) (encProd encBits encUnary) D D := by
     simpa [g, A, D, L, clk, Nat.add_assoc] using hdrop.prod hunary
   obtain ⟨cU, hUlen⟩ := hund.length_le
   obtain ⟨cDrop, hDroplen⟩ := hdrop.length_le
@@ -669,7 +670,7 @@ private theorem exists_computableInO_clocked_decoder :
   let run : (List Bool × ℕ) → Option (List Bool) := fun a =>
     DescriptionMethod.universalTMRunFor a.1 a.2
   have hRunBound :
-      ComputableInO run (encProd encBits encUnary) (encOption encBits)
+      ComputableInOWithOutput run (encProd encBits encUnary) (encOption encBits)
         (fun a => Hrun a ^ d) (fun a => Hrun a ^ d) := by
     apply hRunO.mono K
     · intro a
@@ -700,11 +701,11 @@ private theorem exists_computableInO_clocked_decoder :
           · exact le_max_right _ _
           · exact Nat.pow_le_pow_right hbase (le_max_right _ _)
         _ ≤ K * (Hrun a ^ d + 1) := Nat.mul_le_mul_left K (Nat.le_add_right _ _)
-  have hEval := ComputableInO.optionGetD [] (hRunBound.comp hpair)
+  have hEval := ComputableInOWithOutput.optionGetD [] (hRunBound.comp hpair)
   refine ⟨d + 1, ?_⟩
   obtain ⟨cUlen, hUlen'⟩ := hund.length_le
   obtain ⟨cDroplen, hDroplen'⟩ := hdrop.length_le
-  have hFinal : ComputableInO F (encProd encBits encBits) encBits
+  have hFinal : ComputableInOWithOutput F (encProd encBits encBits) encBits
       (fun a => H a ^ (d + 1)) (fun a => H a ^ (d + 1)) := by
     apply hEval.mono ((cUlen + 3) + (cDroplen + 1) ^ d)
     all_goals
@@ -744,13 +745,13 @@ private theorem exists_computableInO_clocked_decoder :
           _ = (cDroplen + 1) * H a := by ring
       have hHpos : 1 ≤ H a := by simp [H, L, clk]
       have hHpow : H a ≤ H a ^ (d + 1) := by
-        simpa using pow_le_pow_right' hHpos (by omega : 1 ≤ d + 1)
+        simpa using pow_le_pow_right hHpos (by omega : 1 ≤ d + 1)
       have hRunpow : Hrun (g a) ^ d ≤ ((cDroplen + 1) ^ d) * H a ^ d := by
         calc
           Hrun (g a) ^ d ≤ ((cDroplen + 1) * H a) ^ d := Nat.pow_le_pow_left hR d
           _ = (cDroplen + 1) ^ d * H a ^ d := by rw [Nat.mul_pow]
       have hHpow' : H a ^ d ≤ H a ^ (d + 1) := by
-        exact pow_le_pow_right' hHpos (by omega)
+        exact pow_le_pow_right hHpos (by omega)
       have hcost : D a + Hrun (g a) ^ d ≤
           ((cUlen + 3) + (cDroplen + 1) ^ d) * H a ^ (d + 1) := by
         calc
@@ -783,7 +784,7 @@ theorem exists_condRTimeBoundedAt_le_of_timeBoundedAt_le :
       (Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit a.1))).getD []
   let T : List Bool × List Bool → ℕ := fun a =>
     (Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit a.1) + a.1.length + 1) ^ d
-  have hF : Turing.MultiTapeTM.ComputableInO F
+  have hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits T T := by
     simpa only [F, T] using hdecoder

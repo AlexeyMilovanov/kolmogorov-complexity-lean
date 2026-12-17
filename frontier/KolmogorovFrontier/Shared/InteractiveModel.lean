@@ -11,6 +11,7 @@ public import CslibFrontier.Init
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Basic
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Decode
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Universal.Bit
+public import Mathlib.Data.ENat.Lattice
 
 /-!
 # Clocked interacting machines and interactive Kolmogorov complexity

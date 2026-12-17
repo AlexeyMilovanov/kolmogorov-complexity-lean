@@ -8,6 +8,7 @@ module
 -- upstream: candidate
 
 public import CslibFrontier.Computability.Complexity.Classes.Oracle
+public import CslibFrontier.Computability.Probabilistic.Oracle
 import CslibFrontier.Computability.Kolmogorov.Incompressibility
 public import KolmogorovFrontier.RandomStringsOracle.Derandomization.Increase
 import CslibFrontier.Computability.Complexity.Reduction.Turing
@@ -418,7 +419,7 @@ theorem ComputableInPolyTimeWithOracle.lengthIterate {A : Set (List Bool)}
     OracleComp.interpret ProbOracleComp.query (guardedStep u)
   have hprobStep : Probability.IsOraclePPTOn encBits encBits probStep := by
     simpa only [probStep, guardedStep, OracleComp.interpret_map] using
-      hprogram.map_with hresize
+      (hprogram.map_with hresize).isOraclePPTOn
   let invariant : ℕ → ℕ → List Bool → Prop := fun _ i s => s.length = u₀.length + i
   have hcount : ComputableInPolyTime (fun n : ℕ => n) encUnary encUnary := by
     fun_prop
@@ -460,8 +461,10 @@ theorem ComputableInPolyTimeWithOracle.lengthIterate {A : Set (List Bool)}
     intro n
     simp only [OracleComp.interpret_iterate, probStep]
   refine ⟨fun n => OracleComp.iterate n guardedStep u₀, ?_, ?_⟩
-  · exact Probability.IsOraclePPTOn.congr hloop (fun n State oracle s =>
-      congrArg (fun p => ProbOracleComp.runWith oracle p s) (hprogram_eq n).symm)
+  · have hcongr := Probability.IsOraclePPTOn.congr hloop
+      (fun n State oracle s =>
+        congrArg (fun p => ProbOracleComp.runWith oracle p s) (hprogram_eq n).symm)
+    exact hcongr.isOraclePolyTimeOn
   · intro n
     rw [OracleComp.interpret_id_iterate (languageOracle A) n guardedStep u₀]
     change (fun u => OracleComp.interpret (m := Id) (languageOracle A)
@@ -489,7 +492,7 @@ theorem IsOptimalPrefix.exists_longRandom_step (hU : IsOptimalPrefix U) :
   obtain ⟨c, m₀, hgood⟩ := exists_mem_iterate_expandMasks_mem_randomStrings hU
   obtain ⟨f, hf, hfspec⟩ := exists_polyTime_maskSuccessor (randomStrings U) c
   obtain ⟨program, hprogram, hrealizes⟩ := hf
-  refine ⟨m₀, program, hprogram, ?_⟩
+  refine ⟨m₀, program, hprogram.isOraclePPTOn, ?_⟩
   intro u hu hm
   obtain ⟨y, hy, _, hyRandom⟩ := hgood u.length hm u hu rfl
   have hcand : ∃ y ∈ (expandMasks (u.length + 1))^[c] [u ++ [false]],
@@ -691,6 +694,6 @@ theorem IsOptimalPrefix.exists_longRandom (hU : IsOptimalPrefix U) :
       (fun n => OracleComp.interpret ProbOracleComp.query (prog n)) := by
     simpa only [prog, OracleComp.interpret_iterate, stepProb] using hloop
   refine ⟨z, hzprop, ?_⟩
-  exact ⟨prog, hPPT, hzcalc⟩
+  exact ⟨prog, hPPT.isOraclePolyTimeOn, hzcalc⟩
 
 end Cslib.Kolmogorov

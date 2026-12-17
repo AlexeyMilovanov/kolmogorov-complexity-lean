@@ -786,11 +786,11 @@ theorem exists_condTimeBoundedAt_le_of_computableInTimeAndSpace
       (w, y)).length)
       w y (F (w, y)) (htm (w, y)).2.1 (htm (w, y)).1
 
-/-- If `F` has a `ComputableInO` certificate with per-input time bound `T`, then
+/-- If `F` has a `ComputableInOWithOutput` certificate with per-input time bound `T`, then
 `K^{c (T w + 1)}(F w) ≤ |w| + c` for some constant `c`. -/
 theorem exists_timeBoundedAt_le_of_computableInO
     {F : List Bool → List Bool} {T S : List Bool → ℕ}
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits T S) :
     ∃ c : ℕ, ∀ w : List Bool,
       timeBoundedAt (c * (T w + 1)) (F w) ≤ ((w.length + c : ℕ) : ℕ∞) := by
@@ -819,7 +819,7 @@ theorem exists_timeBoundedAt_le_of_computableInO
 /-- The conditional form of `exists_timeBoundedAt_le_of_computableInO`. -/
 theorem exists_condTimeBoundedAt_le_of_computableInO
     {F : List Bool × List Bool → List Bool} {T S : List Bool × List Bool → ℕ}
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits T S) :
     ∃ c : ℕ, ∀ w y : List Bool,
@@ -838,7 +838,7 @@ theorem exists_condTimeBoundedAt_le_of_computableInO
 /-- Decoding a delimited binary parameter and expanding it to unary has linear time and space
 in the input and reconstructed components. -/
 private theorem decode_delimited_unary_parameter_in_o :
-    Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : List Bool =>
         (Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z),
           Cslib.Encoding.dropDelimited z))
@@ -855,23 +855,23 @@ private theorem decode_delimited_unary_parameter_in_o :
   let A : List Bool → ℕ := fun z =>
     Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z) + z.length +
       (Cslib.Encoding.undelimit z).length + (Cslib.Encoding.dropDelimited z).length + 1
-  have hUnframe : Turing.MultiTapeTM.ComputableInO Cslib.Encoding.undelimit
+  have hUnframe : Turing.MultiTapeTM.ComputableInOWithOutput Cslib.Encoding.undelimit
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits List.length List.length :=
-    Turing.MultiTapeTM.ComputableInO.undelimit'
-      Turing.MultiTapeTM.ComputableInO.id'
-  have hNatBin : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+      Turing.MultiTapeTM.ComputableInOWithOutput.id'
+  have hNatBin : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : List Bool => Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z))
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat
       (fun z => z.length + (Cslib.Encoding.undelimit z).length)
       (fun z => z.length + (Cslib.Encoding.undelimit z).length) :=
-    Turing.MultiTapeTM.ComputableInO.bitsToNat.comp hUnframe
-  have hNatUnary := Turing.MultiTapeTM.ComputableInO.natToUnary.comp hNatBin
-  have hRest : Turing.MultiTapeTM.ComputableInO Cslib.Encoding.dropDelimited
+    Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp hUnframe
+  have hNatUnary := Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hNatBin
+  have hRest : Turing.MultiTapeTM.ComputableInOWithOutput Cslib.Encoding.dropDelimited
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits List.length List.length :=
-    Turing.MultiTapeTM.ComputableInO.dropDelimited'
-      Turing.MultiTapeTM.ComputableInO.id'
+    Turing.MultiTapeTM.ComputableInOWithOutput.dropDelimited'
+      Turing.MultiTapeTM.ComputableInOWithOutput.id'
   have hDecode := hNatUnary.prod hRest
-  change Turing.MultiTapeTM.ComputableInO D Turing.MultiTapeTM.encBits encOutput A A
+  change Turing.MultiTapeTM.ComputableInOWithOutput D Turing.MultiTapeTM.encBits encOutput A A
   refine hDecode.mono 32 ?_ ?_ <;> intro z <;>
     simp [A] <;> omega
 
@@ -894,7 +894,7 @@ theorem exists_timeBoundedAt_le_of_unaryParam
     Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z) + z.length +
       (Cslib.Encoding.undelimit z).length + (Cslib.Encoding.dropDelimited z).length + 1
   obtain ⟨d₀, e₀, hGdeg⟩ := hG.exists_degree
-  have hG' : Turing.MultiTapeTM.ComputableInO G
+  have hG' : Turing.MultiTapeTM.ComputableInOWithOutput G
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits
       (fun a => ((Turing.MultiTapeTM.encProd
@@ -902,7 +902,7 @@ theorem exists_timeBoundedAt_le_of_unaryParam
       (fun a => ((Turing.MultiTapeTM.encProd
         Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits a).length + 1) ^ d₀) :=
     hGdeg.inO
-  have hD : Turing.MultiTapeTM.ComputableInO D Turing.MultiTapeTM.encBits
+  have hD : Turing.MultiTapeTM.ComputableInOWithOutput D Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits) A A :=
     decode_delimited_unary_parameter_in_o
   have hcomp := hG'.comp hD
@@ -940,7 +940,7 @@ theorem exists_timeBoundedAt_le_of_unaryParam
       _ ≤ (4 ^ d₀ + 1) * (A z) ^ (d₀ + 1) := hsum
       _ ≤ (4 ^ d₀ + 1) * ((A z) ^ (d₀ + 1) + 1) :=
         Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
-  have hF' : Turing.MultiTapeTM.ComputableInO F Turing.MultiTapeTM.encBits
+  have hF' : Turing.MultiTapeTM.ComputableInOWithOutput F Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encBits (fun z => A z ^ (d₀ + 1))
       (fun z => A z ^ (d₀ + 1)) := by
     exact hcomp.mono (4 ^ d₀ + 1) hcompBound hcompBound
@@ -1002,7 +1002,7 @@ theorem exists_timeBoundedAt_le_of_unaryParam
 /-- Decoding a delimited binary header, expanding its number to unary, and assembling the
 conditional input has linear time and space bounds, including on noncanonical headers. -/
 private theorem decode_delimited_conditional_unary_parameter_in_o :
-    Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : List Bool × List Bool =>
         ((Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z.1),
           Cslib.Encoding.dropDelimited z.1), z.2))
@@ -1029,29 +1029,29 @@ private theorem decode_delimited_conditional_unary_parameter_in_o :
     Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit z.1) + z.1.length +
       (Cslib.Encoding.undelimit z.1).length +
       (Cslib.Encoding.dropDelimited z.1).length + z.2.length + 1
-  have hfst : Turing.MultiTapeTM.ComputableInO Prod.fst encInput
+  have hfst : Turing.MultiTapeTM.ComputableInOWithOutput Prod.fst encInput
       Turing.MultiTapeTM.encBits (fun z => (encInput z).length) (fun z => (encInput z).length) :=
-    Turing.MultiTapeTM.ComputableInO.fst _ _
-  have hUnframe : Turing.MultiTapeTM.ComputableInO Cslib.Encoding.undelimit
+    Turing.MultiTapeTM.ComputableInOWithOutput.fst _ _
+  have hUnframe : Turing.MultiTapeTM.ComputableInOWithOutput Cslib.Encoding.undelimit
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits List.length List.length :=
-    Turing.MultiTapeTM.ComputableInO.undelimit'
-      Turing.MultiTapeTM.ComputableInO.id'
-  have hBitsNat := Turing.MultiTapeTM.ComputableInO.bitsToNat
-  have hNatBin : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+      Turing.MultiTapeTM.ComputableInOWithOutput.id'
+  have hBitsNat := Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat
+  have hNatBin : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool => Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit p))
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat
       (fun p => p.length + (Cslib.Encoding.undelimit p).length)
       (fun p => p.length + (Cslib.Encoding.undelimit p).length) := by
     exact hBitsNat.comp hUnframe
-  have hNatUnary := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp hNatBin
-  have hRest : Turing.MultiTapeTM.ComputableInO Cslib.Encoding.dropDelimited
+  have hNatUnary := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp hNatBin
+  have hRest : Turing.MultiTapeTM.ComputableInOWithOutput Cslib.Encoding.dropDelimited
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits List.length List.length :=
-    Turing.MultiTapeTM.ComputableInO.dropDelimited'
-      Turing.MultiTapeTM.ComputableInO.id'
+    Turing.MultiTapeTM.ComputableInOWithOutput.dropDelimited'
+      Turing.MultiTapeTM.ComputableInOWithOutput.id'
   have hNatOnPair := hNatUnary.comp hfst
   have hRestOnPair := hRest.comp hfst
   have hFirstTwo := hNatOnPair.prod hRestOnPair
-  have hSecond := Turing.MultiTapeTM.ComputableInO.snd
+  have hSecond := Turing.MultiTapeTM.ComputableInOWithOutput.snd
     Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
   have hDecode := hFirstTwo.prod hSecond
   refine hDecode.mono 32 ?_ ?_ <;> intro z <;>
@@ -1082,7 +1082,7 @@ theorem exists_condTimeBoundedAt_le_of_unaryParam
       (Cslib.Encoding.undelimit z.1).length +
       (Cslib.Encoding.dropDelimited z.1).length + z.2.length + 1
   obtain ⟨d₀, e₀, hGdeg⟩ := hG.exists_degree
-  have hG' : Turing.MultiTapeTM.ComputableInO G
+  have hG' : Turing.MultiTapeTM.ComputableInOWithOutput G
       (Turing.MultiTapeTM.encProd
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
         Turing.MultiTapeTM.encBits)
@@ -1095,7 +1095,7 @@ theorem exists_condTimeBoundedAt_le_of_unaryParam
         ((Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
           Turing.MultiTapeTM.encBits a).length + 1) ^ d₀) := hGdeg.inO
-  have hD : Turing.MultiTapeTM.ComputableInO D
+  have hD : Turing.MultiTapeTM.ComputableInOWithOutput D
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       (Turing.MultiTapeTM.encProd
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
@@ -1137,7 +1137,7 @@ theorem exists_condTimeBoundedAt_le_of_unaryParam
       _ ≤ (4 ^ d₀ + 1) * (A z) ^ (d₀ + 1) := hsum
       _ ≤ (4 ^ d₀ + 1) * ((A z) ^ (d₀ + 1) + 1) :=
         Nat.mul_le_mul_left _ (Nat.le_add_right _ _)
-  have hF' : Turing.MultiTapeTM.ComputableInO F
+  have hF' : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits (fun z => A z ^ (d₀ + 1))
       (fun z => A z ^ (d₀ + 1)) := by
@@ -1218,29 +1218,30 @@ theorem exists_timeBoundedAt_le_of_twoPowParam
     Turing.MultiTapeTM.ComputableInPolyTime.exists_degree
       Cslib.Kolmogorov.computableInPolyTime_decodeSelfDelimiting
   let TD : List Bool → ℕ := fun u => ((u.length + 1) ^ dD)
-  have hDO : Turing.MultiTapeTM.ComputableInO D
+  have hDO : Turing.MultiTapeTM.ComputableInOWithOutput D
       Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       TD TD := by
     exact hDdegree.inO
-  have hB : Turing.MultiTapeTM.ComputableInO B
+  have hB : Turing.MultiTapeTM.ComputableInOWithOutput B
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits TD TD := by
     simpa [B, D] using hDO.fst'
-  have hR : Turing.MultiTapeTM.ComputableInO R
+  have hR : Turing.MultiTapeTM.ComputableInOWithOutput R
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits TD TD := by
     simpa [R, D] using hDO.snd'
   let TN : List Bool → ℕ := fun u => TD u + (B u).length
-  have hN : Turing.MultiTapeTM.ComputableInO N
+  have hN : Turing.MultiTapeTM.ComputableInOWithOutput N
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat TN TN := by
     simpa [N, TN, B, Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.bitsToNat.comp hB)
+      (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp hB)
   let TU : List Bool → ℕ := fun u => TN u + N u
-  have hU : Turing.MultiTapeTM.ComputableInO N
+  have hU : Turing.MultiTapeTM.ComputableInOWithOutput N
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encUnary TU TU := by
-    simpa [TU, Function.comp_def] using (Turing.MultiTapeTM.ComputableInO.natToUnary.comp hN)
+    simpa [TU, Function.comp_def] using
+      (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hN)
   let TP : List Bool → ℕ := fun u => TU u + (N u + 1) * 2 ^ N u
-  have hPraw := Turing.MultiTapeTM.ComputableInO.unary_two_pow.comp hU
-  have hP : Turing.MultiTapeTM.ComputableInO H
+  have hPraw := Turing.MultiTapeTM.ComputableInOWithOutput.unary_two_pow.comp hU
+  have hP : Turing.MultiTapeTM.ComputableInOWithOutput H
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encUnary TP TP := by
     refine hPraw.mono_le ?_ ?_
     · intro u
@@ -1248,7 +1249,7 @@ theorem exists_timeBoundedAt_le_of_twoPowParam
     · intro u
       simp [TP, TU]
   let TPair : List Bool → ℕ := fun u => TP u + TD u
-  have hPair : Turing.MultiTapeTM.ComputableInO input
+  have hPair : Turing.MultiTapeTM.ComputableInOWithOutput input
       Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
       TPair TPair := by
@@ -1257,12 +1258,12 @@ theorem exists_timeBoundedAt_le_of_twoPowParam
   let TG : ℕ × List Bool → ℕ := fun z =>
     ((Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits
       z).length + 1) ^ dG
-  have hGO : Turing.MultiTapeTM.ComputableInO G
+  have hGO : Turing.MultiTapeTM.ComputableInOWithOutput G
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits TG TG := hGdegree.inO
   let T : List Bool → ℕ := fun u => TPair u + TG (input u)
   let F : List Bool → List Bool := fun u => G (input u)
-  have hF : Turing.MultiTapeTM.ComputableInO F
+  have hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits T T := by
     simpa [F, T, Function.comp_def] using hGO.comp hPair
   obtain ⟨c₀, hc₀⟩ :=

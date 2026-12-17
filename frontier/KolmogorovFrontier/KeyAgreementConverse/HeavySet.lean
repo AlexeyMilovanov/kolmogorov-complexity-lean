@@ -2745,7 +2745,7 @@ private theorem failProb_ge_disjoint_coin_sum {p : RikParams}
     have hbase : ((2 : ENNReal)⁻¹) ≤ 1 := by norm_num
     have hpow : ((2 : ENNReal)⁻¹) ^ (p.costLen n + ℓ) ≤
         ((2 : ENNReal)⁻¹) ^ (a + b) :=
-      pow_le_pow_right_of_le_one' hbase hexp
+      pow_le_pow_right_of_le_one hbase hexp
     have hweights : (∑ rA ∈ A, uA rA) * (∑ rB ∈ B, uB rB) =
         ((2 : ENNReal)⁻¹) ^ (a + b) := by
       rw [hprobA, hprobB, ← pow_add]

@@ -133,9 +133,9 @@ theorem Selector.computableInPolyTimeWithOracle_keyedRun (S : Selector g) (E : K
       (encProd (encProd (encProd encSuccinct3CNF encNat)
         (encProd encUnary (encList encBits))) encBits) := by
     exact ((ComputableInPolyTime.fst _ _).prod (hbound.prod hkeys)).prod hdrop
-  have hprogram : IsOraclePPTOn (encProd (encProd encSuccinct3CNF encNat) encBits) encBool
-      (fun z => OracleComp.interpret ProbOracleComp.query (S.program (prepare z))) :=
-    S.program_polyTime.preprocess hprepare
+  have hprogram : IsOraclePolyTimeOn (encProd (encProd encSuccinct3CNF encNat) encBits) encBool
+      (fun z => S.program (prepare z)) :=
+    (S.program_polyTime.preprocess hprepare).isOraclePolyTimeOn
   refine ⟨fun z => S.program (prepare z), hprogram, fun z => ?_⟩
   rfl
 

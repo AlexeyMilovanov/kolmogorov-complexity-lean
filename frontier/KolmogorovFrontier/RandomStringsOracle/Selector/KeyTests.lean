@@ -294,7 +294,7 @@ private theorem two_pow_mul_pow_le_of_div_le_one_sub_inv (N s m a : ℕ) (hN : 2
   have hbase : ((a : ℝ≥0∞) / 2 ^ m) ^ N ≤ 1 / (2 : ℝ≥0∞) := by
     calc
       ((a : ℝ≥0∞) / 2 ^ m) ^ N ≤ (1 - (N : ℝ≥0∞)⁻¹) ^ N :=
-        pow_le_pow_left' hprob N
+        pow_le_pow_left hprob N
       _ ≤ 1 / (2 : ℝ≥0∞) := by
         simpa [one_div] using ENNReal.one_sub_inv_pow_le_inv_two (by omega : N ≠ 0)
   have hfull : ((a : ℝ≥0∞) / 2 ^ m) ^ (N * (s + 1)) ≤
@@ -302,7 +302,7 @@ private theorem two_pow_mul_pow_le_of_div_le_one_sub_inv (N s m a : ℕ) (hN : 2
     calc
       ((a : ℝ≥0∞) / 2 ^ m) ^ (N * (s + 1)) =
           (((a : ℝ≥0∞) / 2 ^ m) ^ N) ^ (s + 1) := by rw [← pow_mul]
-      _ ≤ (1 / (2 : ℝ≥0∞)) ^ (s + 1) := pow_le_pow_left' hbase (s + 1)
+      _ ≤ (1 / (2 : ℝ≥0∞)) ^ (s + 1) := pow_le_pow_left hbase (s + 1)
       _ = 1 / (2 : ℝ≥0∞) ^ (s + 1) := by simp [one_div, ENNReal.inv_pow]
   have hfrac : (a ^ (N * (s + 1)) : ℝ≥0∞) / (2 ^ m : ℝ≥0∞) ^ (N * (s + 1)) ≤
       1 / (2 ^ (s + 1) : ℝ≥0∞) := by

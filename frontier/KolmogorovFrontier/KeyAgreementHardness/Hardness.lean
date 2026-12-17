@@ -655,7 +655,7 @@ theorem not_anonKESecure_of_frequently_glAdvantage
     exact isPPT_shadowKeyGuesser hP m C_N hm p_amp hV
   have hNeg : Cslib.Crypto.Negligible
       (fun κ => Cslib.Crypto.Game.succProbability (P.toKeyExchange.anonKEGame A κ)) := by
-    exact hsec A hA
+    exact hsec.2 A hA
   have hpoly : Cslib.PolynomiallyBounded
       (fun κ => 2 * shadowGuessPoly m C_N D₃ κ) := by
     exact (Cslib.PolynomiallyBounded.const 2).mul
@@ -2723,7 +2723,7 @@ private theorem amplified_error_le_shadow_advantage
   have hκD : sp.κ ^ D₃ ≤ n := by
     calc
       sp.κ ^ D₃ ≤ sp.κ ^ m :=
-        pow_le_pow_right' hκpos (by omega)
+        pow_le_pow_right hκpos (by omega)
       _ ≤ n := hκm
   have hsum := hbnd sp.κ
   have hA : P.coinsA sp.κ ≤ n + D₃ := by omega
@@ -2756,7 +2756,7 @@ private theorem amplified_error_le_shadow_advantage
   have h2304 : 2304 ≤ 2 ^ n := by
     calc
       2304 ≤ 2 ^ 12 := by norm_num
-      _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn12
+      _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn12
   have hpowNat : 2304 * n ^ 2 ≤ 2 ^ (3 * n) := by
     calc
       2304 * n ^ 2 ≤ 2 ^ n * 2 ^ (2 * n) := Nat.mul_le_mul h2304 hsquare

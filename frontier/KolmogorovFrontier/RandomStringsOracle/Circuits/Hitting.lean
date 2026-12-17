@@ -448,7 +448,8 @@ private theorem
       opIndex (decodeOp o) = o ∧
         signature.Arity (decodeOp o) = arityOfOpIndex o := by
     intro o ho
-    interval_cases o <;>
+    have ho' : o = 0 ∨ o = 1 ∨ o = 2 ∨ o = 3 ∨ o = 4 := by omega
+    rcases ho' with rfl | rfl | rfl | rfl | rfl <;>
       simp [decodeOp, opIndex, arityOfOpIndex]
   have hcheck' := hcheck
   simp only [boundedCircuitCodeCheck,

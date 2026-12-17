@@ -639,7 +639,7 @@ private theorem exists_dist_universalK_le_of_le_complexity
   have hweightb : ((2 : ℝ≥0∞) ^ (3 * q + 7 + c₁))⁻¹ ≤
       ((2 : ℝ≥0∞) ^ U.complexity (b n))⁻¹ := by
     apply ENNReal.inv_le_inv.mpr
-    exact pow_le_pow_right' (a := (2 : ℝ≥0∞)) (by norm_num) hkbound
+    exact pow_le_pow_right (a := (2 : ℝ≥0∞)) (by norm_num) hkbound
   let d := 3 * q + 7 + c₁
   let a := (2 : ℝ≥0∞) ^ c₂
   have ha0 : a ≠ 0 := by
@@ -706,7 +706,7 @@ private theorem exists_dist_universalK_le_of_le_complexity
       omega
     have hK : 4 * q ≤ U.complexity (xStar n) := h4q.trans (hcomplexity n)
     apply ENNReal.inv_le_inv.mpr
-    exact pow_le_pow_right' (a := (2 : ℝ≥0∞)) (by norm_num) hK
+    exact pow_le_pow_right (a := (2 : ℝ≥0∞)) (by norm_num) hK
   have hratio : ((2 : ℝ≥0∞) ^ U.complexity (xStar n))⁻¹ / Z ≤ T := by
     apply ENNReal.div_le_of_le_mul
     calc

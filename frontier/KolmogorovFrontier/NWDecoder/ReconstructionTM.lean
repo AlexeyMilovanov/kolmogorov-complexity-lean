@@ -1737,7 +1737,7 @@ private theorem computableInO_decoderHeader :
         (fun wa => decodedSize wa.1 + wa.1.length + wa.2.length) T ∧
       Turing.MultiTapeTM.PolyBounded
         (fun wa => decodedSize wa.1 + wa.1.length + wa.2.length) S ∧
-      Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_header
+      Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_header
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         exists_computableInO_nwDecoderFn_encHeaderInput T S := by
   let dropFrame : List Bool → List Bool := fun w => (readNat w).2
@@ -1756,7 +1756,7 @@ private theorem computableInO_decoderHeader :
   let field₇ : List Bool → ℕ := fun w => readField (tail₆ w)
   have hBitsToNat : Turing.MultiTapeTM.ComputableInPolyTime Turing.MultiTapeTM.ofBits
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat :=
-    Turing.MultiTapeTM.ComputableInO.bitsToNat.computableInPolyTime
+    Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.computableInPolyTime
       Turing.MultiTapeTM.PolyBounded.self Turing.MultiTapeTM.PolyBounded.self
   have hRead : Turing.MultiTapeTM.ComputableInPolyTime readNat Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encNat Turing.MultiTapeTM.encBits) := by
@@ -1883,7 +1883,7 @@ private theorem computableInO_decoderBodySplit :
         (fun u => (exists_computableInO_nwDecoderFn_encHeaderInput u).length) T ∧
       Turing.MultiTapeTM.PolyBounded
         (fun u => (exists_computableInO_nwDecoderFn_encHeaderInput u).length) S ∧
-      Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_splitBody
+      Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_splitBody
         exists_computableInO_nwDecoderFn_encHeaderInput
         exists_computableInO_nwDecoderFn_encParsed T S := by
   let body : exists_computableInO_nwDecoderFn_HeaderInput → List Bool :=
@@ -2086,7 +2086,7 @@ private theorem computableInO_decoderParse :
         (fun wa => decodedSize wa.1 + wa.1.length + wa.2.length) T ∧
       Turing.MultiTapeTM.PolyBounded
         (fun wa => decodedSize wa.1 + wa.1.length + wa.2.length) S ∧
-      Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_parse
+      Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_parse
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         exists_computableInO_nwDecoderFn_encParsed T S ∧
       Turing.MultiTapeTM.PolyBounded
@@ -2114,7 +2114,7 @@ private theorem computableInO_decoderParse :
   have hfull := hsplit.comp hheader
   have hT := hT₁.add hT₂
   have hS := hS₁.add hS₂
-  have hparse : Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_parse
+  have hparse : Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_parse
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       exists_computableInO_nwDecoderFn_encParsed
       (fun wa => T₁ wa + T₂ (exists_computableInO_nwDecoderFn_header wa))
@@ -2134,27 +2134,28 @@ private theorem computableInO_decoderExpand :
     ∃ T S,
       Turing.MultiTapeTM.PolyBounded exists_computableInO_nwDecoderFn_parsedSize T ∧
       Turing.MultiTapeTM.PolyBounded exists_computableInO_nwDecoderFn_parsedSize S ∧
-      Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_expand
+      Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_expand
         exists_computableInO_nwDecoderFn_encParsed encCoreIn T S := by
-  have h0 : Turing.MultiTapeTM.ComputableInO
+  have h0 : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : exists_computableInO_nwDecoderFn_Parsed => p)
       exists_computableInO_nwDecoderFn_encParsed exists_computableInO_nwDecoderFn_encParsed
       (fun p => (exists_computableInO_nwDecoderFn_encParsed p).length)
       (fun p => (exists_computableInO_nwDecoderFn_encParsed p).length) :=
-    Turing.MultiTapeTM.ComputableInO.of_eq (fun _ => rfl)
-  have hn1 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp h0.fst'.fst'
-  have hn2 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp h0.fst'.snd'.fst'
-  have hn3 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp h0.fst'.snd'.snd'.fst'
-  have hn4 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp h0.fst'.snd'.snd'.snd'.fst'
-  have hn5 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp
+    Turing.MultiTapeTM.ComputableInOWithOutput.of_eq (fun _ => rfl)
+  have hn1 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp h0.fst'.fst'
+  have hn2 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp h0.fst'.snd'.fst'
+  have hn3 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp h0.fst'.snd'.snd'.fst'
+  have hn4 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp
+    h0.fst'.snd'.snd'.snd'.fst'
+  have hn5 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp
     h0.fst'.snd'.snd'.snd'.snd'.fst'
-  have hn6 := (Turing.MultiTapeTM.ComputableInO.natToUnary).comp
+  have hn6 := (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary).comp
     h0.fst'.snd'.snd'.snd'.snd'.snd'.fst'
-  have hpow := (Turing.MultiTapeTM.ComputableInO.unary_two_pow).comp hn3
+  have hpow := (Turing.MultiTapeTM.ComputableInOWithOutput.unary_two_pow).comp hn3
   have hfull := (hn4.prod (hn2.prod (hn3.prod (hn1.prod (hn5.prod (hn6.prod hpow)))))).prod
     h0.snd'
   refine ⟨_, _, ?_, ?_,
-    (hfull : Turing.MultiTapeTM.ComputableInO exists_computableInO_nwDecoderFn_expand
+    (hfull : Turing.MultiTapeTM.ComputableInOWithOutput exists_computableInO_nwDecoderFn_expand
       exists_computableInO_nwDecoderFn_encParsed encCoreIn _ _)⟩
   all_goals
     apply Turing.MultiTapeTM.PolyBounded.of_forall_le 40 2
@@ -2175,7 +2176,7 @@ private theorem computableInO_decoderExpand :
 /-- The decoder runs in time and space polynomial in the decoded size and the input lengths. -/
 theorem exists_computableInO_nwDecoderFn :
     ∃ pT₀ : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO nwDecoderFn
+      Turing.MultiTapeTM.ComputableInOWithOutput nwDecoderFn
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         Turing.MultiTapeTM.encBits
         (fun wa => pT₀.eval (decodedSize wa.1 + wa.1.length + wa.2.length))
@@ -2567,7 +2568,7 @@ theorem exists_condTimeBoundedAt_le_of_avoid :
 private theorem timeBoundedAt_le_of_decoder
     {F : List Bool → List Bool} {sz : List Bool → ℕ}
     (pT₀ pB : Polynomial ℕ)
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
       (fun w => pT₀.eval (sz w + w.length))
       (fun w => pT₀.eval (sz w + w.length))) :
@@ -2619,20 +2620,20 @@ theorem exists_timeBoundedAt_le_of_dens :
   obtain ⟨c₀, pB, hShort⟩ := exists_nwProgram_of_advantage
   let F : List Bool → List Bool := fun w => nwDecoderFn (w, [])
   let pT₁ : Polynomial ℕ := pT₀ + Polynomial.C 2 * Polynomial.X
-  have hPair : Turing.MultiTapeTM.ComputableInO
+  have hPair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun w : List Bool => (w, [])) Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       (fun w => w.length + w.length) (fun w => w.length + w.length) :=
-    Turing.MultiTapeTM.ComputableInO.prod Turing.MultiTapeTM.ComputableInO.id'
-      (Turing.MultiTapeTM.ComputableInO.const [])
-  have hComp : Turing.MultiTapeTM.ComputableInO F
+    Turing.MultiTapeTM.ComputableInOWithOutput.prod Turing.MultiTapeTM.ComputableInOWithOutput.id'
+      (Turing.MultiTapeTM.ComputableInOWithOutput.const [])
+  have hComp : Turing.MultiTapeTM.ComputableInOWithOutput F
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
       (fun w => w.length + w.length +
         pT₀.eval (decodedSize w + w.length))
       (fun w => w.length + w.length +
         pT₀.eval (decodedSize w + w.length)) := by
     simpa [F, Function.comp_def] using hDecoder.comp hPair
-  have hF : Turing.MultiTapeTM.ComputableInO F
+  have hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
       (fun w => pT₁.eval (decodedSize w + w.length))
       (fun w => pT₁.eval (decodedSize w + w.length)) := by
@@ -2688,7 +2689,7 @@ theorem exists_condProbTimeBoundedAt_le_of_dens :
   let T : List Bool × (List Bool × List Bool) → ℕ := fun z =>
     z.1.length + (z.1.length + z.2.1.length) +
       pDec.eval (decodedSize z.1 + z.1.length + z.2.1.length)
-  have hProj : Turing.MultiTapeTM.ComputableInO
+  have hProj : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : List Bool × (List Bool × List Bool) => (z.1, z.2.1))
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits))
@@ -2696,11 +2697,11 @@ theorem exists_condProbTimeBoundedAt_le_of_dens :
       (fun z => z.1.length + (z.1.length + z.2.1.length))
       (fun z => z.1.length + (z.1.length + z.2.1.length)) := by
     simpa only [Turing.MultiTapeTM.encBits_apply] using
-      (Turing.MultiTapeTM.ComputableInO.fstAfterFrame Turing.MultiTapeTM.encBits
+      (Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)).prod
-        (Turing.MultiTapeTM.ComputableInO.sndAfterTwoFrames Turing.MultiTapeTM.encBits
+        (Turing.MultiTapeTM.ComputableInOWithOutput.sndAfterTwoFrames Turing.MultiTapeTM.encBits
           Turing.MultiTapeTM.encBits)
-  have hMachine : Turing.MultiTapeTM.ComputableInO G
+  have hMachine : Turing.MultiTapeTM.ComputableInOWithOutput G
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits))
       Turing.MultiTapeTM.encBits T T := by

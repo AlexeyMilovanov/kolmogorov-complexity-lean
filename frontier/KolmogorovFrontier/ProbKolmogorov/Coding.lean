@@ -345,40 +345,44 @@ theorem exists_computableInO_polySamplerDecode
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits) :
     ∃ (q₀ : Polynomial ℕ) (S_sp : List Bool × List Bool → ℕ),
-      Turing.MultiTapeTM.ComputableInO (polySamplerDecode rLen S)
+      Turing.MultiTapeTM.ComputableInOWithOutput (polySamplerDecode rLen S)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         Turing.MultiTapeTM.encBits
         (fun inp => q₀.eval (decodeBitsNat (Cslib.Encoding.undelimit inp.1) + inp.1.length))
         S_sp := by
   let n : List Bool → ℕ := fun w => decodeBitsNat (Cslib.Encoding.undelimit w)
   let sz : List Bool → ℕ := fun w => n w + w.length
-  have hN0 : Turing.MultiTapeTM.ComputableInO
+  have hN0 : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun w : List Bool => Cslib.Encoding.undelimit w)
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
       (fun w => w.length) (fun w => w.length) :=
-    Turing.MultiTapeTM.ComputableInO.undelimit'
-      (Turing.MultiTapeTM.ComputableInO.id' (encMid := Turing.MultiTapeTM.encBits))
-  have hN1 : Turing.MultiTapeTM.ComputableInO (fun w : List Bool => Turing.MultiTapeTM.ofBits
-      (Cslib.Encoding.undelimit w)) Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat
+    Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+      (Turing.MultiTapeTM.ComputableInOWithOutput.id' (encMid := Turing.MultiTapeTM.encBits))
+  have hN1 :
+      Turing.MultiTapeTM.ComputableInOWithOutput
+        (fun w : List Bool => Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit w))
+        Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat
       (fun w => w.length + (Cslib.Encoding.undelimit w).length)
       (fun w => w.length + (Cslib.Encoding.undelimit w).length) := by
     simpa only [Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.bitsToNat.comp hN0)
-  have hN2 : Turing.MultiTapeTM.ComputableInO (fun w : List Bool => Turing.MultiTapeTM.ofBits
-      (Cslib.Encoding.undelimit w)) Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encUnary
+      (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp hN0)
+  have hN2 :
+      Turing.MultiTapeTM.ComputableInOWithOutput
+        (fun w : List Bool => Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit w))
+        Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encUnary
       (fun w => w.length + (Cslib.Encoding.undelimit w).length +
         Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit w))
       (fun w => w.length + (Cslib.Encoding.undelimit w).length +
         Turing.MultiTapeTM.ofBits (Cslib.Encoding.undelimit w)) := by
     simpa only [Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.natToUnary.comp hN1)
-  have hN3 : Turing.MultiTapeTM.ComputableInO n Turing.MultiTapeTM.encBits
+      (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hN1)
+  have hN3 : Turing.MultiTapeTM.ComputableInOWithOutput n Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary
       (fun w => w.length + (Cslib.Encoding.undelimit w).length + n w)
       (fun w => w.length + (Cslib.Encoding.undelimit w).length + n w) := by
     convert hN2 using 1
     all_goals simp [n, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits]
-  have hN : Turing.MultiTapeTM.ComputableInO n Turing.MultiTapeTM.encBits
+  have hN : Turing.MultiTapeTM.ComputableInOWithOutput n Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary sz sz := by
     apply hN3.mono 2 <;> intro w <;> simp [sz] <;>
       have hu := Turing.MultiTapeTM.length_undelimit_le w <;> omega
@@ -409,7 +413,7 @@ theorem exists_computableInO_polySamplerDecode
     Turing.MultiTapeTM.PolyBounded.comp hsG hNenc
   let tK : List Bool → ℕ := fun w => sz w + tG (n w)
   let sK : List Bool → ℕ := fun w => sz w + sG (n w)
-  have hK : Turing.MultiTapeTM.ComputableInO
+  have hK : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun w : List Bool => g (n w)) Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary tK sK := by
     simpa only [Function.comp_def, tK, sK, g] using hG.comp hN
@@ -423,18 +427,18 @@ theorem exists_computableInO_polySamplerDecode
   let encA := Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
   let inpSz : (List Bool × List Bool) → ℕ := fun inp => n inp.1 + inp.1.length
-  have hW : Turing.MultiTapeTM.ComputableInO
+  have hW : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × List Bool => inp.1)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits (fun inp => inp.1.length) (fun inp => inp.1.length) :=
-    Turing.MultiTapeTM.ComputableInO.fstAfterFrame _ _
-  have hTake : Turing.MultiTapeTM.ComputableInO (fun inp : List Bool × List Bool =>
+    Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame _ _
+  have hTake : Turing.MultiTapeTM.ComputableInOWithOutput (fun inp : List Bool × List Bool =>
       inp.2.take (g (n inp.1)))
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits
       (fun inp => inp.1.length + tK inp.1) (fun inp => inp.1.length + sK inp.1) := by
-    simpa [g] using (Turing.MultiTapeTM.ComputableInO.takeAfterFrame hK)
-  have hNpair : Turing.MultiTapeTM.ComputableInO
+    simpa [g] using (Turing.MultiTapeTM.ComputableInOWithOutput.takeAfterFrame hK)
+  have hNpair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × List Bool => n inp.1)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encUnary
@@ -442,7 +446,7 @@ theorem exists_computableInO_polySamplerDecode
     simpa only [Function.comp_def] using hN.comp hW
   have hNP := hNpair.prod hTake
   have hA := hW.prod hNP
-  have hAexact : Turing.MultiTapeTM.ComputableInO stageA
+  have hAexact : Turing.MultiTapeTM.ComputableInOWithOutput stageA
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits) encA
       (fun inp => inp.1.length +
         ((inp.1.length + sz inp.1) + (inp.1.length + tK inp.1)))
@@ -529,7 +533,7 @@ theorem exists_computableInO_polySamplerDecode
   have hCompEq : stageB ∘ stageA = polySamplerDecode rLen S := by
     funext inp
     simp [stageA, stageB, polySamplerDecode, n, g]
-  have hComp : Turing.MultiTapeTM.ComputableInO
+  have hComp : Turing.MultiTapeTM.ComputableInOWithOutput
       (polySamplerDecode rLen S)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits tComp sComp := by
@@ -730,7 +734,7 @@ private theorem exists_computableInO_condPolySamplerDecode_preprocess
       Turing.MultiTapeTM.PolyBounded
         (fun inp : List Bool × (List Bool × List Bool) =>
           decodeBitsNat (Cslib.Encoding.undelimit inp.1) + inp.1.length + inp.2.1.length) S₁ ∧
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun inp : List Bool × (List Bool × List Bool) =>
           let n := decodeBitsNat (Cslib.Encoding.undelimit inp.1)
           (inp.1, (inp.2.1, (n, inp.2.2.take (rLen.eval n * (rLen.eval n + 3))))))
@@ -751,24 +755,26 @@ private theorem exists_computableInO_condPolySamplerDecode_preprocess
   let outEnc := Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
     (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits))
-  have hNbin : Turing.MultiTapeTM.ComputableInO
+  have hNbin : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun w : List Bool => nOfW w) Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat
       List.length List.length := by
     simpa [nOfW, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits, Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.bitsToNat.comp_linear
-        (Turing.MultiTapeTM.ComputableInO.undelimit'
-          (Turing.MultiTapeTM.ComputableInO.id'
+      (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp_linear
+        (Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+          (Turing.MultiTapeTM.ComputableInOWithOutput.id'
             (encMid := Turing.MultiTapeTM.encBits))))
-  have hNw : Turing.MultiTapeTM.ComputableInO nOfW Turing.MultiTapeTM.encBits
+  have hNw : Turing.MultiTapeTM.ComputableInOWithOutput nOfW Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary (fun w => w.length + nOfW w) (fun w => w.length + nOfW w) := by
     simpa [nOfW, Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.natToUnary.comp hNbin)
-  have hNpair : Turing.MultiTapeTM.ComputableInO (fun p : List Bool × List Bool => nOfW p.1)
+      (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hNbin)
+  have hNpair :
+      Turing.MultiTapeTM.ComputableInOWithOutput
+        (fun p : List Bool × List Bool => nOfW p.1)
       inpPairEnc Turing.MultiTapeTM.encUnary
       (fun p => p.1.length + (p.1.length + nOfW p.1))
       (fun p => p.1.length + (p.1.length + nOfW p.1)) := by
     simpa [inpPairEnc, nOfW, Nat.add_assoc, Function.comp_def] using
-      hNw.comp (Turing.MultiTapeTM.ComputableInO.fstAfterFrame
+      hNw.comp (Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame
         Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
   have hMpoly : Turing.MultiTapeTM.ComputableInPolyTime
       (fun n : ℕ => rLen.eval n * (rLen.eval n + 3))
@@ -786,7 +792,7 @@ private theorem exists_computableInO_condPolySamplerDecode_preprocess
   let tNpair (p : List Bool × List Bool) := p.1.length + tNw p.1
   let tMpair (p : List Bool × List Bool) := tNpair p + TM (nOfW p.1)
   let sMpair (p : List Bool × List Bool) := tNpair p + SM (nOfW p.1)
-  have hMpair : Turing.MultiTapeTM.ComputableInO
+  have hMpair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => rLen.eval (nOfW p.1) * (rLen.eval (nOfW p.1) + 3))
       inpPairEnc Turing.MultiTapeTM.encUnary tMpair sMpair := by
     simpa [inpPairEnc, tMpair, sMpair, tNpair, tNw, nOfW, Function.comp_def] using
@@ -798,32 +804,32 @@ private theorem exists_computableInO_condPolySamplerDecode_preprocess
     tY inp + tMpair (inp.1, inp.2.1)
   let sPrefix (inp : List Bool × (List Bool × List Bool)) :=
     tY inp + sMpair (inp.1, inp.2.1)
-  have hW : Turing.MultiTapeTM.ComputableInO
+  have hW : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × (List Bool × List Bool) => inp.1) inpEnc
       Turing.MultiTapeTM.encBits tW tW := by
-    simpa [inpEnc, tW] using Turing.MultiTapeTM.ComputableInO.fstAfterFrame
+    simpa [inpEnc, tW] using Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame
       Turing.MultiTapeTM.encBits (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         Turing.MultiTapeTM.encBits)
-  have hY : Turing.MultiTapeTM.ComputableInO
+  have hY : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × (List Bool × List Bool) => inp.2.1) inpEnc
       Turing.MultiTapeTM.encBits tY tY := by
-    simpa [inpEnc, tY] using Turing.MultiTapeTM.ComputableInO.sndAfterTwoFrames
+    simpa [inpEnc, tY] using Turing.MultiTapeTM.ComputableInOWithOutput.sndAfterTwoFrames
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
-  have hNfull : Turing.MultiTapeTM.ComputableInO
+  have hNfull : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × (List Bool × List Bool) => nOfW inp.1) inpEnc
       Turing.MultiTapeTM.encUnary tNfull tNfull := by
     simpa [inpEnc, tNfull, tW, tNw, nOfW, Function.comp_def] using hNw.comp hW
-  have hPrefix : Turing.MultiTapeTM.ComputableInO
+  have hPrefix : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × (List Bool × List Bool) =>
         inp.2.2.take (rLen.eval (nOfW inp.1) * (rLen.eval (nOfW inp.1) + 3)))
       inpEnc Turing.MultiTapeTM.encBits tPrefix sPrefix := by
     simpa [inpEnc, tPrefix, sPrefix, tY, tMpair, sMpair, tNpair, tNw, nOfW] using
-      Turing.MultiTapeTM.ComputableInO.takeAfterTwoFrames hMpair
+      Turing.MultiTapeTM.ComputableInOWithOutput.takeAfterTwoFrames hMpair
   let T₁ (inp : List Bool × (List Bool × List Bool)) :=
     tW inp + (tY inp + (tNfull inp + tPrefix inp))
   let S₁ (inp : List Bool × (List Bool × List Bool)) :=
     tW inp + (tY inp + (tNfull inp + sPrefix inp))
-  have hPrep : Turing.MultiTapeTM.ComputableInO
+  have hPrep : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × (List Bool × List Bool) =>
         (inp.1, (inp.2.1,
           (nOfW inp.1, inp.2.2.take (rLen.eval (nOfW inp.1) * (rLen.eval (nOfW inp.1) + 3))))))
@@ -962,7 +968,7 @@ theorem exists_computableInO_condPolySamplerDecode
         Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits) :
     ∃ (q₀ : Polynomial ℕ) (S_sp : List Bool × (List Bool × List Bool) → ℕ),
-      Turing.MultiTapeTM.ComputableInO (condPolySamplerDecode rLen S)
+      Turing.MultiTapeTM.ComputableInOWithOutput (condPolySamplerDecode rLen S)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits))
         Turing.MultiTapeTM.encBits
@@ -990,7 +996,7 @@ theorem exists_computableInO_condPolySamplerDecode
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits))
   obtain ⟨TA, SA, hTA, hSA, hPrep⟩ :=
     exists_computableInO_condPolySamplerDecode_preprocess rLen
-  have hPrep' : Turing.MultiTapeTM.ComputableInO prep encInput encStage TA SA := by
+  have hPrep' : Turing.MultiTapeTM.ComputableInOWithOutput prep encInput encStage TA SA := by
     simpa [prep, encInput, encStage] using hPrep
   have hPostPT : Turing.MultiTapeTM.ComputableInPolyTime post encStage
       Turing.MultiTapeTM.encBits := by
@@ -1019,7 +1025,7 @@ theorem exists_computableInO_condPolySamplerDecode
   have hqEval (m : ℕ) : q₀.eval m = c * (m + 1) ^ d := by
     simp [q₀]
   have hComp := hPost.comp hPrep'
-  have hDecoder : Turing.MultiTapeTM.ComputableInO
+  have hDecoder : Turing.MultiTapeTM.ComputableInOWithOutput
       (condPolySamplerDecode rLen S) encInput Turing.MultiTapeTM.encBits
       (fun inp => TA inp + TB (prep inp)) (fun inp => SA inp + SB (prep inp)) := by
     have heq (inp : List Bool × (List Bool × List Bool)) :
@@ -1278,11 +1284,11 @@ private theorem computableInO_comp_of_polyTime
     {α β γ : Type} {encA : α ↪ List Bool} {encB : β ↪ List Bool}
     {encC : γ ↪ List Bool} {f : α → β} {g : β → γ} {N : α → ℕ}
     (q : Polynomial ℕ)
-    (hpre : Turing.MultiTapeTM.ComputableInO f encA encB
+    (hpre : Turing.MultiTapeTM.ComputableInOWithOutput f encA encB
       (fun a => q.eval (N a)) (fun a => q.eval (N a)))
     (hpost : Turing.MultiTapeTM.ComputableInPolyTime g encB encC) :
     ∃ r : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO (g ∘ f) encA encC
+      Turing.MultiTapeTM.ComputableInOWithOutput (g ∘ f) encA encC
         (fun a => r.eval (N a)) (fun a => r.eval (N a)) := by
   obtain ⟨T, S, hT, hS, hO⟩ := hpost.exists_computableInO
   obtain ⟨cT, dT, hTle⟩ := hT.exists_le
@@ -1330,7 +1336,7 @@ private theorem computableInO_comp_of_polyTime
 needed by the hash, with bounds independent of the remaining coin length. -/
 private theorem exists_computableInO_genHashStage_preprocess :
     ∃ (q : Polynomial ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun inp : List Bool × List Bool =>
           let n := decodeBitsNat (Cslib.Encoding.undelimit inp.1)
           let L := decodeBitsNat
@@ -1352,18 +1358,18 @@ private theorem exists_computableInO_genHashStage_preprocess :
   let sizeN (w : List Bool) := nD w + w.length
   let sizeL (w : List Bool) := lD w + w.length
   let qLin : Polynomial ℕ := Polynomial.C 2 * (Polynomial.X + 1)
-  have hNraw0 := Turing.MultiTapeTM.ComputableInO.natToUnary.comp
-    (Turing.MultiTapeTM.ComputableInO.bitsToNat.comp
-      (Turing.MultiTapeTM.ComputableInO.undelimit'
-        (Turing.MultiTapeTM.ComputableInO.id' (encMid := Turing.MultiTapeTM.encBits))))
-  have hNraw : Turing.MultiTapeTM.ComputableInO nD Turing.MultiTapeTM.encBits
+  have hNraw0 := Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp
+    (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp
+      (Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+        (Turing.MultiTapeTM.ComputableInOWithOutput.id' (encMid := Turing.MultiTapeTM.encBits))))
+  have hNraw : Turing.MultiTapeTM.ComputableInOWithOutput nD Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary
       (fun w => w.length + (Cslib.Encoding.undelimit w).length + nD w)
       (fun w => w.length + (Cslib.Encoding.undelimit w).length + nD w) := by
     convert hNraw0.of_enc_eq (encC := Turing.MultiTapeTM.encUnary) (g := nD)
       (fun w => by simp [nD, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits]) using 1 <;>
       simp [nD, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits]
-  have hN : Turing.MultiTapeTM.ComputableInO nD Turing.MultiTapeTM.encBits
+  have hN : Turing.MultiTapeTM.ComputableInOWithOutput nD Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary (fun w => qLin.eval (sizeN w))
       (fun w => qLin.eval (sizeN w)) := by
     apply hNraw.mono_le
@@ -1379,12 +1385,12 @@ private theorem exists_computableInO_genHashStage_preprocess :
         qLin.eval (sizeN w)
       simp [qLin, sizeN]
       omega
-  have hLraw0 := Turing.MultiTapeTM.ComputableInO.natToUnary.comp
-    (Turing.MultiTapeTM.ComputableInO.bitsToNat.comp
-      (Turing.MultiTapeTM.ComputableInO.undelimit'
-        (Turing.MultiTapeTM.ComputableInO.dropDelimited'
-          (Turing.MultiTapeTM.ComputableInO.id' (encMid := Turing.MultiTapeTM.encBits)))))
-  have hLraw : Turing.MultiTapeTM.ComputableInO lD Turing.MultiTapeTM.encBits
+  have hLraw0 := Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp
+    (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.comp
+      (Turing.MultiTapeTM.ComputableInOWithOutput.undelimit'
+        (Turing.MultiTapeTM.ComputableInOWithOutput.dropDelimited'
+          (Turing.MultiTapeTM.ComputableInOWithOutput.id' (encMid := Turing.MultiTapeTM.encBits)))))
+  have hLraw : Turing.MultiTapeTM.ComputableInOWithOutput lD Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary
       (fun w => w.length + (Cslib.Encoding.undelimit
         (Cslib.Encoding.dropDelimited w)).length + lD w)
@@ -1393,7 +1399,7 @@ private theorem exists_computableInO_genHashStage_preprocess :
     convert hLraw0.of_enc_eq (encC := Turing.MultiTapeTM.encUnary) (g := lD)
       (fun w => by simp [lD, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits]) using 1 <;>
       simp [lD, decodeBitsNat.eq_def, Turing.MultiTapeTM.ofBits]
-  have hL : Turing.MultiTapeTM.ComputableInO lD Turing.MultiTapeTM.encBits
+  have hL : Turing.MultiTapeTM.ComputableInOWithOutput lD Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encUnary (fun w => qLin.eval (sizeL w))
       (fun w => qLin.eval (sizeL w)) := by
     apply hLraw.mono_le
@@ -1419,15 +1425,15 @@ private theorem exists_computableInO_genHashStage_preprocess :
     have h := Turing.MultiTapeTM.ComputableInPolyTime.unary_eval pM
     simpa [mNat, pM] using h
   obtain ⟨qM, hM⟩ := computableInO_comp_of_polyTime qLin hL hMpoly
-  have hW : Turing.MultiTapeTM.ComputableInO
+  have hW : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun inp : List Bool × List Bool => inp.1)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits (fun inp => inp.1.length) (fun inp => inp.1.length) :=
-    Turing.MultiTapeTM.ComputableInO.fstAfterFrame
+    Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
   have hNpair := hN.comp hW
   have hLpair := hL.comp hW
-  have hPrefix := Turing.MultiTapeTM.ComputableInO.takeAfterFrame hM
+  have hPrefix := Turing.MultiTapeTM.ComputableInOWithOutput.takeAfterFrame hM
   have hRest := hNpair.prod (hLpair.prod hPrefix)
   have hOut := hW.prod hRest
   let qStage : Polynomial ℕ := Polynomial.C 1 + Polynomial.C 4 * Polynomial.X +
@@ -1485,7 +1491,7 @@ private theorem computableInPolyTime_genHashStageCore :
 decoded from `w`, independently of the condition. -/
 theorem exists_computableInO_genHashStage :
     ∃ (q₁ : Polynomial ℕ) (S₁ : List Bool × List Bool → ℕ),
-      Turing.MultiTapeTM.ComputableInO genHashStage
+      Turing.MultiTapeTM.ComputableInOWithOutput genHashStage
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
         (fun inp => q₁.eval (decodeBitsNat (Cslib.Encoding.undelimit inp.1) +
@@ -1528,7 +1534,7 @@ theorem exists_computableInO_genHashStage :
 `pK^t(x) ≤ k + 4 size(T n) + c` for every `t ≥ c (T n + 1)^c`. -/
 theorem exists_probTimeBoundedAt_le_of_coinEvaluator
     {A : ℕ → List Bool → List Bool} {L T : ℕ → ℕ} {TA SA : ℕ × List Bool → ℕ}
-    (hA : Turing.MultiTapeTM.ComputableInO (fun q : ℕ × List Bool => A q.1 q.2)
+    (hA : Turing.MultiTapeTM.ComputableInOWithOutput (fun q : ℕ × List Bool => A q.1 q.2)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits TA SA)
     (hTA : ∀ n (z : List Bool), z.length = L n → TA (n, z) ≤ T n)
@@ -1546,7 +1552,7 @@ theorem exists_probTimeBoundedAt_le_of_coinEvaluator
       decodeBitsNat (Cslib.Encoding.undelimit (Cslib.Encoding.dropDelimited p.1)) + p.1.length) +
       TA (genHashStage p)
   let Scomp : List Bool × List Bool → ℕ := fun p => S₁ p + SA (genHashStage p)
-  have hF : Turing.MultiTapeTM.ComputableInO F
+  have hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits Tcomp Scomp := by
     simpa [F, Tcomp, Scomp, Function.comp_def] using hA.comp hStage

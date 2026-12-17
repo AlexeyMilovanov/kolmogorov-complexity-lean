@@ -107,7 +107,7 @@ private theorem computableInPolyTime_splitProgramSd_decodeSelfDelimiting :
     Turing.MultiTapeTM.ComputableInPolyTime.bitsDropWithInput hR hk
   have hOfBits : Turing.MultiTapeTM.ComputableInPolyTime Turing.MultiTapeTM.ofBits
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat :=
-    Turing.MultiTapeTM.ComputableInO.bitsToNat.computableInPolyTime
+    Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.computableInPolyTime
       Turing.MultiTapeTM.PolyBounded.self Turing.MultiTapeTM.PolyBounded.self
   have hValue : Turing.MultiTapeTM.ComputableInPolyTime value
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat := hOfBits.comp hPrefix
@@ -336,7 +336,7 @@ theorem exists_plain_encProd_interactive_le :
             Turing.MultiTapeTM.ComputableInPolyTime.bitsDropWithInput hR hk
           have hOfBits : Turing.MultiTapeTM.ComputableInPolyTime Turing.MultiTapeTM.ofBits
               Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat :=
-            Turing.MultiTapeTM.ComputableInO.bitsToNat.computableInPolyTime
+            Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.computableInPolyTime
               Turing.MultiTapeTM.PolyBounded.self Turing.MultiTapeTM.PolyBounded.self
           have hValue : Turing.MultiTapeTM.ComputableInPolyTime value
               Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat := hOfBits.comp hPrefix

@@ -109,7 +109,7 @@ theorem computableInPolyTimeWithOracle_all {γ δ : Type} [Inhabited δ] {encIn 
       encBool := by
   obtain ⟨prog, hP, hI⟩ := htest
   have hP : Cslib.Probability.IsOraclePPTOn (Operation := Unit) (encProd encIn encD) encBool
-      (fun z => OracleComp.interpret ProbOracleComp.query (prog z)) := hP
+      (fun z => OracleComp.interpret ProbOracleComp.query (prog z)) := hP.isOraclePPTOn
   let stateEnc := encProd (encList encD) encBool
   let stepW (a : γ) (st : List δ × Bool) : WordQueryComp Unit (List δ × Bool) :=
     if st.1.length = 0 then pure st
@@ -191,7 +191,7 @@ theorem computableInPolyTimeWithOracle_all {γ δ : Type} [Inhabited δ] {encIn 
       OracleComp.interpret ProbOracleComp.query (progAll a)) := by
     simpa only [progAll, OracleComp.interpret_map, OracleComp.interpret_iterate] using
       hiterate.1.map (ComputableInPolyTime.snd (encList encD) encBool)
-  refine ⟨progAll, hcert, ?_⟩
+  refine ⟨progAll, hcert.isOraclePolyTimeOn, ?_⟩
   intro a
   have hstepA (st : List δ × Bool) :
       OracleComp.interpret (m := Id) (languageOracle A) (stepW a st) =

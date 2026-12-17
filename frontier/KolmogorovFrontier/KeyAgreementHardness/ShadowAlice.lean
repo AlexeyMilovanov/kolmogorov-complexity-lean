@@ -124,7 +124,7 @@ parameter in unary. -/
 private theorem initial_parseHeader_computableInO :
     ∃ (qParse : Polynomial ℕ),
       ∃ TParse SParse,
-        Turing.MultiTapeTM.ComputableInO
+        Turing.MultiTapeTM.ComputableInOWithOutput
           parseShadowAliceHeader
           Turing.MultiTapeTM.encBits encShadowAliceHeader
           TParse SParse ∧
@@ -246,32 +246,32 @@ private theorem initial_parseHeader_computableInO :
       (binEncoding (parseBin w)).length)
   let convCost : shadowAliceHeader → ℕ := fun z =>
     ((binEncoding z).length + z.1) + (binEncoding z).length
-  have hFirstBin : Turing.MultiTapeTM.ComputableInO
+  have hFirstBin : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : shadowAliceHeader => z.1)
       binEncoding Turing.MultiTapeTM.encNat
       (fun z => (binEncoding z).length) (fun z => (binEncoding z).length) :=
-    Turing.MultiTapeTM.ComputableInO.fst Turing.MultiTapeTM.encNat tailEncoding
-  have hFirstUnary : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.fst Turing.MultiTapeTM.encNat tailEncoding
+  have hFirstUnary : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : shadowAliceHeader => z.1)
       binEncoding Turing.MultiTapeTM.encUnary
       (fun z => (binEncoding z).length + z.1)
       (fun z => (binEncoding z).length + z.1) :=
-    Turing.MultiTapeTM.ComputableInO.natToUnary.comp hFirstBin
-  have hTail : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hFirstBin
+  have hTail : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : shadowAliceHeader => z.2)
       binEncoding tailEncoding
       (fun z => (binEncoding z).length) (fun z => (binEncoding z).length) :=
-    Turing.MultiTapeTM.ComputableInO.snd Turing.MultiTapeTM.encNat tailEncoding
-  have hConvert : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.snd Turing.MultiTapeTM.encNat tailEncoding
+  have hConvert : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : shadowAliceHeader => z)
       binEncoding encShadowAliceHeader convCost convCost := by
     have hPair := hFirstUnary.prod hTail
     exact hPair.of_enc_eq fun z => by cases z with | mk a b => rfl
-  have hParseBin : Turing.MultiTapeTM.ComputableInO parseBin Turing.MultiTapeTM.encBits
+  have hParseBin : Turing.MultiTapeTM.ComputableInOWithOutput parseBin Turing.MultiTapeTM.encBits
       encShadowAliceHeader TParse SParse := by
     simpa [TParse, SParse, binCost, convCost, Function.comp_def, Nat.add_assoc] using
       hConvert.comp hBinO
-  have hParse : Turing.MultiTapeTM.ComputableInO
+  have hParse : Turing.MultiTapeTM.ComputableInOWithOutput
       parseShadowAliceHeader
       Turing.MultiTapeTM.encBits encShadowAliceHeader
       TParse SParse := by
@@ -370,7 +370,7 @@ private theorem initial_postprocess_computableInPolyTime
       (fun z : shadowAliceHeader =>
         Turing.MultiTapeTM.ofBits z.2.2.1)
       encShadowAliceHeader Cslib.Encoding.encNat := by
-    exact (Turing.MultiTapeTM.ComputableInO.bitsToNat.computableInPolyTime
+    exact (Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.computableInPolyTime
       Turing.MultiTapeTM.PolyBounded.self Turing.MultiTapeTM.PolyBounded.self).comp hAlphaBits
   have hCap : Turing.MultiTapeTM.ComputableInPolyTime
       (fun z : shadowAliceHeader =>
@@ -449,7 +449,7 @@ rescaled parameter, threshold constant, and input length. -/
 theorem computableInO_shadowAlice_initial
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qInit : Polynomial ℕ),
-      ∃ TI SI, Turing.MultiTapeTM.ComputableInO (shadowAliceInit P D_P C_P)
+      ∃ TI SI, Turing.MultiTapeTM.ComputableInOWithOutput (shadowAliceInit P D_P C_P)
         Turing.MultiTapeTM.encBits encShadowState TI SI ∧
         ∀ (m C_N d n : ℕ) (r : List Bool),
           TI (sdNat m ++ sdNat C_N ++ sdNat d ++ sdNat n ++ r) +
@@ -478,7 +478,7 @@ theorem computableInO_shadowAlice_initial
     simp [postprocessShadowAliceHeader,
       parseShadowAliceHeader, shadowAliceInit.eq_1,
       Cslib.Kolmogorov.PartyDesc.toPartyStep]
-  have hInit : Turing.MultiTapeTM.ComputableInO
+  have hInit : Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceInit P D_P C_P) Turing.MultiTapeTM.encBits encShadowState TI SI := by
     have hRecode := hComposed.of_enc_eq (fun w =>
       (congrArg encShadowState (hSame w)).symm)
@@ -2353,7 +2353,7 @@ cost in the charged input measure. -/
 private theorem shadowAliceRawPrepare_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qPrep : Polynomial ℕ),
-      ∃ TPrep SPrep, Turing.MultiTapeTM.ComputableInO
+      ∃ TPrep SPrep, Turing.MultiTapeTM.ComputableInOWithOutput
         (shadowAliceRawPrepare P D_P C_P)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd encShadowState
@@ -2485,7 +2485,7 @@ Its cost is polynomial in the charged input measure plus the encoded prepared-re
 private theorem shadowAliceRawAssemble_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qAssemble : Polynomial ℕ),
-      ∃ TAssemble SAssemble, Turing.MultiTapeTM.ComputableInO
+      ∃ TAssemble SAssemble, Turing.MultiTapeTM.ComputableInOWithOutput
         (shadowAliceRawAssemble P D_P C_P)
         encShadowAliceRawData
         (Turing.MultiTapeTM.encProd encShadowState
@@ -2619,7 +2619,7 @@ computing the parameter `ℓ = (C_N + 3) |n|`). -/
 private theorem shadowAliceActRaw_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qR : Polynomial ℕ),
-      ∃ TR SR, Turing.MultiTapeTM.ComputableInO
+      ∃ TR SR, Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActRaw P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -2644,7 +2644,7 @@ private theorem shadowAliceActRaw_computableInO
     TPrep a + TAssemble (prep a)
   let SR : List Bool × (ShadowState × Option Bool) → ℕ := fun a =>
     SPrep a + SAssemble (prep a)
-  have hComp : Turing.MultiTapeTM.ComputableInO (assemble ∘ prep)
+  have hComp : Turing.MultiTapeTM.ComputableInOWithOutput (assemble ∘ prep)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
           (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))
@@ -2760,7 +2760,7 @@ remainder and activation payload within the charged input measure. -/
 private theorem shadowAliceGlueRowsParse_computableInO
     : ∃ (q : Polynomial ℕ) (T S :
         (List Bool × (ShadowState × Option Bool)) → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAliceGlueRowsParse
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd encShadowState
@@ -2857,31 +2857,31 @@ private theorem shadowAliceGlueRowsParse_computableInO
     binCost inp + convCost (parseBin inp)
   let SParse : (List Bool × (ShadowState × Option Bool)) → ℕ := fun inp =>
     binCost inp + convCost (parseBin inp)
-  have hFirstBin : Turing.MultiTapeTM.ComputableInO
+  have hFirstBin : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : ℕ × (List Bool × (ShadowState × Option Bool)) => z.1)
       encBinary Turing.MultiTapeTM.encNat
       (fun z => (encBinary z).length) (fun z => (encBinary z).length) :=
-    Turing.MultiTapeTM.ComputableInO.fst Turing.MultiTapeTM.encNat encTail
-  have hFirstUnary : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.fst Turing.MultiTapeTM.encNat encTail
+  have hFirstUnary : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : ℕ × (List Bool × (ShadowState × Option Bool)) => z.1)
       encBinary Turing.MultiTapeTM.encUnary
       (fun z => (encBinary z).length + z.1)
       (fun z => (encBinary z).length + z.1) :=
-    Turing.MultiTapeTM.ComputableInO.natToUnary.comp hFirstBin
-  have hTail : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hFirstBin
+  have hTail : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : ℕ × (List Bool × (ShadowState × Option Bool)) => z.2)
       encBinary encTail (fun z => (encBinary z).length) (fun z => (encBinary z).length) :=
-    Turing.MultiTapeTM.ComputableInO.snd Turing.MultiTapeTM.encNat encTail
-  have hConvert : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.snd Turing.MultiTapeTM.encNat encTail
+  have hConvert : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z : ℕ × (List Bool × (ShadowState × Option Bool)) => z)
       encBinary encParsed convCost convCost := by
     have hPair := hFirstUnary.prod hTail
     exact hPair.of_enc_eq fun z => by cases z with | mk a b => rfl
-  have hParseBin : Turing.MultiTapeTM.ComputableInO parseBin encInput encParsed
+  have hParseBin : Turing.MultiTapeTM.ComputableInOWithOutput parseBin encInput encParsed
       TParse SParse := by
     simpa [TParse, SParse, binCost, convCost, Function.comp_def, Nat.add_assoc] using
       hConvert.comp hBinO
-  have hParseCert : Turing.MultiTapeTM.ComputableInO parse encInput encParsed
+  have hParseCert : Turing.MultiTapeTM.ComputableInOWithOutput parse encInput encParsed
       TParse SParse := by
     apply hParseBin.of_enc_eq
     intro inp
@@ -2976,7 +2976,7 @@ private theorem shadowAliceGlueRowsOfParsed_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) :
     ∃ (q : Polynomial ℕ) (T S :
         (ℕ × (List Bool × (ShadowState × Option Bool))) → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (shadowAliceGlueRowsOfParsed P)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encUnary
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
@@ -3075,7 +3075,7 @@ its resource bound is in the same charged measure as the glue theorem. -/
 private theorem shadowAliceGlueRows_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) :
     ∃ (qR : Polynomial ℕ),
-      ∃ TR SR, Turing.MultiTapeTM.ComputableInO
+      ∃ TR SR, Turing.MultiTapeTM.ComputableInOWithOutput
         (shadowAliceGlueRows P)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd encShadowState
@@ -3105,7 +3105,7 @@ private theorem shadowAliceGlueRows_computableInO
     fun inp => TP inp + TRows (parse inp)
   let S : (List Bool × (ShadowState × Option Bool)) → ℕ :=
     fun inp => SP inp + SRows (parse inp)
-  have hComp : Turing.MultiTapeTM.ComputableInO (rowsFromParsed ∘ parse)
+  have hComp : Turing.MultiTapeTM.ComputableInOWithOutput (rowsFromParsed ∘ parse)
       encInput encRows T S := by
     simpa [T, S, Function.comp_def, encInput, encParsed, encRows, parse, rowsFromParsed]
       using hRows.comp hParse
@@ -3116,7 +3116,7 @@ private theorem shadowAliceGlueRows_computableInO
       shadowAliceGlueRowsParse,
       shadowAliceGlueRowsOfParsed,
       shadowAliceGlueRows]
-  have hCert : Turing.MultiTapeTM.ComputableInO
+  have hCert : Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceGlueRows P)
       encInput encRows T S := by
     apply hComp.of_enc_eq
@@ -3295,23 +3295,23 @@ theorem shadowAliceActGlueApply_computableInPolyTime :
 /-- For `shadowAliceActGlue_computableInO`:
 compose a polynomial-time postprocessing with an input computation whose time and space are
 polynomially bounded on the charged family. The encoded intermediate output is charged by the
-input computation's `ComputableInO` certificate. -/
+input computation's `ComputableInOWithOutput` certificate. -/
 theorem computableInO_compose_computableInPolyTime
     {α β γ ι : Type} {encIn : α ↪ List Bool} {encMid : β ↪ List Bool}
     {encOut : γ ↪ List Bool} {f : β → γ} {g : α → β} {T S : α → ℕ}
     (hf : Turing.MultiTapeTM.ComputableInPolyTime f encMid encOut)
-    (hg : Turing.MultiTapeTM.ComputableInO g encIn encMid T S)
+    (hg : Turing.MultiTapeTM.ComputableInOWithOutput g encIn encMid T S)
     (family : ι → α) (μ : ι → ℕ) (p : Polynomial ℕ)
     (hBound : ∀ i, T (family i) + S (family i) ≤ p.eval (μ i)) :
     ∃ (q : Polynomial ℕ) (TF SF : α → ℕ),
-      Turing.MultiTapeTM.ComputableInO (f ∘ g) encIn encOut TF SF ∧
+      Turing.MultiTapeTM.ComputableInOWithOutput (f ∘ g) encIn encOut TF SF ∧
       ∀ i, TF (family i) + SF (family i) ≤ q.eval (μ i) := by
   obtain ⟨d, _, hdeg⟩ := hf.exists_degree
   obtain ⟨c, hlen⟩ := hg.length_le
   let q := p + Polynomial.C 2 * (Polynomial.C (c + 1) * (p + 1)) ^ d
   let TF : α → ℕ := fun a => T a + ((encMid (g a)).length + 1) ^ d
   let SF : α → ℕ := fun a => S a + ((encMid (g a)).length + 1) ^ d
-  have hcomp : Turing.MultiTapeTM.ComputableInO (f ∘ g) encIn encOut TF SF := by
+  have hcomp : Turing.MultiTapeTM.ComputableInOWithOutput (f ∘ g) encIn encOut TF SF := by
     simpa [TF, SF] using hdeg.inO.comp hg
   refine ⟨q, TF, SF, hcomp, ?_⟩
   intro i
@@ -3343,7 +3343,7 @@ length of the raw core output (which contains the key `k`). -/
 private theorem shadowAliceActGlue_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) :
     ∃ (qG : Polynomial ℕ),
-      ∃ TG SG, Turing.MultiTapeTM.ComputableInO
+      ∃ TG SG, Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : (List Bool × (ShadowState × Option Bool)) × (ShadowState × (PartyAct × Bool)) =>
         shadowAliceActGlue P p.1 p.2)
       (Turing.MultiTapeTM.encProd
@@ -3382,17 +3382,18 @@ private theorem shadowAliceActGlue_computableInO
   let Spair := fun p : (List Bool × (ShadowState × Option Bool)) ×
       (ShadowState × (PartyAct × Bool)) =>
     (encInput p).length + SR p.1 + (encInput p).length
-  have hFst : Turing.MultiTapeTM.ComputableInO Prod.fst encInput encActivation
+  have hFst : Turing.MultiTapeTM.ComputableInOWithOutput Prod.fst encInput encActivation
       (fun p => (encInput p).length) (fun p => (encInput p).length) :=
-    Turing.MultiTapeTM.ComputableInO.fst encActivation encOutput
-  have hRowsOnPair : Turing.MultiTapeTM.ComputableInO (fun p => rows p.1)
+    Turing.MultiTapeTM.ComputableInOWithOutput.fst encActivation encOutput
+  have hRowsOnPair : Turing.MultiTapeTM.ComputableInOWithOutput (fun p => rows p.1)
       encInput encRows (fun p => (encInput p).length + TR p.1)
       (fun p => (encInput p).length + SR p.1) := by
     simpa [rows, Function.comp_def] using hRows.comp hFst
-  have hSnd : Turing.MultiTapeTM.ComputableInO Prod.snd encInput encOutput
+  have hSnd : Turing.MultiTapeTM.ComputableInOWithOutput Prod.snd encInput encOutput
       (fun p => (encInput p).length) (fun p => (encInput p).length) :=
-    Turing.MultiTapeTM.ComputableInO.snd encActivation encOutput
-  have hPair : Turing.MultiTapeTM.ComputableInO pairMap encInput encMiddle Tpair Spair := by
+    Turing.MultiTapeTM.ComputableInOWithOutput.snd encActivation encOutput
+  have hPair : Turing.MultiTapeTM.ComputableInOWithOutput pairMap encInput encMiddle
+      Tpair Spair := by
     simpa [pairMap, Tpair, Spair] using hRowsOnPair.prod hSnd
   have hApply :=
     shadowAliceActGlueApply_computableInPolyTime
@@ -3474,7 +3475,7 @@ private theorem shadowAliceActGlue_computableInO
       (fun p => shadowAliceActGlue P p.1 p.2) := by
     funext p
     rfl
-  have hCert : Turing.MultiTapeTM.ComputableInO
+  have hCert : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : (List Bool × (ShadowState × Option Bool)) ×
         (ShadowState × (PartyAct × Bool)) =>
           shadowAliceActGlue P p.1 p.2)
@@ -3529,7 +3530,7 @@ charged measure, returning the final zero padding as a separate, explicitly mark
 private theorem shadowAliceActCore_computableInO
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qCore : Polynomial ℕ),
-      ∃ TC SC, Turing.MultiTapeTM.ComputableInO
+      ∃ TC SC, Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActCore P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -3551,7 +3552,7 @@ private theorem shadowAliceActCore_computableInO
   let encOut := Turing.MultiTapeTM.encProd encShadowState
     (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBool)
   let raw := shadowAliceActRaw P D_P C_P
-  have hPair := (Turing.MultiTapeTM.ComputableInO.id' (encMid := encIn)).prod hR
+  have hPair := (Turing.MultiTapeTM.ComputableInOWithOutput.id' (encMid := encIn)).prod hR
   have hComp := hG.comp hPair
   have hEq : (fun p : (List Bool × (ShadowState × Option Bool)) ×
         (ShadowState × (PartyAct × Bool)) =>
@@ -3753,7 +3754,7 @@ private theorem shadowAliceActPair_computableInO
     {P : Cslib.Crypto.MachineProtocol} (D_P C_P : ℕ)
     (qCore : Polynomial ℕ) (TC SC :
       (List Bool × (ShadowState × Option Bool)) → ℕ)
-    (hCoreComp : Turing.MultiTapeTM.ComputableInO
+    (hCoreComp : Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActCore P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -3767,7 +3768,7 @@ private theorem shadowAliceActPair_computableInO
           qCore.eval (s.κ + C_N + w.length + (encShadowState s).length)) :
     ∃ (qPair : Polynomial ℕ),
       ∃ TPair SPair,
-        Turing.MultiTapeTM.ComputableInO
+        Turing.MultiTapeTM.ComputableInOWithOutput
           (fun z => (z, shadowAliceActCore P D_P C_P z))
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
             (Turing.MultiTapeTM.encProd encShadowState
@@ -3789,10 +3790,10 @@ private theorem shadowAliceActPair_computableInO
   let encOut := Turing.MultiTapeTM.encProd encShadowState
     (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBool)
   let core := shadowAliceActCore P D_P C_P
-  have hPair : Turing.MultiTapeTM.ComputableInO
+  have hPair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z => (z, core z)) encIn (Turing.MultiTapeTM.encProd encIn encOut)
       (fun z => (encIn z).length + TC z) (fun z => (encIn z).length + SC z) := by
-    exact (Turing.MultiTapeTM.ComputableInO.id' (encMid := encIn)).prod hCoreComp
+    exact (Turing.MultiTapeTM.ComputableInOWithOutput.id' (encMid := encIn)).prod hCoreComp
   let qPair : Polynomial ℕ := Polynomial.C 10 * Polynomial.X + Polynomial.C 10 + qCore
   refine ⟨qPair, (fun z => (encIn z).length + TC z),
     (fun z => (encIn z).length + SC z), ?_, ?_⟩
@@ -3875,7 +3876,7 @@ polynomial cost in the complete encoded input size. -/
 private theorem shadowAlicePadParse_computableInO :
     ∃ (k c : ℕ) (T S :
         ShadowAlicePadInput → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAlicePadParse
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
@@ -3983,7 +3984,7 @@ amount from the parsed natural fields with polynomial cost in the complete parse
 private theorem padBinaryAmount_computableInO :
     ∃ (k c : ℕ) (T S :
         ShadowAlicePadParsed → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun p => p.1.1 - (p.1.2.1 + 3) * p.1.1.size + p.1.2.2)
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encNat
@@ -4028,7 +4029,7 @@ only in the halt branch. -/
 private theorem padEmitZeros_computableInO :
     ∃ (k c : ℕ) (T S :
         ShadowAlicePadParsed × ℕ → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun q => match q.1.2.2.1 with
           | .halt _ => if q.1.2.2.2 then List.replicate q.2 false else []
           | _ => [])
@@ -4120,10 +4121,10 @@ private theorem padEmitZeros_computableInO :
     exact Turing.MultiTapeTM.ComputableInPolyTime.ite' hCondition hAmount
       (Turing.MultiTapeTM.ComputableInPolyTime.const 0)
   obtain ⟨TG, SG, hTG, hSG, hGate⟩ := hActive.exists_computableInO
-  have hUnary : Turing.MultiTapeTM.ComputableInO active encInput
+  have hUnary : Turing.MultiTapeTM.ComputableInOWithOutput active encInput
       Turing.MultiTapeTM.encUnary (fun q => TG q + active q) (fun q => SG q + active q) := by
     simpa only [Function.comp_def] using
-      (Turing.MultiTapeTM.ComputableInO.natToUnary.comp hGate)
+      (Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hGate)
   have hZerosDegree : Turing.MultiTapeTM.ComputableInDegree
       (fun n : ℕ => List.replicate n false) Turing.MultiTapeTM.encUnary
       Turing.MultiTapeTM.encBits 1 1 := by
@@ -4135,7 +4136,7 @@ private theorem padEmitZeros_computableInO :
       rw [Turing.MultiTapeTM.Internal.WordMachines.mapT_run]
       simp
     exact Turing.MultiTapeTM.ComputableInDegree.of_transducer τ fun n => (hrun n).symm
-  have hZeros : Turing.MultiTapeTM.ComputableInO
+  have hZeros : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun n : ℕ => List.replicate n false) Turing.MultiTapeTM.encUnary
       Turing.MultiTapeTM.encBits (fun n => (Turing.MultiTapeTM.encUnary n).length)
       (fun n => (Turing.MultiTapeTM.encUnary n).length) := hZerosDegree.inO_one
@@ -4151,7 +4152,7 @@ private theorem padEmitZeros_computableInO :
     cases act <;> cases b <;> simp [active, emit, isHalt]
   let T : Parsed × ℕ → ℕ := fun q => TG q + active q
   let S : Parsed × ℕ → ℕ := fun q => SG q + active q
-  have hMachine : Turing.MultiTapeTM.ComputableInO emit encInput
+  have hMachine : Turing.MultiTapeTM.ComputableInOWithOutput emit encInput
       Turing.MultiTapeTM.encBits T S := by
     refine hComposite.of_enc_eq (g := emit) ?_
     intro q
@@ -4217,7 +4218,7 @@ copy the output state and action beside the computed zero suffix in linear resou
 private theorem padPackageOutput_computableInO :
     ∃ (c : ℕ) (T S :
         ShadowAlicePadParsed × List Bool → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun q => ((q.1.2.1, q.1.2.2.1), q.2))
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd
@@ -4248,28 +4249,32 @@ private theorem padPackageOutput_computableInO :
   let L := fun q :
       ShadowAlicePadParsed × List Bool =>
     (encInput q).length
-  let hParsed : Turing.MultiTapeTM.ComputableInO Prod.fst encInput encParsed L L :=
-    Turing.MultiTapeTM.ComputableInO.fst encParsed Turing.MultiTapeTM.encBits
-  let hRight : Turing.MultiTapeTM.ComputableInO (fun q => q.1.2) encInput encRight L L := by
-    exact (Turing.MultiTapeTM.ComputableInO.snd encNums encRight).comp_linear hParsed
-  let hState : Turing.MultiTapeTM.ComputableInO (fun q => q.1.2.1)
+  let hParsed : Turing.MultiTapeTM.ComputableInOWithOutput Prod.fst encInput encParsed L L :=
+    Turing.MultiTapeTM.ComputableInOWithOutput.fst encParsed Turing.MultiTapeTM.encBits
+  let hRight : Turing.MultiTapeTM.ComputableInOWithOutput (fun q => q.1.2)
+      encInput encRight L L := by
+    exact (Turing.MultiTapeTM.ComputableInOWithOutput.snd encNums encRight).comp_linear hParsed
+  let hState : Turing.MultiTapeTM.ComputableInOWithOutput (fun q => q.1.2.1)
       encInput encShadowState L L := by
-    exact (Turing.MultiTapeTM.ComputableInO.fst encShadowState encActFlag).comp_linear hRight
-  let hActFlag : Turing.MultiTapeTM.ComputableInO (fun q => q.1.2.2)
+    exact
+      (Turing.MultiTapeTM.ComputableInOWithOutput.fst encShadowState encActFlag).comp_linear hRight
+  let hActFlag : Turing.MultiTapeTM.ComputableInOWithOutput (fun q => q.1.2.2)
       encInput encActFlag L L := by
-    exact (Turing.MultiTapeTM.ComputableInO.snd encShadowState encActFlag).comp_linear hRight
-  let hAct : Turing.MultiTapeTM.ComputableInO (fun q => q.1.2.2.1)
+    exact
+      (Turing.MultiTapeTM.ComputableInOWithOutput.snd encShadowState encActFlag).comp_linear hRight
+  let hAct : Turing.MultiTapeTM.ComputableInOWithOutput (fun q => q.1.2.2.1)
       encInput encPartyAct L L := by
-    exact (Turing.MultiTapeTM.ComputableInO.fst encPartyAct
+    exact (Turing.MultiTapeTM.ComputableInOWithOutput.fst encPartyAct
       Turing.MultiTapeTM.encBool).comp_linear hActFlag
-  let hStateAct : Turing.MultiTapeTM.ComputableInO (fun q => (q.1.2.1, q.1.2.2.1))
+  let hStateAct : Turing.MultiTapeTM.ComputableInOWithOutput (fun q => (q.1.2.1, q.1.2.2.1))
       encInput (Turing.MultiTapeTM.encProd encShadowState encPartyAct)
       (fun q => L q + L q) (fun q => L q + L q) := hState.prod hAct
-  let hSuffix : Turing.MultiTapeTM.ComputableInO Prod.snd encInput Turing.MultiTapeTM.encBits L L :=
-    Turing.MultiTapeTM.ComputableInO.snd encParsed Turing.MultiTapeTM.encBits
+  let hSuffix : Turing.MultiTapeTM.ComputableInOWithOutput Prod.snd encInput
+      Turing.MultiTapeTM.encBits L L :=
+    Turing.MultiTapeTM.ComputableInOWithOutput.snd encParsed Turing.MultiTapeTM.encBits
   let T := fun q => (L q + L q) + L q
   let S := fun q => (L q + L q) + L q
-  have hOut : Turing.MultiTapeTM.ComputableInO
+  have hOut : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun q => ((q.1.2.1, q.1.2.2.1), q.2)) encInput encOut T S := by
     simpa [T, S, L, Function.comp_def, encInput, encOut, Nat.add_assoc] using
       hStateAct.prod hSuffix
@@ -4299,7 +4304,7 @@ third field. -/
 private theorem shadowAlicePadMakeSuffix_computableInO :
     ∃ (k c : ℕ) (T S :
         ShadowAlicePadParsed → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAlicePadMakeSuffix
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encNat
@@ -4353,18 +4358,18 @@ private theorem shadowAlicePadMakeSuffix_computableInO :
   let SP := fun p => (encParsed p).length + SE p
   let T := fun p => TP p + T₃ (p, emit (p, amount p))
   let S := fun p => SP p + S₃ (p, emit (p, amount p))
-  let hid := Turing.MultiTapeTM.ComputableInO.of_eq
+  let hid := Turing.MultiTapeTM.ComputableInOWithOutput.of_eq
     (f := id) (encIn := encParsed) (encMid := encParsed) (fun _ => rfl)
-  have hAmountPair : Turing.MultiTapeTM.ComputableInO
+  have hAmountPair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p => (p, amount p)) encParsed encAmount TA SA := by
     simpa [amount, TA, SA] using hid.prod h₁
-  have hEmitComp : Turing.MultiTapeTM.ComputableInO
+  have hEmitComp : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p => emit (p, amount p)) encParsed Turing.MultiTapeTM.encBits TE SE := by
     simpa [Function.comp_def, amount, emit, TA, SA, TE, SE] using h₂.comp hAmountPair
-  have hPayloadPair : Turing.MultiTapeTM.ComputableInO
+  have hPayloadPair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p => (p, emit (p, amount p))) encParsed encPayload TP SP := by
     simpa [amount, emit, TA, SA, TE, SE, TP, SP] using hid.prod hEmitComp
-  have hCompose : Turing.MultiTapeTM.ComputableInO
+  have hCompose : Turing.MultiTapeTM.ComputableInOWithOutput
       (package ∘ (fun p => (p, emit (p, amount p)))) encParsed encSuffix T S := by
     simpa [Function.comp_def, amount, emit, package, TA, SA, TE, SE, TP, SP, T, S,
       Nat.add_assoc] using h₃.comp hPayloadPair
@@ -4373,7 +4378,7 @@ private theorem shadowAlicePadMakeSuffix_computableInO :
     intro p
     rcases p with ⟨⟨n, ⟨C_N, d⟩⟩, ⟨sOut, ⟨act, shouldPad⟩⟩⟩
     cases act <;> rfl
-  have hMachine : Turing.MultiTapeTM.ComputableInO
+  have hMachine : Turing.MultiTapeTM.ComputableInOWithOutput
       shadowAlicePadMakeSuffix
       encParsed encSuffix T S :=
     hCompose.of_enc_eq (fun p => (congrArg encSuffix (hEq p)).symm)
@@ -4527,7 +4532,7 @@ and space in the encoded input. -/
 private theorem shadowAlicePadAppendSuffix_computableInO :
     ∃ (c : ℕ) (T S :
         ShadowAlicePadWithSuffix → ℕ),
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAlicePadAppendSuffix
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd encShadowState encPartyAct)
@@ -4554,34 +4559,36 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
     | .stuck => .stuck
   let toRaw : PartyAct × List Bool → List Bool × List Bool :=
     fun p => (encPartyAct p.1, p.2)
-  have hfst : Turing.MultiTapeTM.ComputableInO Prod.fst rawEnc Turing.MultiTapeTM.encBits
+  have hfst : Turing.MultiTapeTM.ComputableInOWithOutput Prod.fst rawEnc Turing.MultiTapeTM.encBits
       rawLen rawLen := by
     simpa [rawEnc, rawLen] using
-      Turing.MultiTapeTM.ComputableInO.fst Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
-  have hsnd : Turing.MultiTapeTM.ComputableInO Prod.snd rawEnc Turing.MultiTapeTM.encBits
+      Turing.MultiTapeTM.ComputableInOWithOutput.fst Turing.MultiTapeTM.encBits
+        Turing.MultiTapeTM.encBits
+  have hsnd : Turing.MultiTapeTM.ComputableInOWithOutput Prod.snd rawEnc Turing.MultiTapeTM.encBits
       rawLen rawLen := by
     simpa [rawEnc, rawLen] using
-      Turing.MultiTapeTM.ComputableInO.snd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
-  have hheadF : Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput.snd Turing.MultiTapeTM.encBits
+        Turing.MultiTapeTM.encBits
+  have hheadF : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun w : List Bool => w.headD false) Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encBool (fun w => w.length) (fun w => w.length) :=
     Turing.MultiTapeTM.Internal.DecoderWords.bool_degree.inO_one
-  have htail : Turing.MultiTapeTM.ComputableInO List.tail Turing.MultiTapeTM.encBits
+  have htail : Turing.MultiTapeTM.ComputableInOWithOutput List.tail Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encBits (fun w => w.length) (fun w => w.length) :=
     Turing.MultiTapeTM.Internal.DecoderWords.tail_degree.inO_one
-  have hfirst : Turing.MultiTapeTM.ComputableInO
+  have hfirst : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => p.1.headD false) rawEnc
       Turing.MultiTapeTM.encBool rawLen rawLen := by
     simpa [rawEnc, rawLen, Function.comp_def] using hheadF.comp_linear hfst
-  have htailCode : Turing.MultiTapeTM.ComputableInO
+  have htailCode : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => p.1.tail) rawEnc Turing.MultiTapeTM.encBits
       rawLen rawLen := by
     simpa [rawEnc, rawLen, Function.comp_def] using htail.comp_linear hfst
-  have hsecond : Turing.MultiTapeTM.ComputableInO
+  have hsecond : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => p.1.tail.headD false) rawEnc
       Turing.MultiTapeTM.encBool rawLen rawLen := by
     simpa [rawEnc, rawLen, Function.comp_def] using hheadF.comp_linear htailCode
-  have hdrop : Turing.MultiTapeTM.ComputableInO
+  have hdrop : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => p.1.drop 2) rawEnc Turing.MultiTapeTM.encBits
       rawLen rawLen := by
     have h := htail.comp_linear htailCode
@@ -4590,33 +4597,34 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
         intro p
         rcases p with ⟨w, s⟩
         cases w <;> simp [List.drop])
-  have hjoined : Turing.MultiTapeTM.ComputableInO
+  have hjoined : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => p.1.drop 2 ++ p.2) rawEnc
       Turing.MultiTapeTM.encBits (fun p => rawLen p + rawLen p)
       (fun p => rawLen p + rawLen p) :=
     hdrop.append hsnd (fun _ => rfl)
-  have hprefix : Turing.MultiTapeTM.ComputableInO
+  have hprefix : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun _ : List Bool × List Bool => ([false, true] : List Bool))
       rawEnc Turing.MultiTapeTM.encBits rawLen rawLen :=
-    Turing.MultiTapeTM.ComputableInO.const [false, true]
-  have hprepend : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.const [false, true]
+  have hprepend : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : List Bool × List Bool => [false, true] ++ (p.1.drop 2 ++ p.2))
       rawEnc Turing.MultiTapeTM.encBits
       (fun p => rawLen p + (rawLen p + rawLen p))
       (fun p => rawLen p + (rawLen p + rawLen p)) :=
     hprefix.append hjoined (fun _ => rfl)
-  have hinner := Turing.MultiTapeTM.ComputableInO.ite hsecond hprepend hfst
-  have hall := Turing.MultiTapeTM.ComputableInO.ite hfirst hfst hinner
+  have hinner := Turing.MultiTapeTM.ComputableInOWithOutput.ite hsecond hprepend hfst
+  have hall := Turing.MultiTapeTM.ComputableInOWithOutput.ite hfirst hfst hinner
   have hRaw0 := hall.of_enc_eq (encC := Turing.MultiTapeTM.encBits)
     (g := rawAppendSuffix) (by intro p; rfl)
-  have hRaw : Turing.MultiTapeTM.ComputableInO rawAppendSuffix rawEnc Turing.MultiTapeTM.encBits
+  have hRaw : Turing.MultiTapeTM.ComputableInOWithOutput rawAppendSuffix rawEnc
+      Turing.MultiTapeTM.encBits
       (fun p => 5 * rawLen p) (fun p => 5 * rawLen p) := by
     apply hRaw0.mono_le
     · intro p
       split_ifs <;> omega
     · intro p
       split_ifs <;> omega
-  have hRawPull : Turing.MultiTapeTM.ComputableInO (rawAppendSuffix ∘ toRaw)
+  have hRawPull : Turing.MultiTapeTM.ComputableInOWithOutput (rawAppendSuffix ∘ toRaw)
       (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits)
       Turing.MultiTapeTM.encBits
       (fun p => 5 *
@@ -4635,7 +4643,7 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
     rcases p with ⟨act, suff⟩
     cases act <;> simp [appendAct, rawAppendSuffix, toRaw, encPartyAct, encPartyActFun,
       List.drop])
-  have hAction : Turing.MultiTapeTM.ComputableInO appendAct
+  have hAction : Turing.MultiTapeTM.ComputableInOWithOutput appendAct
       (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits) encPartyAct
       (fun p => 5 *
         (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits p).length)
@@ -4643,27 +4651,29 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
         (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits p).length) := by
     simpa [toRaw, Function.comp_def, Turing.MultiTapeTM.encProd_apply,
       Turing.MultiTapeTM.encBits_apply] using hAction0
-  have hFirstPair : Turing.MultiTapeTM.ComputableInO Prod.fst encInput
+  have hFirstPair : Turing.MultiTapeTM.ComputableInOWithOutput Prod.fst encInput
       (Turing.MultiTapeTM.encProd encShadowState encPartyAct) L L := by
     simpa [encInput, L] using
-      Turing.MultiTapeTM.ComputableInO.fst
+      Turing.MultiTapeTM.ComputableInOWithOutput.fst
         (Turing.MultiTapeTM.encProd encShadowState encPartyAct) Turing.MultiTapeTM.encBits
-  have hState : Turing.MultiTapeTM.ComputableInO
+  have hState : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : ShadowAlicePadWithSuffix =>
         p.1.1) encInput encShadowState L L := by
     simpa [Function.comp_def, encInput, L] using
-      (Turing.MultiTapeTM.ComputableInO.fst encShadowState encPartyAct).comp_linear hFirstPair
-  have hAct : Turing.MultiTapeTM.ComputableInO
+      (Turing.MultiTapeTM.ComputableInOWithOutput.fst encShadowState encPartyAct).comp_linear
+        hFirstPair
+  have hAct : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : ShadowAlicePadWithSuffix =>
         p.1.2) encInput encPartyAct L L := by
     simpa [Function.comp_def, encInput, L] using
-      (Turing.MultiTapeTM.ComputableInO.snd encShadowState encPartyAct).comp_linear hFirstPair
-  have hSuffix : Turing.MultiTapeTM.ComputableInO Prod.snd encInput
+      (Turing.MultiTapeTM.ComputableInOWithOutput.snd encShadowState encPartyAct).comp_linear
+        hFirstPair
+  have hSuffix : Turing.MultiTapeTM.ComputableInOWithOutput Prod.snd encInput
       Turing.MultiTapeTM.encBits L L := by
     simpa [encInput, L] using
-      Turing.MultiTapeTM.ComputableInO.snd
+      Turing.MultiTapeTM.ComputableInOWithOutput.snd
         (Turing.MultiTapeTM.encProd encShadowState encPartyAct) Turing.MultiTapeTM.encBits
-  have hActPair : Turing.MultiTapeTM.ComputableInO
+  have hActPair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : ShadowAlicePadWithSuffix =>
         (p.1.2, p.2)) encInput
       (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits)
@@ -4672,7 +4682,7 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
   let cost := fun p => L p + ((L p + L p) +
     5 * (Turing.MultiTapeTM.encProd encPartyAct Turing.MultiTapeTM.encBits
       (p.1.2, p.2)).length)
-  have hTotal : Turing.MultiTapeTM.ComputableInO
+  have hTotal : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : ShadowAlicePadWithSuffix =>
         (p.1.1, appendAct (p.1.2, p.2))) encInput
       (Turing.MultiTapeTM.encProd encShadowState encPartyAct) cost cost := by
@@ -4683,7 +4693,7 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
     simp only [L, encInput, Turing.MultiTapeTM.length_encProd,
       Turing.MultiTapeTM.encBits_apply]
     omega
-  have hMachine : Turing.MultiTapeTM.ComputableInO
+  have hMachine : Turing.MultiTapeTM.ComputableInOWithOutput
       shadowAlicePadAppendSuffix
       encInput (Turing.MultiTapeTM.encProd encShadowState encPartyAct) cost cost :=
     hTotal.of_enc_eq (encC := Turing.MultiTapeTM.encProd encShadowState encPartyAct)
@@ -4697,7 +4707,7 @@ private theorem shadowAlicePadAppendSuffix_computableInO :
   omega
 private theorem shadowAliceActPad_computableInO :
     ∃ (qPad : Polynomial ℕ),
-      ∃ TF SF, Turing.MultiTapeTM.ComputableInO
+      ∃ TF SF, Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAliceActPad
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
@@ -4748,7 +4758,7 @@ private theorem shadowAliceActPad_computableInO :
   let encOut := Turing.MultiTapeTM.encProd encShadowState encPartyAct
   let T := fun z => T₁ z + T₂ (parse z) + T₃ (makeSuffix (parse z))
   let S := fun z => S₁ z + S₂ (parse z) + S₃ (makeSuffix (parse z))
-  have hCompose : Turing.MultiTapeTM.ComputableInO
+  have hCompose : Turing.MultiTapeTM.ComputableInOWithOutput
       (appendSuffix ∘ makeSuffix ∘ parse) encInput encOut T S := by
     simpa [Function.comp_def, T, S, parse, makeSuffix, appendSuffix, Nat.add_assoc] using
       h₃.comp (h₂.comp h₁)
@@ -4762,7 +4772,7 @@ private theorem shadowAliceActPad_computableInO :
         shadowAlicePadMakeSuffix,
         shadowAlicePadAppendSuffix,
         shadowAliceActPad]
-  have hMachine : Turing.MultiTapeTM.ComputableInO
+  have hMachine : Turing.MultiTapeTM.ComputableInOWithOutput
       shadowAliceActPad encInput encOut T S :=
     hCompose.of_enc_eq (fun z => (congrArg encOut (hEq z)).symm)
   obtain ⟨cL, hL⟩ := h₁.length_le
@@ -4917,7 +4927,7 @@ private theorem length_encPadInput_le
     {P : Cslib.Crypto.MachineProtocol} (D_P C_P : ℕ)
     (qCore : Polynomial ℕ) (TC SC :
       (List Bool × (ShadowState × Option Bool)) → ℕ)
-    (hCore : Turing.MultiTapeTM.ComputableInO
+    (hCore : Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActCore P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -4996,7 +5006,7 @@ private theorem shadowAliceActPad_computableInO_charged
     {P : Cslib.Crypto.MachineProtocol} (D_P C_P : ℕ)
     (qCore : Polynomial ℕ) (TC SC :
       (List Bool × (ShadowState × Option Bool)) → ℕ)
-    (hCore : Turing.MultiTapeTM.ComputableInO
+    (hCore : Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActCore P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -5009,7 +5019,7 @@ private theorem shadowAliceActPad_computableInO_charged
         TC (w, (s, ev)) + SC (w, (s, ev)) ≤
           qCore.eval (s.κ + C_N + w.length + (encShadowState s).length)) :
     ∃ (qPad : Polynomial ℕ),
-      ∃ TF SF, Turing.MultiTapeTM.ComputableInO
+      ∃ TF SF, Turing.MultiTapeTM.ComputableInOWithOutput
         shadowAliceActPad
         (Turing.MultiTapeTM.encProd
           (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
@@ -5072,7 +5082,7 @@ output length in the halting case. -/
 private theorem shadowAlicePaddedCore_computableInO_charged
     {P : Cslib.Crypto.MachineProtocol} (D_P C_P : ℕ)
     (hCore : ∃ (qCore : Polynomial ℕ),
-      ∃ TC SC, Turing.MultiTapeTM.ComputableInO
+      ∃ TC SC, Turing.MultiTapeTM.ComputableInOWithOutput
       (shadowAliceActCore P D_P C_P)
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -5084,7 +5094,7 @@ private theorem shadowAlicePaddedCore_computableInO_charged
         TC (w, (s, ev)) + SC (w, (s, ev)) ≤
           qCore.eval (s.κ + C_N + w.length + (encShadowState s).length)) :
     ∃ (qAct : Polynomial ℕ),
-      ∃ TF SF, Turing.MultiTapeTM.ComputableInO
+      ∃ TF SF, Turing.MultiTapeTM.ComputableInOWithOutput
         (fun z => shadowAliceActPad
           (z, shadowAliceActCore P D_P C_P z))
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
@@ -5110,7 +5120,7 @@ private theorem shadowAlicePaddedCore_computableInO_charged
   let core := shadowAliceActCore P D_P C_P
   let pad := shadowAliceActPad
   let pair := fun z => (z, core z)
-  have hCompose : Turing.MultiTapeTM.ComputableInO
+  have hCompose : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun z => pad (z, core z))
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encShadowState
@@ -5154,7 +5164,7 @@ charging the one potentially long zero-padding output only when its action is `h
 private theorem shadowAliceStep_computableInO_charged
     {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly) (D_P C_P : ℕ) :
     ∃ (qAct : Polynomial ℕ),
-      ∃ TF SF, Turing.MultiTapeTM.ComputableInO (shadowAliceStep P D_P C_P)
+      ∃ TF SF, Turing.MultiTapeTM.ComputableInOWithOutput (shadowAliceStep P D_P C_P)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd encShadowState
             (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))
@@ -5189,7 +5199,7 @@ private theorem shadowAliceStep_computableInO_charged
 theorem computableInO_shadowAlice {P : Cslib.Crypto.MachineProtocol} (hP : P.IsPoly)
     (D_P C_P : ℕ) :
     ∃ (qStep : Polynomial ℕ),
-      (∃ TI SI, Turing.MultiTapeTM.ComputableInO (shadowAliceInit P D_P C_P)
+      (∃ TI SI, Turing.MultiTapeTM.ComputableInOWithOutput (shadowAliceInit P D_P C_P)
         Turing.MultiTapeTM.encBits encShadowState TI SI ∧
         ∀ (m C_N d n : ℕ) (r : List Bool),
           TI (sdNat m ++ sdNat C_N ++ sdNat d ++ sdNat n ++ r) +
@@ -5197,7 +5207,7 @@ theorem computableInO_shadowAlice {P : Cslib.Crypto.MachineProtocol} (hP : P.IsP
             qStep.eval (rescale m n + C_N +
               (sdNat m ++ sdNat C_N ++ sdNat d ++ sdNat n ++ r).length)) ∧
       (∀ w s ev, (shadowAliceStep P D_P C_P (w, (s, ev))).2 ≠ .stuck) ∧
-      (∃ TF SF, Turing.MultiTapeTM.ComputableInO (shadowAliceStep P D_P C_P)
+      (∃ TF SF, Turing.MultiTapeTM.ComputableInOWithOutput (shadowAliceStep P D_P C_P)
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
           (Turing.MultiTapeTM.encProd encShadowState
             (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))

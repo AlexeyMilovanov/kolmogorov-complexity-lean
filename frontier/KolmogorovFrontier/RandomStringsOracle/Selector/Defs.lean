@@ -8,6 +8,7 @@ module
 -- upstream: candidate
 
 public import CslibFrontier.Computability.Complexity.Classes.Oracle
+public import CslibFrontier.Computability.Complexity.Classes.Oracle.Deterministic
 public import Mathlib.Computability.Partrec
 public import KolmogorovFrontier.RandomStringsOracle.Succinct.LexMax
 

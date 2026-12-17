@@ -1976,18 +1976,18 @@ private theorem coeff_coeff_bivOfWords_term {s : ℕ} (hs : s ≠ 0) (ms : List 
         fieldOfBits (basis hs) (cw.getD μ []) else 0 := by
   rw [Polynomial.coeff_monomial_apply]
   by_cases hb : (ms.getD μ (0, 0)).2 = b
-  · rw [ite_eq_left hb, Polynomial.coeff_monomial_apply]
+  · rw [ite_eq_left hb.symm, Polynomial.coeff_monomial_apply]
     by_cases ha : (ms.getD μ (0, 0)).1 = a
     · have hp : ms.getD μ (0, 0) = (a, b) := Prod.ext ha hb
-      rw [ite_eq_left ha, ite_eq_left hp]
+      rw [ite_eq_left ha.symm, ite_eq_left hp]
     · have hp : ms.getD μ (0, 0) ≠ (a, b) := by
         intro hp
         exact ha (congrArg Prod.fst hp)
-      rw [ite_eq_right ha, ite_eq_right hp]
+      rw [ite_eq_right (Ne.symm ha), ite_eq_right hp]
   · have hp : ms.getD μ (0, 0) ≠ (a, b) := by
       intro hp
       exact hb (congrArg Prod.snd hp)
-    rw [ite_eq_right hb, Polynomial.coeff_zero, ite_eq_right hp]
+    rw [ite_eq_right (Ne.symm hb), Polynomial.coeff_zero, ite_eq_right hp]
 
 private theorem coeff_coeff_bivOfWords_expansion {s : ℕ} (hs : s ≠ 0) {ms : List (ℕ × ℕ)}
     (cw : List (List Bool)) (a b : ℕ) :
@@ -2093,7 +2093,7 @@ private theorem mulVec_interpRows_eq_zero_iff_repr_mul {s : ℕ} (hs : s ≠ 0)
       ∑ t : Fin s, (basis hs).repr c t * (basis hs).repr (basis hs t * m) r := by
   conv_lhs => rw [← (basis hs).sum_repr c]
   rw [Finset.sum_mul, map_sum]
-  simp [Finsupp.finsetSum_apply]
+  simp
 
 private theorem mulVec_interpRows_eq_zero_iff_evalEval {s : ℕ} (hs : s ≠ 0)
     (ms : List (ℕ × ℕ)) (cw : List (List Bool)) (x y : Cslib.BinaryField s) :
@@ -2173,7 +2173,7 @@ private theorem mulVec_interpRows_eq_zero_iff_row {s : ℕ} (hs : s ≠ 0) (ms :
   simp only [Equiv.trans_apply, finCongr_apply,
     mulVec_interpRows_eq_zero_iff_entry hs ms pairs j r,
     mulVec_interpRows_eq_zero_iff_vec hs ms v]
-  rw [mulVec_interpRows_eq_zero_iff_evalEval, map_sum, Finsupp.finsetSum_apply,
+  rw [mulVec_interpRows_eq_zero_iff_evalEval, map_sum, sum_apply,
     Finset.sum_range]
   refine Finset.sum_congr rfl fun μ _ => ?_
   have hm : ms.getD μ (0, 0) = ms[μ] := List.getD_eq_getElem _ _ μ.isLt

@@ -596,7 +596,7 @@ open scoped NNReal ENNReal
 private theorem witnessCore_seedLen_computableInO {imgLen : ℕ → ℕ}
     (himgLen : ComputableInPolyTime imgLen encUnary encUnary) :
     ∃ e : ℕ, 1 ≤ e ∧
-      ComputableInO (fun H : WitnessHeader => roCoreSeedLen imgLen H.d H.γ_core H.k)
+      ComputableInOWithOutput (fun H : WitnessHeader => roCoreSeedLen imgLen H.d H.γ_core H.k)
         eWitnessHeader encUnary (fun H => (H.hsize imgLen) ^ e)
         (fun H => (H.hsize imgLen) ^ e) := by
   let B : WitnessHeader → ℕ := fun H => H.hsize imgLen
@@ -608,12 +608,12 @@ private theorem witnessCore_seedLen_computableInO {imgLen : ℕ → ℕ}
   have hkLe (H : WitnessHeader) : H.k ≤ B H := by
     simp only [B, WitnessHeader.hsize]
     omega
-  have hKHeader : ComputableInO WitnessHeader.k eWitnessHeader encUnary
+  have hKHeader : ComputableInOWithOutput WitnessHeader.k eWitnessHeader encUnary
       (fun H => (eWitnessHeader H).length + H.k) fun H => (eWitnessHeader H).length + H.k := by
-    exact ComputableInO.natToUnary.comp eWitnessHeader_k_inO
+    exact ComputableInOWithOutput.natToUnary.comp eWitnessHeader_k_inO
   have hTriple0 := eWitnessHeader_d_inO.prod
     (eWitnessHeader_γ_core_inO.prod hKHeader)
-  have hTriple : ComputableInO (fun H : WitnessHeader => (H.d, (H.γ_core, H.k)))
+  have hTriple : ComputableInOWithOutput (fun H : WitnessHeader => (H.d, (H.γ_core, H.k)))
       eWitnessHeader (encProd encUnary (encProd encUnary encUnary)) B B := by
     refine hTriple0.mono 4 ?_ ?_
     · intro H
@@ -641,7 +641,7 @@ private theorem witnessCore_seedLen_computableInO {imgLen : ℕ → ℕ}
   obtain ⟨cSeedS, dSeedS, hSeedSbound⟩ := hSeedSpacePoly.exists_le
   let e : ℕ := max dSeedT dSeedS + 1
   have he : 1 ≤ e := by dsimp [e]; omega
-  have hSeedO' : ComputableInO
+  have hSeedO' : ComputableInOWithOutput
       (fun H : WitnessHeader => roCoreSeedLen imgLen H.d H.γ_core H.k)
       eWitnessHeader encUnary (fun H => B H ^ e) fun H => B H ^ e := by
     refine hSeedO0.mono (max (cSeedT * 2 ^ dSeedT) (cSeedS * 2 ^ dSeedS)) ?_ ?_
@@ -680,15 +680,15 @@ private theorem witnessCore_seedLen_computableInO {imgLen : ℕ → ℕ}
 /-- A unary header field with a header-budget bound lifts to framed witness inputs. -/
 private theorem computableInO_fst_of_header_bound {imgLen : ℕ → ℕ} {e : ℕ}
     (he : 1 ≤ e) {f : WitnessHeader → ℕ}
-    (hf : ComputableInO f eWitnessHeader encUnary
+    (hf : ComputableInOWithOutput f eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen) :
-    ComputableInO (fun p : WitnessHeader × List Bool => f p.1)
+    ComputableInOWithOutput (fun p : WitnessHeader × List Bool => f p.1)
       (encProd eWitnessHeader encBits) encUnary
       (fun p => (p.1.hsize imgLen) ^ e) fun p => (p.1.hsize imgLen) ^ e := by
-  have hFrame : ComputableInO (fun p : WitnessHeader × List Bool => p.1)
+  have hFrame : ComputableInOWithOutput (fun p : WitnessHeader × List Bool => p.1)
       (encProd eWitnessHeader encBits) eWitnessHeader
       (fun p => (eWitnessHeader p.1).length) fun p => (eWitnessHeader p.1).length :=
-    ComputableInO.fstAfterFrame eWitnessHeader encBits
+    ComputableInOWithOutput.fstAfterFrame eWitnessHeader encBits
   have h0 := hf.comp hFrame
   refine h0.mono 2 ?_ ?_ <;> intro p
   · have hpos := WitnessHeader.one_le_hsize imgLen p.1
@@ -717,16 +717,16 @@ private theorem computableInO_fst_of_header_bound {imgLen : ℕ → ℕ} {e : �
 /-- The core arguments and truncation count are computable from a framed header and seed. -/
 private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
     (he : 1 ≤ e)
-    (hL : ComputableInO (fun H : WitnessHeader => roCoreSeedLen imgLen H.d H.γ_core H.k)
+    (hL : ComputableInOWithOutput (fun H : WitnessHeader => roCoreSeedLen imgLen H.d H.γ_core H.k)
       eWitnessHeader encUnary (fun H => (H.hsize imgLen) ^ e)
       (fun H => (H.hsize imgLen) ^ e)) :
-    ComputableInO
+    ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool =>
         (CoreArgs.mk p.1.d p.1.γ_core p.1.γ p.1.k p.1.ℓ
           (p.2.take (roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k)), p.1.c))
       (encProd eWitnessHeader encBits) (encProd eCoreArgs encUnary)
       (fun p => (p.1.hsize imgLen) ^ e) (fun p => (p.1.hsize imgLen) ^ e) := by
-  have hDHeader : ComputableInO WitnessHeader.d eWitnessHeader encUnary
+  have hDHeader : ComputableInOWithOutput WitnessHeader.d eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine eWitnessHeader_d_inO.mono 1 ?_ ?_
     · intro H
@@ -739,7 +739,7 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
         simp only [WitnessHeader.hsize]
         omega
       omega
-  have hγCoreHeader : ComputableInO WitnessHeader.γ_core eWitnessHeader encUnary
+  have hγCoreHeader : ComputableInOWithOutput WitnessHeader.γ_core eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine eWitnessHeader_γ_core_inO.mono 1 ?_ ?_
     · intro H
@@ -752,7 +752,7 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
         simp only [WitnessHeader.hsize]
         omega
       omega
-  have hγHeader : ComputableInO WitnessHeader.γ eWitnessHeader encUnary
+  have hγHeader : ComputableInOWithOutput WitnessHeader.γ eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine eWitnessHeader_γ_inO.mono 1 ?_ ?_
     · intro H
@@ -765,8 +765,8 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
         simp only [WitnessHeader.hsize]
         omega
       omega
-  have hK0 := ComputableInO.natToUnary.comp eWitnessHeader_k_inO
-  have hKHeader : ComputableInO WitnessHeader.k eWitnessHeader encUnary
+  have hK0 := ComputableInOWithOutput.natToUnary.comp eWitnessHeader_k_inO
+  have hKHeader : ComputableInOWithOutput WitnessHeader.k eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine hK0.mono 2 ?_ ?_ <;> intro H
     · have hlen : (eWitnessHeader H).length ≤ H.hsize imgLen := by
@@ -783,8 +783,8 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
         simp only [WitnessHeader.hsize]
         omega
       omega
-  have hℓ0 := ComputableInO.natToUnary.comp eWitnessHeader_ℓ_inO
-  have hℓHeader : ComputableInO WitnessHeader.ℓ eWitnessHeader encUnary
+  have hℓ0 := ComputableInOWithOutput.natToUnary.comp eWitnessHeader_ℓ_inO
+  have hℓHeader : ComputableInOWithOutput WitnessHeader.ℓ eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine hℓ0.mono 2 ?_ ?_ <;> intro H
     · have hlen : (eWitnessHeader H).length ≤ H.hsize imgLen := by
@@ -801,7 +801,7 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
         simp only [WitnessHeader.hsize]
         omega
       omega
-  have hCHeader : ComputableInO WitnessHeader.c eWitnessHeader encUnary
+  have hCHeader : ComputableInOWithOutput WitnessHeader.c eWitnessHeader encUnary
       (fun H => H.hsize imgLen) fun H => H.hsize imgLen := by
     refine eWitnessHeader_c_inO.mono 1 ?_ ?_
     · intro H
@@ -820,8 +820,8 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
   have hK := computableInO_fst_of_header_bound he hKHeader
   have hℓ := computableInO_fst_of_header_bound he hℓHeader
   have hC := computableInO_fst_of_header_bound he hCHeader
-  have hTake0 := ComputableInO.takeAfterFrame hL
-  have hTake : ComputableInO
+  have hTake0 := ComputableInOWithOutput.takeAfterFrame hL
+  have hTake : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool =>
         p.2.take (roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k))
       (encProd eWitnessHeader encBits) encBits
@@ -857,14 +857,14 @@ private theorem witnessCoreArgs_computableInO {imgLen : ℕ → ℕ} {e : ℕ}
 private theorem witnessCore_computableInO_postprocess {g : List Bool → List Bool}
     {imgLen : ℕ → ℕ} (hg : ComputableInPolyTime g encBits encBits)
     (himgLen : ComputableInPolyTime imgLen encUnary encUnary) {e : ℕ}
-    (hInput : ComputableInO
+    (hInput : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool =>
         (CoreArgs.mk p.1.d p.1.γ_core p.1.γ p.1.k p.1.ℓ
           (p.2.take (roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k)), p.1.c))
       (encProd eWitnessHeader encBits) (encProd eCoreArgs encUnary)
       (fun p => (p.1.hsize imgLen) ^ e) (fun p => (p.1.hsize imgLen) ^ e)) :
     ∃ d : ℕ, 1 ≤ d ∧
-      ComputableInO
+      ComputableInOWithOutput
         (fun p : WitnessHeader × List Bool => witnessCore g imgLen p.1 p.2)
         (encProd eWitnessHeader encBits) encBits
         (fun p => (p.1.hsize imgLen) ^ d) (fun p => (p.1.hsize imgLen) ^ d) := by
@@ -910,9 +910,11 @@ private theorem witnessCore_computableInO_postprocess {g : List Bool → List Bo
   have hCoreRaw := hPostO.comp hInput
   let d : ℕ := max dCoreT dCoreS + 1
   have hd : 1 ≤ d := by dsimp [d]; omega
-  have hCoreWidened : ComputableInO (fun p : WitnessHeader × List Bool => post (inputFunc p))
-      (encProd eWitnessHeader encBits) encBits
-      (fun p => (p.1.hsize imgLen) ^ d) fun p => (p.1.hsize imgLen) ^ d := by
+  have hCoreWidened :
+      ComputableInOWithOutput
+        (fun p : WitnessHeader × List Bool => post (inputFunc p))
+        (encProd eWitnessHeader encBits) encBits
+        (fun p => (p.1.hsize imgLen) ^ d) fun p => (p.1.hsize imgLen) ^ d := by
     refine hCoreRaw.mono (max (cCoreT * 2 ^ dCoreT) (cCoreS * 2 ^ dCoreS)) ?_ ?_
     · intro p
       have hpow : (p.1.hsize imgLen) ^ dCoreT ≤ (p.1.hsize imgLen) ^ d := by
@@ -955,7 +957,7 @@ private theorem witnessCore_computableInO_postprocess {g : List Bool → List Bo
     funext p
     rcases p with ⟨H, z⟩
     simp [post, inputFunc, witnessCore]
-  have hCore : ComputableInO
+  have hCore : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool => witnessCore g imgLen p.1 p.2)
       (encProd eWitnessHeader encBits) encBits
       (fun p => (p.1.hsize imgLen) ^ d) fun p => (p.1.hsize imgLen) ^ d := by
@@ -968,11 +970,11 @@ theorem exists_computableInO_witnessCore {g : List Bool → List Bool} {imgLen :
     (hg : ComputableInPolyTime g encBits encBits)
     (himgLen : ComputableInPolyTime imgLen encUnary encUnary) :
     ∃ e : ℕ, 1 ≤ e ∧
-      ComputableInO
+      ComputableInOWithOutput
         (fun p : WitnessHeader × List Bool => roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k)
         (encProd eWitnessHeader encBits) encUnary
         (fun p => (p.1.hsize imgLen) ^ e) (fun p => (p.1.hsize imgLen) ^ e) ∧
-      ComputableInO
+      ComputableInOWithOutput
         (fun p : WitnessHeader × List Bool => witnessCore g imgLen p.1 p.2)
         (encProd eWitnessHeader encBits) encBits
         (fun p => (p.1.hsize imgLen) ^ e) (fun p => (p.1.hsize imgLen) ^ e) := by
@@ -983,12 +985,12 @@ theorem exists_computableInO_witnessCore {g : List Bool → List Bool} {imgLen :
     witnessCore_computableInO_postprocess hg himgLen hArgs
   let e : ℕ := max eSeed eCore
   have he : 1 ≤ e := by dsimp [e]; omega
-  have hFrame : ComputableInO (fun p : WitnessHeader × List Bool => p.1)
+  have hFrame : ComputableInOWithOutput (fun p : WitnessHeader × List Bool => p.1)
       (encProd eWitnessHeader encBits) eWitnessHeader
       (fun p => (eWitnessHeader p.1).length) fun p => (eWitnessHeader p.1).length :=
-    ComputableInO.fstAfterFrame eWitnessHeader encBits
+    ComputableInOWithOutput.fstAfterFrame eWitnessHeader encBits
   have hSeedPair0 := hSeed.comp hFrame
-  have hSeedPair : ComputableInO
+  have hSeedPair : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool => roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k)
       (encProd eWitnessHeader encBits) encUnary
       (fun p => (p.1.hsize imgLen) ^ eSeed) fun p => (p.1.hsize imgLen) ^ eSeed := by
@@ -1021,7 +1023,7 @@ theorem exists_computableInO_witnessCore {g : List Bool → List Bool} {imgLen :
       omega
   have heSeedLe : eSeed ≤ e := by dsimp [e]; omega
   have heCoreLe : eCore ≤ e := by dsimp [e]; omega
-  have hSeedFinal : ComputableInO
+  have hSeedFinal : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool => roCoreSeedLen imgLen p.1.d p.1.γ_core p.1.k)
       (encProd eWitnessHeader encBits) encUnary
       (fun p => (p.1.hsize imgLen) ^ e) fun p => (p.1.hsize imgLen) ^ e := by
@@ -1032,7 +1034,7 @@ theorem exists_computableInO_witnessCore {g : List Bool → List Bool} {imgLen :
     · simpa only [one_mul] using
         (Nat.pow_le_pow_right (by have := WitnessHeader.one_le_hsize imgLen p.1; omega)
           heSeedLe).trans (Nat.le_add_right _ _)
-  have hCoreFinal : ComputableInO
+  have hCoreFinal : ComputableInOWithOutput
       (fun p : WitnessHeader × List Bool => witnessCore g imgLen p.1 p.2)
       (encProd eWitnessHeader encBits) encBits
       (fun p => (p.1.hsize imgLen) ^ e) fun p => (p.1.hsize imgLen) ^ e := by
@@ -1272,10 +1274,10 @@ theorem exists_computableInTimeAndSpace_witnessOut {g : List Bool → List Bool}
   let coreWord : WitnessHeader × List Bool → List Bool := fun p =>
     witnessCore g imgLen p.1 p.2
   let headerSize : WitnessHeader × List Bool → ℕ := fun p => p.1.hsize imgLen
-  have hseed : ComputableInO seedLen (encProd eWitnessHeader encBits) encUnary
+  have hseed : ComputableInOWithOutput seedLen (encProd eWitnessHeader encBits) encUnary
       (fun p => (headerSize p) ^ e) (fun p => (headerSize p) ^ e) := by
     simpa [seedLen, headerSize] using hL_inO
-  have hcore : ComputableInO coreWord (encProd eWitnessHeader encBits) encBits
+  have hcore : ComputableInOWithOutput coreWord (encProd eWitnessHeader encBits) encBits
       (fun p => (headerSize p) ^ e) (fun p => (headerSize p) ^ e) := by
     simpa [coreWord, headerSize] using hCore_inO
   obtain ⟨c₁, ⟨k₁, State₁, hfinite₁, tm₁, htm₁⟩, hlen₁⟩ :=

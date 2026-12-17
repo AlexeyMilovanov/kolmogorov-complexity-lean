@@ -10,6 +10,7 @@ module
 public import KolmogorovFrontier.RandomStringsOracle.Selector.DecodedSoundness
 public import KolmogorovFrontier.RandomStringsOracle.Selector.FirstDifference
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Sum
+public import CslibFrontier.Computability.Probabilistic.Oracle.Composition
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Sum
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary

@@ -506,7 +506,8 @@ theorem BPPWithOracle_randomStrings_subset_PWithOracle (hU : IsOptimalPrefix U)
     (by intro a s; simpa only [N, κ, M] using hgenSem a s)
   have hdecider : ComputableInPolyTimeWithOracle (randomStrings U)
       (seedDecider V gen seed) enc encBool :=
-    computableInPolyTimeWithOracle_seedDecider ⟨program, hprogram, hV⟩ hgen hseed hseedBudget
+    computableInPolyTimeWithOracle_seedDecider
+      ⟨program, hprogram.isOraclePolyTimeOn, hV⟩ hgen hseed hseedBudget
   exact mem_PWithOracle_of_eventually_correct hdecider heventual.choose heventual.choose_spec
 
 /-- **A3, first part.** For every optimal prefix-free description method `U`:

@@ -14505,7 +14505,7 @@ theorem midpoint_payload_mem
   have hden_bound : G^st.depth ≤ 2^e := by
     calc
       G^st.depth ≤ (2^(Nat.log2 G + 1))^st.depth :=
-        pow_le_pow_left' (Nat.lt_log2_self.le) _
+        pow_le_pow_left (Nat.lt_log2_self.le) _
       _ = 2^e := by rw [← pow_mul]; simp only [e, Nat.mul_comm]
   have hcand : 2*G^st.depth ≤ st.width*2^(e+1) := by
     have hpow : 2*G^st.depth ≤ 2^(e+1) := by
@@ -14560,7 +14560,7 @@ theorem payloadLength_le
   have hden_bound : G^st.depth ≤ 2^e := by
     calc
       G^st.depth ≤ (2^(Nat.log2 G + 1))^st.depth :=
-        pow_le_pow_left' (Nat.lt_log2_self.le) _
+        pow_le_pow_left (Nat.lt_log2_self.le) _
       _ = 2^e := by rw [← pow_mul]; simp only [e, Nat.mul_comm]
   have hcand : 2*G^st.depth ≤ st.width*2^(e+1) := by
     have hpow : 2*G^st.depth ≤ 2^(e+1) := by

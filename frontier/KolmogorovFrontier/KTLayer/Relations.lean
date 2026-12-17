@@ -654,7 +654,7 @@ theorem printer_eq_of_raGood {p x : List Bool} {t : ℕ} (h : RAGood ∅ [] p x 
 /-- The printer loop has a time and space certificate polynomial in its input length and
 stopping index. -/
 private theorem exists_computableInO_printerLoop :
-    ∃ _c d : ℕ, ComputableInO
+    ∃ _c d : ℕ, ComputableInOWithOutput
       (fun a : List Bool × ℕ =>
         printerFin (printerStep^[printerStop a] (printerInit a)))
       (encProd encBits encUnary) encBits
@@ -718,11 +718,11 @@ private theorem exists_computableInO_printerLoop :
       Nat.pow_le_pow_right (hNpos a) (by omega)
     exact (Nat.mul_le_mul_left c₀ hpow).trans
       (Nat.mul_le_mul_left c₀ (Nat.le_add_right _ _))
-  have hBigO : ComputableInBigO
+  have hBigO : ComputableInO
       (fun a : List Bool × ℕ => printerFin (printerStep^[r a] (printerInit a)))
       (encProd encBits encUnary) encBits
       (fun a => (r a + 1) * N a ^ d₀) (fun a => N a ^ (d₀ + 1)) :=
-    ComputableInBigO.of_bounds hraw htime hspace
+    ComputableInO.of_bounds hraw htime hspace
   have houtput :
       (fun a : List Bool × ℕ =>
         (encBits (printerFin (printerStep^[r a] (printerInit a)))).length) ≼
@@ -741,7 +741,7 @@ private theorem exists_computableInO_printerLoop :
 /-- Every random-access description of `x` yields a time-bounded ordinary description with
 polynomial clock in `|p| + t + |x|` and description length at most `|p| + t + c`. -/
 private theorem exists_timeBoundedAt_le_KT_of_printerLoop
-    (hloop : ∃ _c d : ℕ, ComputableInO
+    (hloop : ∃ _c d : ℕ, ComputableInOWithOutput
       (fun a : List Bool × ℕ =>
         printerFin (printerStep^[printerStop a] (printerInit a)))
       (encProd encBits encUnary) encBits
@@ -757,14 +757,14 @@ private theorem exists_timeBoundedAt_le_KT_of_printerLoop
           ((p.length + t + c : ℕ) : ℕ∞) := by
   obtain ⟨c₀, d₀, hloop⟩ := hloop
   let swapUnary : ℕ × List Bool → List Bool × ℕ := fun a => (a.2, a.1)
-  have hswap : ComputableInO swapUnary (encProd encNat encBits) (encProd encBits encUnary)
+  have hswap : ComputableInOWithOutput swapUnary (encProd encNat encBits) (encProd encBits encUnary)
       (fun a => 2 * (encProd encNat encBits a).length + a.1)
       (fun a => 2 * (encProd encNat encBits a).length + a.1) := by
-    have h := (ComputableInO.snd encNat encBits).prod
-      (ComputableInO.natToUnary.comp (ComputableInO.fst encNat encBits))
-    change ComputableInO (fun a : ℕ × List Bool => (a.2, a.1)) _ _ _ _
+    have h := (ComputableInOWithOutput.snd encNat encBits).prod
+      (ComputableInOWithOutput.natToUnary.comp (ComputableInOWithOutput.fst encNat encBits))
+    change ComputableInOWithOutput (fun a : ℕ × List Bool => (a.2, a.1)) _ _ _ _
     exact h.mono_le (fun a => by dsimp; omega) (fun a => by dsimp; omega)
-  have hcomp : ComputableInO
+  have hcomp : ComputableInOWithOutput
       (fun a : ℕ × List Bool =>
         printerFin (printerStep^[printerStop (a.2, a.1)] (printerInit (a.2, a.1))))
       (encProd encNat encBits) encBits
@@ -775,7 +775,7 @@ private theorem exists_timeBoundedAt_le_KT_of_printerLoop
       (fun a => 2 * (encProd encNat encBits a).length + a.1 +
         (4 * a.2.length + 2 * a.1 + 3 * printerStop (a.2, a.1) + 5 +
           (encProd encBits encUnary (a.2, a.1)).length + 1) ^ (d₀ + 1)) := by
-    change ComputableInO
+    change ComputableInOWithOutput
       ((fun a : List Bool × ℕ =>
         printerFin (printerStep^[printerStop a] (printerInit a))) ∘ swapUnary)
       (encProd encNat encBits) encBits _ _

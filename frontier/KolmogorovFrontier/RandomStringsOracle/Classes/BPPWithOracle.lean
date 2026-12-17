@@ -11,6 +11,7 @@ public import CslibFrontier.Computability.Complexity.Classes.BPP.Amplification
 public import CslibFrontier.Computability.Complexity.Classes.Oracle
 public import CslibFrontier.Computability.Complexity.Classes.Oracle.Closure
 public import CslibFrontier.Computability.Complexity.Reduction
+import CslibFrontier.Computability.Complexity.Classes.Oracle.Deterministic
 import CslibFrontier.Computability.Complexity.Classes.SharpP.Oracle
 import CslibFrontier.Computability.Complexity.Classes.Oracle.Closure
 import CslibFrontier.Computability.Complexity.Classes.TruncatedVerifier
@@ -117,7 +118,7 @@ private theorem exists_errorExponent_three_of_mem_BPPWithOracle {S : Set α}
         OracleComp.interpret ProbOracleComp.query (program (x, row))) := by
     apply IsOraclePPTOn.mapM_with_of_bounded_output (output := encBool) (fallback := [])
       (program := fun x row => OracleComp.interpret ProbOracleComp.query (program (x, row)))
-      hrows hprogram (ComputableInPolyTime.const 1)
+      hrows hprogram.isOraclePPTOn (ComputableInPolyTime.const 1)
     intro x row r hr
     simp [encBool_apply]
   have hconverted := htraverse.map
@@ -155,7 +156,7 @@ private theorem exists_errorExponent_three_of_mem_BPPWithOracle {S : Set α}
   have hVotes : ComputableInPolyTimeWithOracle A
       (fun x => repeatVotes (2 * (6 * 3 : Polynomial ℕ).eval (enc x.1).length)
         (p.eval (enc x.1).length) V x) (encProd enc encBits) encBits := by
-    refine ⟨batch, hbatch, fun x => ?_⟩
+    refine ⟨batch, hbatch.isOraclePolyTimeOn, fun x => ?_⟩
     simpa [batch, rows, repeatVotes] using hrunBatch x (rows x)
   have hmajority : ComputableInPolyTimeWithOracle A (repeatMajority enc (6 * 3) p V)
       (encProd enc encBits) encBool := by
@@ -233,7 +234,7 @@ theorem ComputableInPolyTimeWithOracle.map_list_bool {A : Set (List Bool)}
         (fun a => (list a).mapM fun b =>
           OracleComp.interpret ProbOracleComp.query (program (a, b))) := by
       apply IsOraclePPTOn.mapM_with_of_bounded_output (output := encBool) fallback hlist
-      · exact hprogram
+      · exact hprogram.isOraclePPTOn
       · exact ComputableInPolyTime.const 1
       · intro a b r hr
         simp [encBool_apply]
@@ -257,7 +258,7 @@ theorem ComputableInPolyTimeWithOracle.map_list_bool {A : Set (List Bool)}
       cases pair
       rfl
     rw [hmap, PMF.map_id]
-  refine ⟨batch, hbatch, ?_⟩
+  refine ⟨batch, hbatch.isOraclePolyTimeOn, ?_⟩
   intro a
   have hrunBatch (xs : List β) :
       OracleComp.interpret (m := Id) (languageOracle A)

@@ -925,7 +925,7 @@ private theorem computableInPolyTime_partyDescReplay_accumulatorSize (d : PartyD
         _ = (N + 1) ^ 2 := by simp [pow_succ]
     have hScaled := Nat.mul_le_mul hDpow hNpow
     have hScaled' := Nat.mul_le_mul_left 1000 hScaled
-    have hDpow1 : 1 ≤ (D + 1) ^ 3 := one_le_pow_of_one_le' hD 3
+    have hDpow1 : 1 ≤ (D + 1) ^ 3 := one_le_pow_of_one_le hD 3
     have hNscaled := Nat.mul_le_mul_right ((N + 1) ^ 2) hDpow1
     have hNscaled' : (N + 1) ^ 2 ≤ (D + 1) ^ 3 * (N + 1) ^ 2 := by
       simpa using hNscaled
@@ -2040,7 +2040,7 @@ private theorem exists_machineProtocol_decode_poly :
   have hRest : ComputableInPolyTime rest encBits encBits :=
     ComputableInPolyTime.bitsDropWithInput hR hk
   have hOfBits : ComputableInPolyTime ofBits encBits encNat :=
-    ComputableInO.bitsToNat.computableInPolyTime PolyBounded.self PolyBounded.self
+    ComputableInOWithOutput.bitsToNat.computableInPolyTime PolyBounded.self PolyBounded.self
   have hValue : ComputableInPolyTime value encBits encNat := hOfBits.comp hPrefix
   have hLength : ComputableInPolyTime (fun q => (rest q).length) encBits encUnary :=
     ComputableInPolyTime.length_bits.comp hRest
@@ -2072,13 +2072,13 @@ private theorem exists_machineProtocol_decode_sdNat (κ : ℕ)
 
 open Turing.MultiTapeTM in
 /-- The initializer of the cached-parameter parties (`decodeSelfDelimiting`, then `bitsToNat` and
-`natToUnary`, then
-the pairing with the coins and the empty transcript) is computable within time `TI` and space `SI`
-(in the sense of `ComputableInO`), and on words `sdNat κ ++ r` the bounds are polynomial in
-`κ + |r|`. (The initializer is not polynomial time in `|w|`, since it writes `κ` in unary.) -/
+`natToUnary`, then the pairing with the coins and the empty transcript) is computable within time
+`TI` and space `SI` (in the sense of `ComputableInOWithOutput`), and on words `sdNat κ ++ r` the
+bounds are polynomial in `κ + |r|`. (The initializer is not polynomial time in `|w|`, since it
+writes `κ` in unary.) -/
 private theorem exists_machineProtocol_compile_init :
     ∃ (TI SI : List Bool → ℕ) (c d : ℕ),
-      Turing.MultiTapeTM.ComputableInO exists_machineProtocol_full_init
+      Turing.MultiTapeTM.ComputableInOWithOutput exists_machineProtocol_full_init
         Turing.MultiTapeTM.encBits exists_machineProtocol_full_stateEnc TI SI ∧
       ∀ κ r, TI (Cslib.Kolmogorov.sdNat κ ++ r) + SI (Cslib.Kolmogorov.sdNat κ ++ r) ≤
         c * (κ + r.length + 1) ^ d := by
@@ -2092,13 +2092,13 @@ private theorem exists_machineProtocol_compile_init :
     (ComputableInPolyTime.snd encBits encBits).comp hdec
   obtain ⟨Tk, Sk, hTk, hSk, hkO⟩ := hk.exists_computableInO
   obtain ⟨Tr, Sr, hTr, hSr, hrO⟩ := hr.exists_computableInO
-  have hku := ComputableInO.comp ComputableInO.natToUnary hkO
+  have hku := ComputableInOWithOutput.comp ComputableInOWithOutput.natToUnary hkO
   have hpair := (hku.prod hrO).prod
-    (ComputableInO.const (encIn := encBits) (encMid := encBits) ([] : List Bool))
+    (ComputableInOWithOutput.const (encIn := encBits) (encMid := encBits) ([] : List Bool))
   have hI := hpair.of_enc_eq (g := exists_machineProtocol_full_init)
     (encC := exists_machineProtocol_full_stateEnc) (fun w => rfl)
   obtain ⟨TI, SI, hI', hTS⟩ : ∃ TI SI : List Bool → ℕ,
-      ComputableInO exists_machineProtocol_full_init encBits
+      ComputableInOWithOutput exists_machineProtocol_full_init encBits
         exists_machineProtocol_full_stateEnc TI SI ∧
       ∀ w, TI w + SI w ≤ Tk w + Sk w + Tr w + Sr w +
         2 * ofBits (Cslib.Kolmogorov.decodeSelfDelimiting w).1 + 2 * w.length :=
@@ -4925,15 +4925,20 @@ theorem MachineProtocol.anonKESecure_toAlt {P : MachineProtocol} {D C : ℕ}
       (fun _ => Turing.MultiTapeTM.encBits)) :
     (P.toAlt D C).toKeyExchange.AnonKESecure Turing.MultiTapeTM.encBits
       (fun _ => Turing.MultiTapeTM.encBits) := by
-  intro G' hG'
-  let G : KeyExchange.KeyGuesser (List Bool) (fun _ => List Bool) := fun n π =>
-    unpadKey <$> G' n (frameTranscript (n ^ D + C + 1) π)
-  have hGppt : KeyExchange.KeyGuesser.IsPPT Turing.MultiTapeTM.encBits
-      (fun _ => Turing.MultiTapeTM.encBits) G :=
-    anonKESecure_toAlt_reduction_ppt G' hG'
-  have hGsec := h G hGppt
-  exact negligible_of_le hGsec fun κ =>
-    anonKESecure_toAlt_game_bound (hT κ) G'
+  constructor
+  · obtain ⟨G', hG'⟩ := h.1
+    let G : KeyExchange.KeyGuesser (List Bool) (fun _ => List Bool) := fun n π =>
+      unpadKey <$> G' n (frameTranscript (n ^ D + C + 1) π)
+    exact ⟨G, anonKESecure_toAlt_reduction_ppt G' hG'⟩
+  · intro G' hG'
+    let G : KeyExchange.KeyGuesser (List Bool) (fun _ => List Bool) := fun n π =>
+      unpadKey <$> G' n (frameTranscript (n ^ D + C + 1) π)
+    have hGppt : KeyExchange.KeyGuesser.IsPPT Turing.MultiTapeTM.encBits
+        (fun _ => Turing.MultiTapeTM.encBits) G :=
+      anonKESecure_toAlt_reduction_ppt G' hG'
+    have hGsec := h.2 G hGppt
+    exact negligible_of_le hGsec fun κ =>
+      anonKESecure_toAlt_game_bound (hT κ) G'
 
 /-- If key agreement exists, it is achieved by a polynomial-time fixed-length machine protocol
 with negligible disagreement that is secure against polynomial-time key guessers. -/

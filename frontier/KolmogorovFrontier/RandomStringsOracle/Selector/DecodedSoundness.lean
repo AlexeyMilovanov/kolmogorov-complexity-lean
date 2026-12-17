@@ -13,6 +13,7 @@ public import KolmogorovFrontier.RandomStringsOracle.Succinct.LexMax
 import CslibFrontier.Foundations.Data.BitString.Binary
 import CslibFrontier.Foundations.Data.Hamming
 import CslibFrontier.Probability.PMF.Uniform
+import Mathlib.Algebra.MvPolynomial.SchwartzZippel
 -- needs the private definition `verifyChallenges` of `ArithmeticRound`
 import all CslibFrontier.Computability.Complexity.Classes.MIP.ArithmeticRound
 

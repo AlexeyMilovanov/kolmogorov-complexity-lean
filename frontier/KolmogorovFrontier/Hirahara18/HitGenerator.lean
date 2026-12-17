@@ -403,7 +403,7 @@ private def rebuildHDecoderInput
 input length, including the cost of encoding the parsed fields. -/
 private theorem parseInput_poly :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         parseHDecoderInput
         Turing.MultiTapeTM.encBits
         encHDecoderParsed
@@ -429,7 +429,7 @@ private theorem parseInput_poly :
       Turing.MultiTapeTM.encBits
   have hOfBits : Turing.MultiTapeTM.ComputableInPolyTime Turing.MultiTapeTM.ofBits
       Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encNat :=
-    Turing.MultiTapeTM.ComputableInO.bitsToNat.computableInPolyTime
+    Turing.MultiTapeTM.ComputableInOWithOutput.bitsToNat.computableInPolyTime
       Turing.MultiTapeTM.PolyBounded.self Turing.MultiTapeTM.PolyBounded.self
   have hj : Turing.MultiTapeTM.ComputableInPolyTime j Turing.MultiTapeTM.encBits
       Turing.MultiTapeTM.encNat := by
@@ -603,7 +603,7 @@ private theorem parsedSize_le :
 /-- Produce the unary expansion of the parsed exponent while retaining the parsed tuple. -/
 private theorem expandUnary_poly :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun v : hDecoderParsed =>
           (v, List.replicate (2 ^ v.1) true))
         encHDecoderParsed
@@ -618,22 +618,22 @@ private theorem expandUnary_poly :
             (encHDecoderParsed v).length)) := by
   let encRest := Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
     (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits encNWProgram)
-  have hfst : Turing.MultiTapeTM.ComputableInO
+  have hfst : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun v : hDecoderParsed => v.1)
       encHDecoderParsed Turing.MultiTapeTM.encNat
       (fun v => (encHDecoderParsed v).length)
       (fun v => (encHDecoderParsed v).length) := by
-    exact Turing.MultiTapeTM.ComputableInO.fst Turing.MultiTapeTM.encNat encRest
-  have hnat := Turing.MultiTapeTM.ComputableInO.natToUnary.comp hfst
-  have hpow := Turing.MultiTapeTM.ComputableInO.unary_two_pow.comp hnat
-  have hcopy : Turing.MultiTapeTM.ComputableInO
+    exact Turing.MultiTapeTM.ComputableInOWithOutput.fst Turing.MultiTapeTM.encNat encRest
+  have hnat := Turing.MultiTapeTM.ComputableInOWithOutput.natToUnary.comp hfst
+  have hpow := Turing.MultiTapeTM.ComputableInOWithOutput.unary_two_pow.comp hnat
+  have hcopy : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun v : hDecoderParsed => v)
       encHDecoderParsed
       encHDecoderParsed
       (fun v => (encHDecoderParsed v).length)
       (fun v => (encHDecoderParsed v).length) :=
-    Turing.MultiTapeTM.ComputableInO.of_eq (fun _ => rfl)
-  have hpair : Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput.of_eq (fun _ => rfl)
+  have hpair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun v : hDecoderParsed => (v, 2 ^ v.1))
       encHDecoderParsed
       (Turing.MultiTapeTM.encProd
@@ -706,7 +706,7 @@ private theorem expandUnary_poly :
 private theorem computeClock_poly
     (e : Polynomial ℕ) :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (fun x : hDecoderParsed × List Bool =>
           (x.1, (x.2, e.eval (2 * x.2.length))))
         (Turing.MultiTapeTM.encProd
@@ -781,7 +781,7 @@ parsed size measure and encoded input length. -/
 private theorem expandParsed_poly
     (e : Polynomial ℕ) :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         (expandHDecoderInput e)
         encHDecoderParsed
         encHDecoderExpanded
@@ -842,7 +842,7 @@ private theorem expandParsed_poly
 /-- The framed NW program and condition word can be rebuilt in polynomial time and space. -/
 private theorem rebuildInput_poly :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO
+      Turing.MultiTapeTM.ComputableInOWithOutput
         rebuildHDecoderInput
         encHDecoderExpanded
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
@@ -905,7 +905,7 @@ private theorem rebuildInput_poly :
 polynomial cost in the stated input size. -/
 private theorem decoderPreprocessing_poly (e : Polynomial ℕ) :
     ∃ p : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO (exists_computableInO_hDecoderFn_prep e)
+      Turing.MultiTapeTM.ComputableInOWithOutput (exists_computableInO_hDecoderFn_prep e)
         Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits)
         (fun u => p.eval (hSize u + u.length))
@@ -1121,7 +1121,7 @@ private theorem decoder_eq_nwDecoder_prep (e : Polynomial ℕ) :
 /-- The decoder `hDecoderFn e` runs in time and space polynomial in `hSize u + |u|`. -/
 theorem exists_computableInO_hDecoderFn (e : Polynomial ℕ) :
     ∃ pH : Polynomial ℕ,
-      Turing.MultiTapeTM.ComputableInO (hDecoderFn e)
+      Turing.MultiTapeTM.ComputableInOWithOutput (hDecoderFn e)
         Turing.MultiTapeTM.encBits Turing.MultiTapeTM.encBits
         (fun u => pH.eval (hSize u + u.length)) (fun u => pH.eval (hSize u + u.length)) := by
   obtain ⟨pPrep, hPrep⟩ :=

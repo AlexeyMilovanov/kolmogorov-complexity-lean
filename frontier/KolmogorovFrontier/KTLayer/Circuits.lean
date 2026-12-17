@@ -81,7 +81,7 @@ theorem computableInPolyTime_ttEntry :
   have hindex : ComputableInPolyTime
       (fun z : List Bool × (ℕ × List Bool) => ofBits z.2.2) encIn encNat := by
     have hbits : ComputableInPolyTime ofBits encBits encNat :=
-      ComputableInO.bitsToNat.computableInPolyTime PolyBounded.self PolyBounded.self
+      ComputableInOWithOutput.bitsToNat.computableInPolyTime PolyBounded.self PolyBounded.self
     exact hbits.comp hword
   have hindexQuery : ComputableInPolyTime
       (fun z : List Bool × (ℕ × List Bool) => (ofBits z.2.2, some true))

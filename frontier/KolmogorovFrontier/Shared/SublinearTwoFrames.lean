@@ -39,11 +39,11 @@ time and space independent of the length of `v`.
 * `Turing.MultiTapeTM.Universal.simulate_congr_take`: a `t`-step run reads only `x.take t`.
 * `Cslib.Kolmogorov.DescriptionMethod.condUniversalTMRunFor_encProd_take`: the same for the
   trailing component of a conditional input.
-* `Turing.MultiTapeTM.ComputableInO.sndAfterTwoFrames`: the middle component of a three-component
-  input in time linear in the first two frames.
+* `Turing.MultiTapeTM.ComputableInOWithOutput.sndAfterTwoFrames`: the middle component of a
+  three-component input in time linear in the first two frames.
 * `Turing.MultiTapeTM.exists_runPath_copyLenAfterTwoFrames`: the run of `copyLenAfterTwoFramesTM`.
-* `Turing.MultiTapeTM.ComputableInO.takeAfterTwoFrames`: prefix extraction after two frames in
-  time independent of the length of the trailing component.
+* `Turing.MultiTapeTM.ComputableInOWithOutput.takeAfterTwoFrames`: prefix extraction after two
+  frames in time independent of the length of the trailing component.
 -/
 
 @[expose] public section
@@ -194,9 +194,9 @@ namespace Turing.MultiTapeTM
 
 /-- On `delimit (encA a) ++ (delimit (encB b) ++ v)`, the middle component `b` is computable in
 time and charged space linear in `|encA a| + |encB b|`, independently of `v`. -/
-theorem ComputableInO.sndAfterTwoFrames {α β : Type}
+theorem ComputableInOWithOutput.sndAfterTwoFrames {α β : Type}
     (encA : α ↪ List Bool) (encB : β ↪ List Bool) :
-    Turing.MultiTapeTM.ComputableInO (fun p : α × (β × List Bool) => p.2.1)
+    Turing.MultiTapeTM.ComputableInOWithOutput (fun p : α × (β × List Bool) => p.2.1)
       (Turing.MultiTapeTM.encProd encA (Turing.MultiTapeTM.encProd encB Turing.MultiTapeTM.encBits))
       encB
       (fun p => (encA p.1).length + (encB p.2.1).length)
@@ -635,18 +635,18 @@ theorem exists_runPath_copyLenAfterTwoFrames (u w v : List Bool) (L : ℕ) :
 `O(S_L)`, then `(a, (b, v)) ↦ v.take (L (a, b))` is computable within time
 `O(|encA a| + |encB b| + T_L)` and space `O(|encA a| + |encB b| + S_L)`, independently of the
 length of `v`. -/
-theorem ComputableInO.takeAfterTwoFrames
+theorem ComputableInOWithOutput.takeAfterTwoFrames
     {α β : Type} {encA : α ↪ List Bool} {encB : β ↪ List Bool}
     {L T_L S_L : α × β → ℕ}
-    (hL : Turing.MultiTapeTM.ComputableInO L
+    (hL : Turing.MultiTapeTM.ComputableInOWithOutput L
       (Turing.MultiTapeTM.encProd encA encB) Turing.MultiTapeTM.encUnary T_L S_L) :
-    Turing.MultiTapeTM.ComputableInO
+    Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : α × (β × List Bool) => p.2.2.take (L (p.1, p.2.1)))
       (Turing.MultiTapeTM.encProd encA (Turing.MultiTapeTM.encProd encB Turing.MultiTapeTM.encBits))
       Turing.MultiTapeTM.encBits
       (fun p => (encA p.1).length + (encB p.2.1).length + T_L (p.1, p.2.1))
       (fun p => (encA p.1).length + (encB p.2.1).length + S_L (p.1, p.2.1)) := by
-  have hpair : Turing.MultiTapeTM.ComputableInO
+  have hpair : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : α × (β × List Bool) => (p.1, p.2.1))
       (Turing.MultiTapeTM.encProd encA
         (Turing.MultiTapeTM.encProd encB Turing.MultiTapeTM.encBits))
@@ -655,10 +655,10 @@ theorem ComputableInO.takeAfterTwoFrames
         ((encA p.1).length + (encB p.2.1).length))
       (fun p => (encA p.1).length +
         ((encA p.1).length + (encB p.2.1).length)) :=
-    (Turing.MultiTapeTM.ComputableInO.fstAfterFrame encA
+    (Turing.MultiTapeTM.ComputableInOWithOutput.fstAfterFrame encA
       (Turing.MultiTapeTM.encProd encB Turing.MultiTapeTM.encBits)).prod
-      (Turing.MultiTapeTM.ComputableInO.sndAfterTwoFrames encA encB)
-  have hcompL : Turing.MultiTapeTM.ComputableInO
+      (Turing.MultiTapeTM.ComputableInOWithOutput.sndAfterTwoFrames encA encB)
+  have hcompL : Turing.MultiTapeTM.ComputableInOWithOutput
       (fun p : α × (β × List Bool) => L (p.1, p.2.1))
       (Turing.MultiTapeTM.encProd encA
         (Turing.MultiTapeTM.encProd encB Turing.MultiTapeTM.encBits))

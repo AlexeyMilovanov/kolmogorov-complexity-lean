@@ -19,7 +19,7 @@ autoImplicit = false
 [[require]]
 name = "cslib-frontier"
 git = "https://github.com/cslib-community/cslib-frontier.git"
-rev = "bd9e07f4fb6d40bb45f8aadc74e312865c7e6d4b"
+rev = "99b5c35bb59bb4c9aba45ca0d3dc5afdbca0ddff"
 
 [[lean_lib]]
 name = "KolmogorovFrontier"

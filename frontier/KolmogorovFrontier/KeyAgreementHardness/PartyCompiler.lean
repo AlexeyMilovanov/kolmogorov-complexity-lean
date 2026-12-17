@@ -4573,10 +4573,10 @@ theorem unpackResTM : ∃ (UnpackState : Type) (_ : Fintype UnpackState)
   · simpa [path, cfg0, uWord, inputWord] using hspace'
 
 /-- Normalize the initial-state
-computation and retain the output-length bound supplied by `ComputableInO`. -/
+computation and retain the output-length bound supplied by `ComputableInOWithOutput`. -/
 private theorem exists_partyBodyTM_normalize_initial {σ : Type}
     {encS : σ ↪ List Bool} {I : List Bool → σ} {TI SI : List Bool → ℕ}
-    (hI : Turing.MultiTapeTM.ComputableInO I Turing.MultiTapeTM.encBits encS TI SI) :
+    (hI : Turing.MultiTapeTM.ComputableInOWithOutput I Turing.MultiTapeTM.encBits encS TI SI) :
     ∃ (cI kI : ℕ) (QI : Type) (_ : Finite QI)
       (tmI : Turing.MultiTapeTM kI Bool QI),
       (∀ w, tmI.ComputesTidilyInTimeAndSpace (Turing.MultiTapeTM.encBits w)
@@ -4592,7 +4592,7 @@ private theorem exists_partyBodyTM_normalize_transition {σ : Type}
     {encS : σ ↪ List Bool}
     {F : List Bool × (σ × Option Bool) → σ × PartyAct}
     {TF SF : List Bool × (σ × Option Bool) → ℕ}
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encS
           (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))
@@ -7097,8 +7097,8 @@ theorem exists_partyBodyTM {σ : Type} {encS : σ ↪ List Bool}
     {I : List Bool → σ} {TI SI : List Bool → ℕ}
     {F : List Bool × (σ × Option Bool) → σ × PartyAct}
     {TF SF : List Bool × (σ × Option Bool) → ℕ}
-    (hI : Turing.MultiTapeTM.ComputableInO I Turing.MultiTapeTM.encBits encS TI SI)
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hI : Turing.MultiTapeTM.ComputableInOWithOutput I Turing.MultiTapeTM.encBits encS TI SI)
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encS
           (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))
@@ -8131,12 +8131,12 @@ theorem exists_partyDesc_realizing_inO {σ : Type} {encS : σ ↪ List Bool}
     {I : List Bool → σ}
     {TI SI : List Bool → ℕ}
     {TF SF : List Bool × (σ × Option Bool) → ℕ}
-    (hF : Turing.MultiTapeTM.ComputableInO F
+    (hF : Turing.MultiTapeTM.ComputableInOWithOutput F
       (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encBits
         (Turing.MultiTapeTM.encProd encS
           (Turing.MultiTapeTM.encSilentOption Turing.MultiTapeTM.encBool)))
       (Turing.MultiTapeTM.encProd encS encPartyAct) TF SF)
-    (hI : Turing.MultiTapeTM.ComputableInO I Turing.MultiTapeTM.encBits encS TI SI)
+    (hI : Turing.MultiTapeTM.ComputableInOWithOutput I Turing.MultiTapeTM.encBits encS TI SI)
     (hns : ∀ w s ev, (F (w, (s, ev))).2 ≠ .stuck) :
     ∃ (d : PartyDesc) (C : ℕ), ∀ w : List Bool,
       (PartyStep.absorbHalt ⟨I w, fun s ev => F (w, (s, ev))⟩).RealizedBy

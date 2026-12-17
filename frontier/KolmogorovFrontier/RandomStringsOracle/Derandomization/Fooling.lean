@@ -129,7 +129,7 @@ theorem exists_normalForm_of_mem_BPPWithOracle {A : Set (List Bool)} {enc : α �
           q.2.length ≤ p.eval (enc a).length := by
   obtain ⟨p₀, V₀, hV₀, hdec₀⟩ := h
   obtain ⟨program₀, hprogram₀, hrun₀⟩ := hV₀
-  obtain ⟨c, d, hquery₀⟩ := hprogram₀.query_bounds
+  obtain ⟨c, d, hquery₀⟩ := hprogram₀.isOraclePPTOn.query_bounds
   let coinCount : α × List Bool → ℕ := fun x => p₀.eval (enc x.1).length
   let truncate : α × List Bool → α × List Bool := fun x =>
     (x.1, x.2.take (coinCount x))
@@ -150,7 +150,8 @@ theorem exists_normalForm_of_mem_BPPWithOracle {A : Set (List Bool)} {enc : α �
         (ComputableInPolyTime.snd enc encBits) hcoinCount)
   have hprogram : IsOraclePPTOn (encProd enc encBits) encBool
       (fun x => OracleComp.interpret ProbOracleComp.query (program x)) := by
-    simpa only [program, Function.comp_apply] using hprogram₀.preprocess htruncate
+    simpa only [program, Function.comp_apply] using
+      hprogram₀.isOraclePPTOn.preprocess htruncate
   have hrun (x : α × List Bool) :
       OracleComp.interpret (m := Id) (languageOracle A) (program x) = V x :=
     hrun₀ (truncate x)

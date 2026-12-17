@@ -2224,6 +2224,10 @@ theorem anonKESecure_amp {Q : Cslib.Crypto.AltProtocol} (hQ : Q.IsPoly)
     (hpc : (p.c : ℝ) / p.b < α) :
     (Cslib.Crypto.KAAmp.amp Q p).toKeyExchange.AnonKESecure Turing.MultiTapeTM.encBits
       (fun _ => Turing.MultiTapeTM.encBits) := by
+  classical
+  refine ⟨⟨fun _ _ => pure [], by
+    simpa [Cslib.Crypto.KeyExchange.KeyGuesser.IsPPT] using
+      (ComputableInPolyTime.const (Turing.MultiTapeTM.encBits [])).isPPTOn⟩, ?_⟩
   intro G hG
   let success : ℕ → NNReal := fun κ =>
     Cslib.Crypto.Game.succProbability ((Cslib.Crypto.KAAmp.amp Q p).toKeyExchange.anonKEGame G κ)

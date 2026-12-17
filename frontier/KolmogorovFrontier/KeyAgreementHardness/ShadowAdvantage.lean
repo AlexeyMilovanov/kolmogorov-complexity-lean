@@ -2381,7 +2381,7 @@ theorem glAdvantage_shadowDistinguisher_frequently_ge
       exact (rescale_pow_le (by omega) hnpos).1
     have hκD : sp.κ ^ D₃ ≤ n := by
       calc
-        sp.κ ^ D₃ ≤ sp.κ ^ m := pow_le_pow_right' hκpos (by omega)
+        sp.κ ^ D₃ ≤ sp.κ ^ m := pow_le_pow_right hκpos (by omega)
         _ ≤ n := hκm
     have hsum := hbnd sp.κ
     have hA : P.coinsA sp.κ ≤ n + D₃ := by omega
@@ -2408,7 +2408,7 @@ theorem glAdvantage_shadowDistinguisher_frequently_ge
     have hpow2304 : 2304 ≤ 2 ^ n := by
       calc
         2304 ≤ 2 ^ 12 := by norm_num
-        _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn12
+        _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn12
     have hpowNat : 2304 * n ^ 2 ≤ 2 ^ (3 * n) := by
       calc
         2304 * n ^ 2 ≤ 2 ^ n * 2 ^ (2 * n) := Nat.mul_le_mul hpow2304 hpowSq

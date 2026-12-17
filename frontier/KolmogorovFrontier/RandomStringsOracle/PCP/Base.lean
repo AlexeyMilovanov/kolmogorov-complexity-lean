@@ -206,7 +206,7 @@ theorem exists_basePCP : Nonempty BasePCP := by
     rw [hrepCard]
     have hpow :
         ((c : ℝ≥0∞) / (((2 ^ m x : ℕ) : ℝ≥0∞))) ^ k x ≤ (1 : ℝ≥0∞) / 2 := by
-      exact (pow_le_pow_left' hsingle (k x)).trans <| by
+      exact (pow_le_pow_left hsingle (k x)).trans <| by
         simpa [one_div] using
           (ENNReal.one_sub_inv_pow_le_inv_two (by
             dsimp [k, axisGapDenominator]

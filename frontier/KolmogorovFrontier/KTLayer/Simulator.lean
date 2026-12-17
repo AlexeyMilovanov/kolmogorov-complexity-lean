@@ -17,6 +17,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.EqualityPrimitives
 public import CslibFrontier.Computability.Complexity.Classes.Oracle.QueryBit
+public import CslibFrontier.Computability.Complexity.Classes.Oracle.Deterministic
 public import CslibFrontier.Computability.Probabilistic.Oracle.Composition
 public import CslibFrontier.Languages.Probabilistic.Iteration
 public import KolmogorovFrontier.Shared.RandomAccess
@@ -278,12 +279,13 @@ theorem computableInPolyTime_key :
       encIn (encProd (encList encUnary) encNat) := hx.prod hpos
   have hsymbol : ComputableInPolyTime
       (fun z : SCfg × (List ℕ × ℕ) => inputSymbol z.2.1 z.1.inputPos) encIn eSym := by
-    have h := ComputableInO.computableInPolyTime inputSymbol_stream_inO (by growth_poly)
+    have h := ComputableInOWithOutput.computableInPolyTime inputSymbol_stream_inO (by growth_poly)
       (by growth_poly)
     exact h.comp hreadInput
   have hreads : ComputableInPolyTime
       (fun z : SCfg × (List ℕ × ℕ) => (z.1.workTapes).map Tape.read) encIn (encList eSym) := by
-    have h := ComputableInO.computableInPolyTime reads_inO (by growth_poly) (by growth_poly)
+    have h := ComputableInOWithOutput.computableInPolyTime reads_inO
+      (by growth_poly) (by growth_poly)
     exact h.comp (eCfg_workTapes_polyTime hcfg)
   exact eKey_mk_polyTime hq hsymbol hreads
 
@@ -1557,8 +1559,14 @@ theorem computableInPolyTimeWithOracle_raAccept (A : Set (List Bool)) :
       Cslib.Complexity.WordQueryComp Unit (Option Bool) :=
     fun i => raPost <$> raRunQ (raPrep i)
   refine ⟨program, ?_, ?_⟩
-  · simpa only [program, OracleComp.interpret_map] using
-      (isOraclePPTOn_raRunQ.preprocess hprep).map hpost
+  · have hrun : Cslib.Probability.IsOraclePPTOn input (encSilentOption encBool)
+        (fun i => raPost <$> OracleComp.interpret ProbOracleComp.query (raRunQ (raPrep i))) := by
+      simpa only [program, OracleComp.interpret_map] using
+        (isOraclePPTOn_raRunQ.preprocess hprep).map hpost
+    have hrun' : Cslib.Probability.IsOraclePPTOn input (encSilentOption encBool)
+        (fun i => OracleComp.interpret ProbOracleComp.query (raPost <$> raRunQ (raPrep i))) := by
+      simpa only [← OracleComp.interpret_map] using hrun
+    exact hrun'.isOraclePolyTimeOn
   · intro i
     simp only [program, OracleComp.interpret_map]
     rw [interpret_raRunQ]
@@ -1595,8 +1603,18 @@ theorem computableInPolyTimeWithOracle_oracleUniversalTMRunFor (A : Set (List Bo
     unfold oraclePost
     exact ComputableInPolyTime.ite' hhalt hsome (ComputableInPolyTime.const none)
   refine ⟨fun i => oraclePost <$> raRunQ (oraclePrep i), ?_, ?_⟩
-  · simpa only [OracleComp.interpret_map] using
-      (isOraclePPTOn_raRunQ.preprocess hprep).map hpost
+  · have hrun : Cslib.Probability.IsOraclePPTOn (encProd encBits encUnary)
+        (encSilentOption encBits)
+        (fun i => oraclePost <$> OracleComp.interpret ProbOracleComp.query
+          (raRunQ (oraclePrep i))) := by
+      simpa only [OracleComp.interpret_map] using
+        (isOraclePPTOn_raRunQ.preprocess hprep).map hpost
+    have hrun' : Cslib.Probability.IsOraclePPTOn (encProd encBits encUnary)
+        (encSilentOption encBits)
+        (fun i => OracleComp.interpret ProbOracleComp.query
+          (oraclePost <$> raRunQ (oraclePrep i))) := by
+      simpa only [← OracleComp.interpret_map] using hrun
+    exact hrun'.isOraclePolyTimeOn
   · intro i
     simp only [OracleComp.interpret_map, oraclePrep, interpret_raRunQ]
     rw [oracleUniversalTMRunFor_eq_oraclePost]

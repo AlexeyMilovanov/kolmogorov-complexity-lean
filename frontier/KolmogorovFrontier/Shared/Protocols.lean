@@ -116,7 +116,7 @@ theorem AnonKESecure.guessBound {T : Type} {K : T → Type} [∀ t, DecidableEq 
   intro adversary hadv
   let ε : ℕ → NNReal := fun n => Game.succProbability (protocol.anonKEGame adversary n)
   have hnegl : Cslib.Crypto.Negligible ε := by
-    simpa [ε] using hsec adversary hadv
+    simpa [ε] using hsec.2 adversary hadv
   have hδ : ((2 : NNReal) ^ c)⁻¹ > 0 := by positivity
   obtain ⟨m, hm⟩ := (Cslib.Crypto.negligible_iff ε).mp hnegl c
     ((2 : NNReal) ^ c)⁻¹ hδ
